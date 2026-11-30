@@ -1,0 +1,563 @@
+Staff Segmentation Portal - End-to-End Customer Journey
+
+Overview
+
+The Staff Segmentation Portal is intended to replace the current manual Excel-driven workforce management process used by Workforce Analysts. The portal will serve as a central workforce intelligence platform for managing employee segmentation, reporting structures, skills, workforce movements, and workforce visibility across Customer Operations.
+
+Primary Personas
+
+1.  Workforce Analyst (Primary User)
+
+    -   Maintains staff records
+
+    -   Manages reshuffles and rotations
+
+    -   Updates reporting structures
+
+    -   Produces workforce reports
+
+    -   Supports HR and Operations
+
+2.  Team Leader
+
+    -   Manages direct reports
+
+    -   Reviews team composition
+
+    -   Monitors employee status and skills
+
+3.  HR Business Partner
+
+    -   Conducts workforce planning
+
+    -   Supports career development
+
+    -   Reviews employee movement history
+
+    -   Identifies talent and skills
+
+End-to-End Customer Journey
+
+Stage 1: Access the Portal
+
+User Actions
+
+-   Open Staff Segmentation Portal
+
+-   Authenticate using approved Safaricom identity mechanism
+
+System Response
+
+-   Verifies user credentials
+
+-   Establishes secure session
+
+-   Captures user profile
+
+Current Pain Points
+
+-   Workforce data stored in multiple Excel files
+
+-   No centralized access point
+
+-   Users depend on manually shared files
+
+Opportunity
+
+-   Single source of truth
+
+-   Secure and controlled access
+
+User Stories
+
+As a Workforce Analyst, I want to log into a single platform so that I can manage workforce information without searching for multiple Excel files.
+
+As a Team Leader, I want secure access to workforce information relevant to my team so that I can independently access workforce data.
+
+Stage 2: Role Identification & Authorisation
+
+User Actions
+
+-   Access portal after login
+
+System Response
+
+-   Identifies user role
+
+-   Applies role-based access control (RBAC)
+
+-   Displays authorized functions
+
+Access Levels
+
+  -----------------------------------------------------------------------
+  User                       Access
+  -------------------------- --------------------------------------------
+  Workforce Analyst          Full workforce management
+
+  Team Leader                View direct reports
+
+  HR                         Workforce visibility & reporting
+
+  Super User                 Full administration
+  -----------------------------------------------------------------------
+
+Current Pain Points
+
+-   Anyone accessing spreadsheet copies may see data not relevant to them
+
+-   No controlled visibility
+
+-   No audit trail
+
+Opportunity
+
+-   Data security
+
+-   Information confidentiality
+
+-   Least privilege access
+
+User Stories
+
+As HR, I want access to workforce information relevant to HR functions so that I can support talent and workforce planning activities.
+
+As a Team Leader, I want visibility only to my direct reports so that employee information remains protected.
+
+Stage 3: View Workforce Dashboard
+
+User Actions
+
+-   Open dashboard
+
+System Response
+
+Displays:
+
+-   Total headcount
+
+-   Workforce distribution
+
+-   Available staff
+
+-   Rotations
+
+-   Maternity leave
+
+-   Redeployment
+
+-   Devices allocation
+
+-   Internet connectivity
+
+-   Workforce by tribe/chapter/team
+
+Current Pain Points
+
+-   Workforce summaries manually generated
+
+-   Multiple pivot tables required
+
+-   Workforce team spends time compiling reports
+
+Opportunity
+
+Real-time workforce intelligence dashboard.
+
+User Stories
+
+As a Workforce Analyst, I want workforce summaries automatically generated so that I spend less time creating reports.
+
+As a Senior Leader, I want workforce statistics at a glance so that I can make operational decisions quickly.
+
+Stage 4: Navigate Workforce Inventory
+
+User Actions
+
+Search and filter by:
+
+-   Employee Name
+
+-   Employee Number
+
+-   Tribe
+
+-   Chapter
+
+-   Team
+
+-   Core Skill
+
+-   Employee Status
+
+-   Call Centre
+
+-   Work Location
+
+-   Device Type
+
+System Response
+
+Returns filtered workforce records.
+
+Current Pain Points
+
+-   Large Excel files are difficult to search
+
+-   Information maintained across multiple sheets
+
+-   Manual filtering
+
+Opportunity
+
+Quick workforce visibility and faster decision-making.
+
+User Stories
+
+As a Workforce Analyst, I want advanced search and filtering capabilities so that I can quickly identify workforce groups for planning activities.
+
+As HR, I want to search employees by role, team, or skill so that I can support workforce planning activities.
+
+Journey 5: Review Employee Information
+
+User Actions
+
+Open employee profile.
+
+System Response
+
+Displays:
+
+-   Employee details
+
+-   Current role
+
+-   Core skill
+
+-   Additional skills
+
+-   Reporting hierarchy
+
+-   Device type
+
+-   Internet type
+
+-   Employment type
+
+-   Employee status
+
+Current Pain Points
+
+-   Employee information scattered across different files
+
+-   Workforce analysts manually validate records
+
+Opportunity
+
+Single workforce profile view.
+
+User Stories
+
+As a Workforce Analyst, I want to access a complete employee profile so that I can make informed workforce decisions.
+
+As a Team Leader, I want visibility of my team members' skills and assignments so that I can manage my team effectively.
+
+Journey 6: Manage Historical Workforce Movements
+
+Critical Requirement Raised by Susan Kabura
+
+User Actions
+
+View employee workforce history.
+
+System Response
+
+Displays historical monthly snapshots for:
+
+Role History
+
+  -----------------------------------------------------------------------
+  Month               Role
+  ------------------- ---------------------------------------------------
+  Oct 2024            CEE
+
+  Mar 2025            Experience Analyst
+
+  Oct 2026            Service Recovery Specialist
+  -----------------------------------------------------------------------
+
+Team Leader History
+
+Tracks all reporting manager changes.
+
+Skill History
+
+Tracks all skill movements.
+
+Status History
+
+Shows:
+
+-   Active
+
+-   Rotation
+
+-   Maternity
+
+-   Redeployment
+
+-   Extended Leave
+
+-   PIP
+
+Current Pain Points
+
+-   Historical movements manually reconstructed
+
+-   HR requests consume significant analyst time
+
+-   Difficult to support reshuffles
+
+Opportunity
+
+Complete employee journey visibility.
+
+User Stories
+
+As a Workforce Analyst, I want to view employee movement history across multiple years so that I can make accurate reshuffle decisions.
+
+As HR, I want employee historical movement information so that I can support workforce planning and talent discussions.
+
+Journey 7: Perform Workforce Operations
+
+User Actions
+
+Manage:
+
+-   Team reshuffles
+
+-   Rotations
+
+-   Redeployment
+
+-   Maternity transitions
+
+-   Extended leave
+
+-   Work-from-home assignments
+
+-   Work-from-office assignments
+
+-   Skill assignments
+
+System Response
+
+Updates workforce records.
+
+Current Pain Points
+
+-   Entire process managed manually
+
+-   Workforce analysts spend weeks performing reshuffles
+
+-   Balancing teams requires Excel analysis
+
+Opportunity
+
+Automated workforce operations.
+
+User Stories
+
+As a Workforce Analyst, I want to update workforce assignments in bulk so that workforce changes are completed in minutes rather than weeks.
+
+As a Workforce Analyst, I want the system to maintain history automatically so that workforce records remain accurate.
+
+Journey 8: Intelligent Workforce Reshuffle (Future State)
+
+User Actions
+
+Select employees for movement.
+
+System Response
+
+Provides recommendations based on:
+
+-   Previous team leaders
+
+-   Previous segments
+
+-   Historical rotations
+
+-   Current workforce distribution
+
+-   Team leader capacity
+
+-   Workforce balancing rules
+
+Current Pain Points
+
+Currently analysts manually:
+
+-   Check history
+
+-   Compare headcounts
+
+-   Review multiple spreadsheets
+
+-   Balance teams manually
+
+Opportunity
+
+AI-assisted workforce optimization.
+
+User Stories
+
+As a Workforce Analyst, I want the portal to recommend suitable team leaders so that reshuffles become faster and more accurate.
+
+As a Workforce Analyst, I want the portal to avoid returning employees to previously held reporting structures where applicable.
+
+Journey 9: Review Changes & Approvals
+
+User Actions
+
+Submit workforce changes.
+
+System Response
+
+-   Validates permissions
+
+-   Captures approver
+
+-   Commits approved changes
+
+-   Records audit trail
+
+Current Pain Points
+
+-   Limited accountability
+
+-   Difficult to identify who made changes
+
+Opportunity
+
+Full governance and auditability.
+
+User Stories
+
+As a Workforce Analyst, I want all workforce changes audited automatically so that I can track who changed what and when.
+
+As an Administrator, I want approval controls so that unauthorized workforce updates are prevented.
+
+Journey 10: Reporting & Decision-Making
+
+User Actions
+
+Access workforce reports.
+
+System Response
+
+Provides dashboards and exports.
+
+Examples
+
+Workforce Summary
+
+-   Total headcount
+
+-   Active employees
+
+-   Staff by team
+
+-   Staff by chapter
+
+-   Staff by workstation
+
+Skills Summary
+
+-   Employees per skill
+
+-   Certified employees
+
+-   Skill shortages
+
+Team Leader Summary
+
+-   Team leader
+
+-   Segment supported
+
+-   Direct reports
+
+Organization Summary
+
+-   Staff by Unit Lead
+
+-   Staff by Functional Area
+
+-   Staff by Call Centre
+
+Current Pain Points
+
+-   Reports manually created in Excel
+
+-   Significant analyst effort required
+
+Opportunity
+
+Real-time workforce analytics.
+
+User Stories
+
+As HR, I want access to workforce analytics so that I can make informed workforce planning decisions.
+
+As a Team Leader, I want visibility of team distribution and staffing levels so that I can manage my workforce effectively.
+
+Customer Journey Mapping Matrix
+
+  ---------------------------------------------------------------------------------------------------------------------------------------
+  Journey Stage          User Action                System Response              Current Pain Point        Future Value
+  ---------------------- -------------------------- ---------------------------- ------------------------- ------------------------------
+  Access                 Logs in                    Authenticates user           Multiple file locations   Single access point
+
+  Authorisation          Opens portal               Applies RBAC                 Uncontrolled visibility   Secure access
+
+  Dashboard              Reviews summaries          Displays workforce metrics   Manual reporting          Real-time insights
+
+  Inventory              Searches employees         Returns filtered records     Complex Excel searches    Instant workforce visibility
+
+  Employee Management    Reviews employee profile   Displays complete profile    Information scattered     Single employee view
+
+  History Tracking       Reviews movement history   Displays workforce journey   Manual reconstruction     End-to-end visibility
+
+  Workforce Operations   Updates assignments        Updates workforce records    Manual updates            Faster workforce changes
+
+  Reshuffles             Reassigns employees        Recommends assignments       Weeks of manual effort    Intelligent reshuffling
+
+  Change Management      Submits changes            Maintains audit trail        Limited accountability    Full governance
+
+  Reporting              Reviews workforce data     Generates dashboards         Manual report creation    Self-service analytics
+  ---------------------------------------------------------------------------------------------------------------------------------------
+
+Top Pain Points the Portal Must Solve
+
+1.  Manual Excel-based workforce management.
+
+2.  Difficulty tracking employee movement history.
+
+3.  Time-consuming reshuffle exercises.
+
+4.  Lack of workforce visibility for Team Leaders.
+
+5.  HR dependency on Workforce Analysts for information.
+
+6.  Manual report generation and workforce summaries.
+
+7.  Lack of centralized workforce skills repository.
+
+8.  Absence of audit trails and change accountability.
+
+9.  Multiple systems requiring duplicate updates.
+
+10. No intelligent workforce allocation recommendations.
+
+This structure aligns the journey directly to the workshop discussions while clearly demonstrating the current manual process, pain points, future state, user stories, and business value for the three target personas: Workforce Analysts, Team Leaders, and HR.

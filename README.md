@@ -2,7 +2,7 @@
 
 High-fidelity static HTML/CSS for the **WFM Analyst** and **Admin** experience of the Staff Segmentation portal, built on **DIRA PRO**, Safaricom's design system. It reuses the DIRA PRO tokens, components and app shell from the Overtime tool (`irakusaReo/Overtime-Tool-Project`, PR 9): collapsible sidebar, full-width layout and the same accessibility conventions. Pages are static so they import cleanly into Figma with html.to.design.
 
-Open `index.html` for a gallery of every page (68 in total).
+Open `index.html` for a gallery of every page (68 in total), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
 
 ## What's here
 
@@ -13,7 +13,11 @@ Open `index.html` for a gallery of every page (68 in total).
 | `pages/wfm/*.html` | WFM Analyst screens |
 | `pages/admin/*.html` | Admin screens (the shared screens plus Approvals, Users & access, Reference data, Audit log) |
 | `pages/login.html` | Safaricom SSO sign-in |
-| `tools/` | Python helpers that write the HTML: `python3 tools/build.py`. Sample data is in `tools/data.py`. The committed HTML needs no build step. |
+| `design-system.html` | DIRA PRO tokens and every component used here, rendered by the same helpers as the screens. Import it as the Figma `01 · Design system` page |
+| `docs/wfm-admin-customer-journeys.md` | Journey breakdown for the Figma file: page structure, frame naming, and for each journey its goal, trigger, rule, happy path, branches and the frame to import |
+| `docs/journey-map.html` | Visual journey map: change lifecycle, all journeys at a glance, and each journey's flow with its frames. Self-contained page |
+| `reference/` | Source material: the Staff Segmentation draft and WF Persona (`.docx`, plus `.txt` copies made with pandoc so they can be searched and diffed) and the MVP screenshots in `reference/mvp-screenshots/` |
+| `tools/` | Python helpers that write the HTML: `python3 tools/build.py` (screens, gallery and design system). Sample data is in `tools/data.py`. The committed HTML needs no build step. |
 
 **Font:** Proxima Nova first, falling back to Inter, exactly as in the Overtime tool. Licensed woff2 files go in `assets/fonts/` (see the README there).
 

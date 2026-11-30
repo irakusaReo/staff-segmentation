@@ -8,6 +8,7 @@ from icons import ICONS, icon, icon_file
 from ui import ROOT, REGISTRY, write
 from shell import head, FONT_LINK
 import screens_dashboard, screens_people, screens_ops
+import build_design_system
 
 GROUPS = {"wfm": "WFM Analyst", "admin": "Admin"}
 
@@ -43,7 +44,10 @@ def gallery():
     return (head("Gallery", ".").replace('href="./', 'href="') +
             f'<body><main class="gallery" id="main"><div class="stack stack--2"><img src="assets/safaricom-logo.png" alt="Safaricom" width="141" height="32">'
             f'<h1 class="page-title">Staff Segmentation · WFM Analyst and Admin</h1>'
-            f'<p class="page-subtitle">CX Intranet, built on DIRA PRO. {len(REGISTRY)} pages. Open any page; the sidebar links between them.</p></div>'
+            f'<p class="page-subtitle">CX Intranet, built on DIRA PRO. {len(REGISTRY)} pages. Open any page; the sidebar links between them.</p>'
+            f'<p class="page-subtitle"><a class="btn btn--link" href="design-system.html">Design system</a> · '
+            f'<a class="btn btn--link" href="docs/journey-map.html">Journey map</a> · '
+            f'<a class="btn btn--link" href="docs/wfm-admin-customer-journeys.md">Journey breakdown for Figma</a></p></div>'
             f'{out}</main></body></html>\n')
 
 
@@ -59,7 +63,8 @@ def main():
     for name in ICONS:
         with open(os.path.join(ROOT, "assets", "icons", f"{name}.svg"), "w") as f:
             f.write(icon_file(name))
-    print(f"{len(REGISTRY)} pages written")
+    build_design_system.build()
+    print(f"{len(REGISTRY)} pages written, plus design-system.html")
 
 
 if __name__ == "__main__":
