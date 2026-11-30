@@ -1,0 +1,410 @@
+[
+{
+"group": "Shared",
+"file": "login.html",
+"label": "Sign in",
+"note": "Safaricom SSO"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard.html",
+"label": "Dashboard \u00b7 Overview",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--segmentation.html",
+"label": "Dashboard \u00b7 Segmentation",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--skills.html",
+"label": "Dashboard \u00b7 Skills & gaps",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--movements.html",
+"label": "Dashboard \u00b7 Movements",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--org.html",
+"label": "Dashboard \u00b7 Org & locations",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--devices.html",
+"label": "Dashboard \u00b7 Devices & connectivity",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--filters.html",
+"label": "Dashboard \u00b7 Filters open",
+"note": "All filters shown"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--filtered.html",
+"label": "Dashboard \u00b7 Filtered",
+"note": "Digital Care, Active"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--loading.html",
+"label": "Dashboard \u00b7 Loading",
+"note": "Skeletons"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory.html",
+"label": "Inventory",
+"note": "Staff directory"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--filtered.html",
+"label": "Inventory \u00b7 Filtered",
+"note": "Digital Care, Active"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--no-results.html",
+"label": "Inventory \u00b7 No results",
+"note": "Search finds nobody"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--loading.html",
+"label": "Inventory \u00b7 Loading",
+"note": "Skeleton rows"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--selected.html",
+"label": "Inventory \u00b7 3 selected",
+"note": "Bulk action bar"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--bulk.html",
+"label": "Inventory \u00b7 Bulk update",
+"note": "Move 3 staff to Prepay"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--bulk-done.html",
+"label": "Inventory \u00b7 Bulk update sent",
+"note": "Toast"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--register.html",
+"label": "Inventory \u00b7 Register staff",
+"note": "Side drawer"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile.html",
+"label": "Profile \u00b7 Overview",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--role.html",
+"label": "Profile \u00b7 Role & reporting",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--skills.html",
+"label": "Profile \u00b7 Skills & notes",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--history.html",
+"label": "Profile \u00b7 History",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--edit.html",
+"label": "Profile \u00b7 Edit",
+"note": "Change team leader"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--submitted.html",
+"label": "Profile \u00b7 Sent for approval",
+"note": "Toast"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/movements.html",
+"label": "Movements",
+"note": "All movements"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/movements--log.html",
+"label": "Movements \u00b7 Log movement",
+"note": "Modal with history warning"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reshuffle.html",
+"label": "Reshuffle planner",
+"note": "Suggested team leaders"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reports.html",
+"label": "Reports",
+"note": "Library and preview"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests.html",
+"label": "My change requests \u00b7 Waiting",
+"note": "3 pending"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests--approved.html",
+"label": "My change requests \u00b7 Approved",
+"note": ""
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests--rejected.html",
+"label": "My change requests \u00b7 Returned",
+"note": "With the approver's reason"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests--all.html",
+"label": "My change requests \u00b7 All",
+"note": ""
+},
+{
+"group": "Admin",
+"file": "admin/dashboard.html",
+"label": "Dashboard \u00b7 Overview",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--segmentation.html",
+"label": "Dashboard \u00b7 Segmentation",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--skills.html",
+"label": "Dashboard \u00b7 Skills & gaps",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--movements.html",
+"label": "Dashboard \u00b7 Movements",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--org.html",
+"label": "Dashboard \u00b7 Org & locations",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--devices.html",
+"label": "Dashboard \u00b7 Devices & connectivity",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--filters.html",
+"label": "Dashboard \u00b7 Filters open",
+"note": "All filters shown"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--filtered.html",
+"label": "Dashboard \u00b7 Filtered",
+"note": "Digital Care, Active"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--loading.html",
+"label": "Dashboard \u00b7 Loading",
+"note": "Skeletons"
+},
+{
+"group": "Admin",
+"file": "admin/inventory.html",
+"label": "Inventory",
+"note": "Staff directory"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--filtered.html",
+"label": "Inventory \u00b7 Filtered",
+"note": "Digital Care, Active"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--no-results.html",
+"label": "Inventory \u00b7 No results",
+"note": "Search finds nobody"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--loading.html",
+"label": "Inventory \u00b7 Loading",
+"note": "Skeleton rows"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--selected.html",
+"label": "Inventory \u00b7 3 selected",
+"note": "Bulk action bar"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--bulk.html",
+"label": "Inventory \u00b7 Bulk update",
+"note": "Move 3 staff to Prepay"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--bulk-done.html",
+"label": "Inventory \u00b7 Bulk update sent",
+"note": "Toast"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--register.html",
+"label": "Inventory \u00b7 Register staff",
+"note": "Side drawer"
+},
+{
+"group": "Admin",
+"file": "admin/profile.html",
+"label": "Profile \u00b7 Overview",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Admin",
+"file": "admin/profile--role.html",
+"label": "Profile \u00b7 Role & reporting",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Admin",
+"file": "admin/profile--skills.html",
+"label": "Profile \u00b7 Skills & notes",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Admin",
+"file": "admin/profile--history.html",
+"label": "Profile \u00b7 History",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Admin",
+"file": "admin/profile--edit.html",
+"label": "Profile \u00b7 Edit",
+"note": "Change team leader"
+},
+{
+"group": "Admin",
+"file": "admin/profile--submitted.html",
+"label": "Profile \u00b7 Change saved",
+"note": "Toast"
+},
+{
+"group": "Admin",
+"file": "admin/movements.html",
+"label": "Movements",
+"note": "All movements"
+},
+{
+"group": "Admin",
+"file": "admin/movements--log.html",
+"label": "Movements \u00b7 Log movement",
+"note": "Modal with history warning"
+},
+{
+"group": "Admin",
+"file": "admin/reshuffle.html",
+"label": "Reshuffle planner",
+"note": "Suggested team leaders"
+},
+{
+"group": "Admin",
+"file": "admin/reports.html",
+"label": "Reports",
+"note": "Library and preview"
+},
+{
+"group": "Admin",
+"file": "admin/approvals.html",
+"label": "Approvals",
+"note": "Queue"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--selected.html",
+"label": "Approvals \u00b7 2 selected",
+"note": "Approve in bulk"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--review.html",
+"label": "Approvals \u00b7 Review",
+"note": "Change, impact and decision"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--approved.html",
+"label": "Approvals \u00b7 Approved",
+"note": "Toast"
+},
+{
+"group": "Admin",
+"file": "admin/access.html",
+"label": "Users & access \u00b7 Users",
+"note": ""
+},
+{
+"group": "Admin",
+"file": "admin/access--roles.html",
+"label": "Users & access \u00b7 Roles",
+"note": "Permission matrix for all 6 roles"
+},
+{
+"group": "Admin",
+"file": "admin/access--invite.html",
+"label": "Users & access \u00b7 Invite",
+"note": "Side drawer"
+},
+{
+"group": "Admin",
+"file": "admin/reference-data.html",
+"label": "Reference data",
+"note": "Skills catalogue"
+},
+{
+"group": "Admin",
+"file": "admin/audit-log.html",
+"label": "Audit log",
+"note": ""
+}
+]
