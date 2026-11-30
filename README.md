@@ -17,6 +17,7 @@ Open `index.html` for a gallery of every page (68 in total), `design-system.html
 | `docs/wfm-admin-customer-journeys.md` | Journey breakdown for the Figma file: page structure, frame naming, and for each journey its goal, trigger, rule, happy path, branches and the frame to import |
 | `docs/journey-map.html` | Visual journey map: change lifecycle, all journeys at a glance, and each journey's flow with its frames. Self-contained page |
 | `reference/` | Source material: the Staff Segmentation draft and WF Persona (`.docx`, plus `.txt` copies made with pandoc so they can be searched and diffed) and the MVP screenshots in `reference/mvp-screenshots/` |
+| `figma/` | HTML-to-Figma import: `export.js` renders every page with Chromium and writes `figma/plugin/code.js`, a Figma plugin that builds the file (components, journeys, editable text, auto layout). See `figma/plugin/README.md` |
 | `tools/` | Python helpers that write the HTML: `python3 tools/build.py` (screens, gallery and design system). Sample data is in `tools/data.py`. The committed HTML needs no build step. |
 
 **Font:** Proxima Nova first, falling back to Inter, exactly as in the Overtime tool. Licensed woff2 files go in `assets/fonts/` (see the README there).
