@@ -1,0 +1,487 @@
+WFM Analyst Persona
+
+Persona Overview
+
+Role
+
+Workforce Management Analyst
+
+Department
+
+Workforce Management / Workforce Planning
+
+Primary Objective
+
+Maintain an accurate workforce inventory and provide workforce intelligence that supports operational planning, workforce optimization, reporting, organizational design, and resource allocation.
+
+Key Responsibilities
+
+-   Workforce segmentation management
+
+-   Employee inventory maintenance
+
+-   Reporting structure management
+
+-   Workforce movement tracking
+
+-   Skills inventory maintenance
+
+-   Workforce reporting
+
+-   Workforce reshuffles
+
+-   Headcount management
+
+-   Data quality management
+
+-   Workforce analytics
+
+Current State
+
+Today, the WFM Analyst spends considerable time:
+
+-   Updating workforce spreadsheets
+
+-   Maintaining organization structures manually
+
+-   Tracking employee movements
+
+-   Compiling reports
+
+-   Reconciling conflicting workforce records
+
+-   Responding to information requests
+
+-   Supporting workforce reshuffles
+
+-   Maintaining historical workforce data
+
+Current Challenges
+
+  -----------------------------------------------------------------------
+  Area                   Challenge
+  ---------------------- ------------------------------------------------
+  Data Management        Multiple workforce spreadsheets
+
+  Segmentation           Manual updates
+
+  Reporting              Time consuming report preparation
+
+  Governance             Limited auditability
+
+  Historical Tracking    Difficult to trace workforce changes
+
+  Reshuffles             Manual analysis required
+
+  Visibility             Workforce data spread across sources
+
+  Accuracy               Risk of duplicate or outdated information
+  -----------------------------------------------------------------------
+
+WFM Analyst Goals
+
+Business Goals
+
+-   Maintain a single source of truth
+
+-   Improve workforce accuracy
+
+-   Reduce manual effort
+
+-   Improve workforce visibility
+
+-   Support strategic planning
+
+Personal Goals
+
+-   Reduce repetitive work
+
+-   Produce reports faster
+
+-   Minimize data errors
+
+-   Improve workforce insights
+
+-   Increase productivity
+
+WFM Analyst Journey
+
+Stage 1: Access Portal
+
+User Action
+
+Access platform and sign in.
+
+What the Analyst is Thinking
+
+"I need immediate access to the latest workforce information."
+
+Current Pain Points
+
+-   Multiple sources to access
+
+-   Workforce files stored in different locations
+
+-   Version control issues
+
+Opportunities
+
+-   Single workforce platform
+
+-   Single Sign-On
+
+-   Role-based access
+
+KPI
+
+-   Login success rate >95%
+
+-   Access time <2 minutes
+
+User Story
+
+As a WFM Analyst, I want a single point of access so that I can quickly manage workforce information.
+
+Stage 2: Workforce Dashboard
+
+User Action
+
+Review current workforce situation.
+
+Required Insights
+
+-   Headcount
+
+-   Staff by team
+
+-   Staff by role
+
+-   Skills distribution
+
+-   Workforce status
+
+-   Workforce movements
+
+Current Pain Points
+
+-   Reports manually compiled
+
+-   Data often outdated
+
+-   Multiple spreadsheets required
+
+Opportunities
+
+-   Real-time workforce dashboards
+
+-   Automated workforce insights
+
+-   Executive summaries
+
+KPI
+
+-   Dashboard load time <5 seconds
+
+-   Dashboard accuracy >95%
+
+User Story
+
+As a WFM Analyst, I want workforce dashboards so that I can immediately identify workforce trends.
+
+Stage 3: Workforce Inventory Search
+
+User Action
+
+Search workforce records.
+
+Search Criteria
+
+-   Employee name
+
+-   Staff number
+
+-   Team
+
+-   Unit
+
+-   Band
+
+-   Skill
+
+-   Contract type
+
+-   Work mode
+
+Current Pain Points
+
+-   Searching through spreadsheets
+
+-   Duplicate records
+
+-   Inconsistent data
+
+Opportunities
+
+-   Advanced filtering
+
+-   Smart search
+
+-   Data validation
+
+KPI
+
+-   Search response <3 seconds
+
+User Story
+
+As a WFM Analyst, I want powerful search capabilities so that I can quickly locate workforce information.
+
+Stage 4: Workforce Segmentation Management
+
+User Action
+
+Maintain segmentation information.
+
+Activities
+
+-   Assign workforce categories
+
+-   Update reporting structures
+
+-   Update workforce groups
+
+-   Update organizational alignment
+
+Current Pain Points
+
+-   Manual updates
+
+-   Duplicate effort
+
+-   Version control issues
+
+Opportunities
+
+-   Centralized updates
+
+-   Automated validations
+
+-   Controlled change management
+
+KPI
+
+-   Reduce segmentation update effort by 80%
+
+User Story
+
+As a WFM Analyst, I want to update workforce segmentation records so that data remains accurate.
+
+Stage 5: Employee Profile Review
+
+User Action
+
+Review employee details.
+
+Required Information
+
+-   Staff details
+
+-   Organization
+
+-   Reporting line
+
+-   Skills
+
+-   Status
+
+-   History
+
+Current Pain Points
+
+-   Data spread across multiple files
+
+Opportunities
+
+-   Single employee view
+
+KPI
+
+-   Employee profile completeness >95%
+
+User Story
+
+As a WFM Analyst, I want a consolidated employee profile so that I can quickly validate workforce data.
+
+Stage 6: Historical Workforce Tracking
+
+User Action
+
+Review workforce history.
+
+Information Required
+
+-   Previous teams
+
+-   Previous units
+
+-   Reporting history
+
+-   Skill history
+
+-   Workforce movement history
+
+Current Pain Points
+
+-   Difficult to reconstruct employee history
+
+Opportunities
+
+-   Automated workforce timelines
+
+-   Movement tracking
+
+KPI
+
+-   100% movement history retained
+
+User Story
+
+As a WFM Analyst, I want workforce history visibility so that I can support workforce planning and reporting.
+
+Stage 7: Workforce Reshuffle Planning
+
+User Action
+
+Prepare workforce movement recommendations.
+
+Activities
+
+-   Identify skill gaps
+
+-   Identify surplus resources
+
+-   Match skills to demand
+
+-   Recommend placements
+
+Current Pain Points
+
+-   Fully manual process
+
+-   Extensive spreadsheet analysis
+
+Opportunities
+
+-   Intelligent workforce recommendations
+
+-   Skills matching
+
+-   Workforce balancing
+
+KPI
+
+-   Reduce reshuffle preparation effort by 50%
+
+User Story
+
+As a WFM Analyst, I want workforce reshuffle recommendations so that I can optimize workforce utilization.
+
+Stage 8: Workforce Reporting
+
+User Action
+
+Generate workforce reports.
+
+Required Reports
+
+-   Headcount by role
+
+-   Headcount by band
+
+-   Headcount by team
+
+-   Headcount by centre
+
+-   Staff by gender
+
+-   Staff by status
+
+-   Skills inventory
+
+-   Tenure distribution
+
+Current Pain Points
+
+-   Report compilation is manual
+
+-   Data requires validation
+
+Opportunities
+
+-   Self-service reporting
+
+-   Automated report generation
+
+KPI
+
+-   Reporting effort reduced by 70%
+
+User Story
+
+As a WFM Analyst, I want automated reporting so that I can spend more time analyzing workforce data instead of compiling reports.
+
+Stage 9: Approval & Governance
+
+User Action
+
+Submit updates for approval.
+
+Governance Requirements
+
+-   Audit trails
+
+-   Change history
+
+-   Approvals
+
+-   Version control
+
+Current Pain Points
+
+-   Limited traceability
+
+Opportunities
+
+-   Workflow approvals
+
+-   Full audit logging
+
+KPI
+
+-   100% auditable workforce changes
+
+User Story
+
+As a WFM Analyst, I want workforce changes tracked through an approval workflow so that governance is maintained.
+
+WFM Analyst Success Measures
+
+  -----------------------------------------------------------------------
+  KPI                                                         Target
+  ----------------------------------------------------------- -----------
+  Workforce Data Accuracy                                     >95%
+
+  Report Preparation Time                                     -70%
+
+  Spreadsheet Dependency                                      -80%
+
+  Search Response Time                                        <3 sec
+
+  Historical Data Availability                                100%
+
+  Workforce Change Auditability                               100%
+
+  Dashboard Adoption                                          >90%
+
+  Workforce Reshuffle Preparation Effort                      -50%
+  -----------------------------------------------------------------------

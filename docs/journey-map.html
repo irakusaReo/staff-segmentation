@@ -1,0 +1,362 @@
+<title>Staff Segmentation Journey Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lifecycle strip → swimlane matrix (scrolls sideways) → one flow row per journey, happy path left to right, branches beneath */
+:root{
+  --bg:#F7F9F7; --surface:#FFFFFF; --sunk:#EEF2EE; --line:#DDE3DD; --line-soft:#E9EDE9;
+  --ink:#181D27; --ink-2:#414651; --ink-3:#5F6670;
+  --brand:#35A839; --brand-ink:#24732A; --brand-soft:#EBF6EB; --brand-line:#A8DAAA;
+  --warn:#B54708; --warn-soft:#FFFAEB; --warn-line:#FEDF89;
+  --stop:#B42318; --stop-soft:#FEF3F2; --stop-line:#FECDCA;
+  --state:#535862; --state-soft:#F3F4F5; --state-line:#D5D7DA;
+  --wf:#4A5AA8; --wf-soft:#EEF0FA; --wf-line:#C4CAEB;
+  --f-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1411; --surface:#161D18; --sunk:#1C241E; --line:#2B352E; --line-soft:#232C25;
+  --ink:#E8EDE9; --ink-2:#C2CAC4; --ink-3:#97A19A;
+  --brand:#4FC254; --brand-ink:#7AD67E; --brand-soft:#16301A; --brand-line:#2E6B33;
+  --warn:#F5B451; --warn-soft:#2E2410; --warn-line:#6B4E17;
+  --stop:#F59A90; --stop-soft:#321816; --stop-line:#6E2A24;
+  --state:#AEB4BC; --state-soft:#1F2522; --state-line:#38423B;
+  --wf:#A4B0F0; --wf-soft:#1C2036; --wf-line:#3A4372;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1411; --surface:#161D18; --sunk:#1C241E; --line:#2B352E; --line-soft:#232C25;
+  --ink:#E8EDE9; --ink-2:#C2CAC4; --ink-3:#97A19A;
+  --brand:#4FC254; --brand-ink:#7AD67E; --brand-soft:#16301A; --brand-line:#2E6B33;
+  --warn:#F5B451; --warn-soft:#2E2410; --warn-line:#6B4E17;
+  --stop:#F59A90; --stop-soft:#321816; --stop-line:#6E2A24;
+  --state:#AEB4BC; --state-soft:#1F2522; --state-line:#38423B;
+  --wf:#A4B0F0; --wf-soft:#1C2036; --wf-line:#3A4372;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+.mono{font-family:var(--f-mono)}
+a{color:var(--brand-ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+
+/* Header band */
+.band{background:var(--brand);color:#fff}
+.band .wrap{padding-block:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.band__mark{font-family:var(--f-display);font-weight:700;letter-spacing:.08em;font-size:12px;text-transform:uppercase}
+.band__sep{width:1px;height:18px;background:rgba(255,255,255,.45)}
+.band__sub{font-size:13px;opacity:.92}
+
+.intro{padding-block:40px 24px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink);margin-bottom:10px}
+.intro h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
+.intro p{color:var(--ink-2);max-width:62ch;margin:14px 0 0}
+.persona{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.persona__top{display:flex;gap:12px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:#DCFAE6;color:#079455;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.persona__name{font-weight:600}
+.persona__meta{font-size:13px;color:var(--ink-3)}
+.persona dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13px}
+.persona dt{color:var(--ink-3)} .persona dd{margin:0;font-variant-numeric:tabular-nums}
+
+section{padding-block:28px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{font-size:22px}
+.sec-head p{margin:0;color:var(--ink-3);font-size:14px;max-width:60ch}
+
+/* Lifecycle strip */
+.life{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.life__node{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:inherit;min-width:0}
+.life__node:hover{border-color:var(--brand-line)}
+.life__id{font-family:var(--f-mono);font-size:11px;color:var(--brand-ink);font-weight:500}
+.life__name{font-weight:600;font-size:14px}
+.life__node--wf{background:var(--wf-soft);border-color:var(--wf-line);border-style:dashed}
+.life__node--wf .life__id{color:var(--wf)}
+.life__fork{display:flex;flex-direction:column;gap:6px}
+.life__arrow{align-self:center;color:var(--ink-3);font-size:18px;line-height:1}
+.life__note{margin-top:12px;font-size:13px;color:var(--ink-3)}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2);margin-top:16px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:4px;border:1.5px solid}
+.sw--happy{background:var(--brand-soft);border-color:var(--brand)}
+.sw--alt{background:var(--warn-soft);border-color:var(--warn);border-style:dashed}
+.sw--stop{background:var(--stop-soft);border-color:var(--stop)}
+.sw--state{background:var(--state-soft);border-color:var(--state);border-style:dotted}
+.sw--wf{background:var(--wf-soft);border-color:var(--wf);border-style:dashed}
+
+/* Swimlane matrix */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lanes{border-collapse:separate;border-spacing:0;min-width:1180px;width:100%;font-size:13px}
+.lanes th,.lanes td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line-soft);text-align:left}
+.lanes tr:last-child td,.lanes tr:last-child th{border-bottom:0}
+.lanes thead th{background:var(--sunk);font-family:var(--f-display);font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
+.lanes thead th small{display:block;font-family:var(--f-mono);font-size:11px;color:var(--brand-ink);font-weight:500}
+.lanes tbody th{position:sticky;left:0;background:var(--surface);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600;width:120px;border-right:1px solid var(--line-soft)}
+.lanes thead th:first-child{position:sticky;left:0;z-index:1}
+.lanes td{color:var(--ink-2)}
+.lanes ul{margin:0;padding-left:16px}
+.chip{display:inline-block;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;margin:0 4px 4px 0;white-space:nowrap}
+.chip--ch{background:var(--brand-soft);color:var(--brand-ink)}
+.chip--wf{background:var(--wf-soft);color:var(--wf)}
+.bar{display:flex;gap:2px;margin-top:6px}
+.bar i{display:block;height:6px;border-radius:2px}
+.count{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+
+/* Journey flows */
+.journey{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
+.journey__head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding:20px 22px 16px;border-bottom:1px solid var(--line-soft)}
+.journey__id{font-family:var(--f-mono);font-size:12px;color:var(--brand-ink);font-weight:500}
+.journey__head h3{font-size:20px;margin-top:2px}
+.journey__goal{margin:6px 0 0;color:var(--ink-2);max-width:70ch}
+.journey__facts{display:grid;gap:6px;font-size:13px;align-content:start;min-width:0}
+.fact{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}
+.fact b{font-weight:600;color:var(--ink-3);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.journey__body{padding:18px 22px 22px;display:grid;gap:18px}
+.lane-label{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:8px}
+
+.flow{display:flex;gap:0;overflow-x:auto;padding-bottom:6px}
+.step{flex:0 0 210px;display:flex;align-items:stretch}
+.step + .step::before{content:"";flex:0 0 18px;align-self:center;height:2px;background:var(--brand-line);position:relative}
+.node{flex:1;min-width:0;border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.node__id{font-family:var(--f-mono);font-size:11px;color:var(--brand-ink);font-weight:500}
+.node__do{font-weight:600;font-size:14px;line-height:1.35;color:var(--ink)}
+.node__sys{font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.frame{margin-top:auto;padding-top:6px;font-family:var(--f-mono);font-size:11px;color:var(--ink-3);word-break:break-all}
+.frame::before{content:"▢ ";color:var(--ink-3)}
+
+.branches{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.br{border-radius:8px;padding:10px 12px;border:1.5px solid;display:flex;flex-direction:column;gap:4px;min-width:0}
+.br--alt{background:var(--warn-soft);border-color:var(--warn);border-style:dashed}
+.br--stop{background:var(--stop-soft);border-color:var(--stop)}
+.br--state{background:var(--state-soft);border-color:var(--state);border-style:dotted}
+.br__from{font-family:var(--f-mono);font-size:11px;font-weight:500}
+.br--alt .br__from{color:var(--warn)} .br--stop .br__from{color:var(--stop)} .br--state .br__from{color:var(--state)}
+.br__what{font-weight:600;font-size:13.5px;line-height:1.35}
+.br__out{font-size:12.5px;color:var(--ink-2)}
+
+.handoff{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--wf-soft);border:1.5px dashed var(--wf-line);font-size:13px;color:var(--ink-2)}
+.handoff b{color:var(--wf);font-weight:600;white-space:nowrap}
+.rule{font-size:13px;color:var(--ink-2);padding-left:12px;border-left:3px solid var(--brand-line)}
+
+/* Figma setup + open points */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.panel h3{font-size:16px;margin-bottom:10px}
+.panel ol,.panel ul{margin:0;padding-left:20px;color:var(--ink-2);font-size:14px;display:grid;gap:6px}
+.code{font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);padding:2px 6px;border-radius:4px;word-break:break-word}
+.pages{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13.5px;margin:0}
+.pages dt{font-family:var(--f-mono);font-size:12px;color:var(--brand-ink);white-space:nowrap}
+.pages dd{margin:0;color:var(--ink-2)}
+footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
+
+@media (max-width:820px){
+  .intro{grid-template-columns:1fr}
+  .journey__head{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .life__arrow{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="band"><div class="wrap">
+  <span class="band__mark">CX Intranet</span><span class="band__sep"></span>
+  <span class="band__sub">Staff Segmentation · WFM Analyst and Admin</span>
+</div></div>
+
+<main>
+<div class="wrap intro">
+  <div>
+    <div class="eyebrow">Customer journey map · for the Figma file</div>
+    <h1>How a WFM Analyst keeps the workforce record right, and how Admin governs it</h1>
+    <p>Nine WFM Analyst journeys follow the persona's nine stages, from sign-in to approval. Five Admin journeys cover approvals, access, reference data, audit and direct changes. Every step names the screen file in <span class="code">pages/</span> to import with html.to.design, so each card is a Figma frame. All 68 screens are placed.</p>
+  </div>
+  <aside class="persona" aria-label="Prototype personas">
+    <div class="persona__top"><div class="avatar">FA</div><div><div class="persona__name">Fatma Omar Alwi</div><div class="persona__meta">WFM Analyst · changes go to approval</div></div></div>
+    <div class="persona__top" style="margin-top:12px"><div class="avatar">KM</div><div><div class="persona__name">Kevin Mutai</div><div class="persona__meta">Admin · approves, applies directly</div></div></div>
+    <dl>
+      <dt>Sample record</dt><dd>Jane Amina Mutua, ST-2001, Social Media, JCC</dd>
+      <dt>Now</dt><dd>Mon 30 Nov 2026 · snapshot Nov 2026</dd>
+      <dt>Requests</dt><dd>5 (3 waiting, 1 approved, 1 returned)</dd>
+    </dl>
+  </aside>
+</div>
+
+<section class="wrap" id="lifecycle">
+  <div class="sec-head"><h2>The change lifecycle</h2><p>Green steps are the WFM Analyst's. The dashed steps are Admin's or the system's, and the analyst only sees the result.</p></div>
+  <div class="life" id="life"></div>
+  <p class="life__note">A2 Access and A3 Reference data decide who can do what and which values the forms offer. A5: Admin can make the same changes directly; they skip approval but still land in the audit log.</p>
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw sw--happy"></i>Happy path step</span>
+    <span><i class="sw sw--alt"></i>Alternate path</span>
+    <span><i class="sw sw--stop"></i>Return or failure</span>
+    <span><i class="sw sw--state"></i>Loading, empty or confirmation state</span>
+    <span><i class="sw sw--wf"></i>Admin or system step</span>
+  </div>
+</section>
+
+<section class="wrap" id="swimlane">
+  <div class="sec-head"><h2>All journeys at a glance</h2><p>Scroll sideways. The bar under each frame count splits it into happy-path, alternate, return and state frames.</p></div>
+  <div class="scroll"><table class="lanes" id="lanes"></table></div>
+</section>
+
+<section class="wrap" id="journeys">
+  <div class="sec-head"><h2>Journey flows</h2><p>One Figma page per journey. Lay the happy path out left to right and put each branch under the step it leaves from. Frame paths are relative to <span class="code">pages/</span>.</p></div>
+  <div id="flows"></div>
+</section>
+
+<section class="wrap" id="figma">
+  <div class="sec-head"><h2>Setting up the Figma file</h2></div>
+  <div class="two">
+    <div class="panel">
+      <h3>Figma pages</h3>
+      <dl class="pages">
+        <dt>00</dt><dd>Cover and index: this map's lifecycle strip</dd>
+        <dt>01</dt><dd>Design system: import <span class="code">design-system.html</span></dd>
+        <dt>W1–W9</dt><dd>One page per WFM Analyst journey, with a Section for the happy path and one for each branch group</dd>
+        <dt>A1–A5</dt><dd>One page per Admin journey. Admin's copies of the WFM screens (dashboard, inventory, profile, reshuffle, reports) go in a single "Admin views" Section on A5</dd>
+        <dt>99</dt><dd>State library: every loading, empty and confirmation frame side by side, for QA</dd>
+      </dl>
+      <h3 style="margin-top:16px">Frame names</h3>
+      <p style="margin:0;font-size:14px;color:var(--ink-2)"><span class="code">W&lt;journey&gt;.&lt;step&gt; &lt;Screen&gt; / &lt;State&gt;</span> or <span class="code">A&lt;journey&gt;.&lt;step&gt; …</span><br>For example <span class="code">W5.2 Profile / Sent for approval</span></p>
+    </div>
+    <div class="panel">
+      <h3>Open points: add a sticky note to the frame</h3>
+      <ol>
+        <li>Admin is the approver for now; Unit Leads may approve later. <span class="code">A1</span></li>
+        <li>WFM Analyst changes go to approval; Admin changes apply directly. <span class="code">W5</span> <span class="code">W6</span> <span class="code">A5</span></li>
+        <li>The reshuffle balancing rules are examples. <span class="code">W7</span></li>
+        <li>Sample data is the MVP's 10 staff; the "Segmentation &amp; Headcount DB" workbook hasn't been shared yet.</li>
+        <li>HR, BP Lead, Unit Lead and Team Lead screens are planned; only their access is set. <span class="code">A2</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Sources: <span class="code">reference/wf-persona.docx</span> (Stages 1 to 9), <span class="code">reference/staff-segmentation-draft-1.docx</span>, the MVP screenshots in <span class="code">reference/mvp-screenshots/</span> and the decisions in <span class="code">README.md</span>. The written version is <span class="code">docs/wfm-admin-customer-journeys.md</span>.</footer>
+
+<script>
+const J = [
+ {id:"W1",role:"WFM",name:"Access the portal",short:"Access",stage:"Stage 1",goal:"Get to current workforce data in one place.",trigger:"Opens Staff Segmentation from the CX Intranet",channels:["SSO"],pain:"Workforce files in many places, version control issues",next:"W2",
+  steps:[["Selects Sign in with Safaricom SSO","Authenticates and reads the role","login.html"],["Arrives","Dashboard with the WFM navigation (counted in W2)","wfm/dashboard.html"]],
+  branches:[], rule:"What each person sees depends on their role."},
+ {id:"W2",role:"WFM",name:"Understand the workforce",short:"Understand",stage:"Stage 2",goal:"See headcount, segmentation, skills, movements and locations at a glance.",trigger:"Start of the day, or a question from leadership",channels:["Dashboard","Filters"],pain:"Reports compiled by hand and often outdated",next:"W3",
+  steps:[["Reads the overview","KPI tiles, headcount charts, Needs your attention","wfm/dashboard.html"],["Opens Segmentation","Staff by area, team, level and family","wfm/dashboard--segmentation.html"],["Opens Skills & gaps","Required against certified, largest gap first","wfm/dashboard--skills.html"],["Opens Movements","Rotations, ending soon, recent movements","wfm/dashboard--movements.html"],["Opens Org & locations","Reporting structure, headcount by centre","wfm/dashboard--org.html"],["Opens Devices & connectivity","Device and internet mix for WFH planning","wfm/dashboard--devices.html"]],
+  branches:[["alt","W2.1","Opens all filters","Ten more filters in a panel","wfm/dashboard--filters.html"],["alt","W2.1","Applies filters","KPIs and charts recalculate, chips shown","wfm/dashboard--filtered.html"],["state","W2.1","Dashboard loading","Skeletons","wfm/dashboard--loading.html"]],
+  rule:"Every number links to the list behind it. Filters apply to every tab."},
+ {id:"W3",role:"WFM",name:"Find staff",short:"Find",stage:"Stage 3",goal:"Locate a person or a group quickly.",trigger:"A question about someone, or a group to update",channels:["Search","Filters"],pain:"Searching spreadsheets, duplicate records",next:"W4, W6",
+  steps:[["Opens Workforce inventory","Staff table with status, team, centre and skill","wfm/inventory.html"],["Searches or filters","Results narrow, chips show the filters","wfm/inventory--filtered.html"],["Selects a name","Opens the profile (W4)","wfm/profile.html"]],
+  branches:[["alt","W3.2","Nobody matches","Clear filters or register staff","wfm/inventory--no-results.html"],["state","W3.1","Inventory loading","Skeleton rows","wfm/inventory--loading.html"]],
+  rule:"Search by name or staff number. Filter by team, unit, band, skill, contract and work mode."},
+ {id:"W4",role:"WFM",name:"Review a profile and its history",short:"Profile",stage:"Stages 5–6",goal:"One complete view of a person, including how they got here.",trigger:"A name selected in the inventory, dashboard or a request",channels:["Profile tabs"],pain:"Data spread across files; history hard to rebuild",next:"W5",
+  steps:[["Reads the overview","Employment, location and equipment, accessibility","wfm/profile.html"],["Opens Role & reporting","Current assignment and reporting chain","wfm/profile--role.html"],["Opens Skills & notes","Core and additional skills, certification, notes","wfm/profile--skills.html"],["Opens History","Monthly snapshot swimlanes and the movement log","wfm/profile--history.html"]],
+  branches:[], rule:"PLWD details are visible to WFM and Admin only, and every view is logged."},
+ {id:"W5",role:"WFM",name:"Update a record",short:"Update",stage:"Stage 4",goal:"Keep segmentation and reporting lines accurate.",trigger:"A team change, new team leader, rotation, leave or certification",channels:["Drawer","Modal","Toast"],pain:"Manual, duplicated segmentation updates",next:"Admin approval, W9",
+  steps:[["Edits the profile: changes the team leader","Drawer with old and new values and a reason","wfm/profile--edit.html"],["Selects Submit for approval","Toast; pending banner on the profile","wfm/profile--submitted.html"],["Opens Movements","All movements with type, change, dates and status","wfm/movements.html"],["Selects Log movement","Modal; warns about returning to a previous team leader","wfm/movements--log.html"]],
+  branches:[], handoff:"The request appears in My change requests (W9) and in the Admin queue (A1).",
+  rule:"WFM Analyst changes go to approval. The record doesn't change until Admin approves."},
+ {id:"W6",role:"WFM",name:"Bulk update and register staff",short:"Bulk & register",stage:"Stage 4",goal:"Apply one change to many people, or add a new joiner.",trigger:"A restructure or a new intake",channels:["Bulk bar","Drawer","Toast"],pain:"One-by-one edits after a restructure",next:"Admin approval, W9",
+  steps:[["Selects three rows","Bulk action bar with the count","wfm/inventory--selected.html"],["Selects Move team","Drawer: move 3 staff to Prepay, with impact","wfm/inventory--bulk.html"],["Submits","Toast: sent for approval","wfm/inventory--bulk-done.html"]],
+  branches:[["alt","W3.1","Registers a new joiner","Drawer validated against reference data","wfm/inventory--register.html"]],
+  rule:"Same approval rule as a single update. One request covers the whole group."},
+ {id:"W7",role:"WFM",name:"Plan a reshuffle",short:"Reshuffle",stage:"Stage 7",goal:"Place people with the right team leader and balance teams.",trigger:"A restructure or a team leader at capacity",channels:["Planner"],pain:"Fully manual spreadsheet analysis",next:"Admin approval, W9",
+  steps:[["Chooses staff: Arthur and Jane","Suggestions per person with capacity and reasons","wfm/reshuffle.html"],["Chooses a team leader for each","Selected suggestion highlighted","wfm/reshuffle.html"],["Submits","One change request per move","wfm/requests.html"]],
+  branches:[], rule:"The planner suggests; the analyst decides. The balancing rules shown are examples."},
+ {id:"W8",role:"WFM",name:"Report",short:"Report",stage:"Stage 8",goal:"Produce standard reports without compiling them by hand.",trigger:"A weekly or monthly report, or an ad hoc request",channels:["Report library","Export"],pain:"Report compilation is manual",next:"Leadership",
+  steps:[["Picks a report from the library","Preview with chart and table","wfm/reports.html"],["Sets the month and filters, then exports","CSV, Excel or PDF","wfm/reports.html"]],
+  branches:[], rule:"Reports use the same filters and snapshot month as the dashboard."},
+ {id:"W9",role:"WFM",name:"Track change requests",short:"Requests",stage:"Stage 9",goal:"Know what's waiting, what went through and what came back.",trigger:"The header bell, or after submitting",channels:["Tabs","Bell"],pain:"Limited traceability",next:"W5",
+  steps:[["Opens My change requests","Waiting: CR-1186, CR-1185, CR-1184","wfm/requests.html"],["Opens Approved","CR-1179 with who approved and when","wfm/requests--approved.html"],["Opens All","Every request","wfm/requests--all.html"]],
+  branches:[["stop","W9.1","Admin returned a request","CR-1172 with the approver's reason","wfm/requests--rejected.html"]],
+  rule:"A returned request always carries the approver's reason."},
+ {id:"A1",role:"Admin",name:"Approve changes",short:"Approve",stage:"Stage 9",goal:"Check each change and its impact before it reaches the record.",trigger:"The bell or the Approvals count",channels:["Queue","Drawer","Toast"],pain:"No approval workflow",next:"W9, A4",
+  steps:[["Opens Approvals","Queue with KPIs and waiting requests","admin/approvals.html"],["Opens CR-1186","Review drawer: change, impact, warning, justification","admin/approvals--review.html"],["Selects Approve","Toast; record updates on the effective date","admin/approvals--approved.html"]],
+  branches:[["alt","A1.1","Approves two at once","Bulk bar, Approve 2","admin/approvals--selected.html"],["stop","A1.2","Returns to the analyst","Comment required; shows as Returned in W9","admin/approvals--review.html"]],
+  rule:"Nothing changes until Admin approves. Admin is the approver for now; Unit Leads may approve later."},
+ {id:"A2",role:"Admin",name:"Manage access",short:"Access",stage:"Stage 1",goal:"Control who uses the portal, what they can do and whose records they see.",trigger:"A new joiner to WFM, or a role change",channels:["Users","Matrix","Drawer"],pain:"Everyone sees everything",next:"W1",
+  steps:[["Opens Users & access","Users with role, scope and status","admin/access.html"],["Opens Roles","Permission matrix for all six roles","admin/access--roles.html"],["Selects Invite user","Drawer: person, role, data scope","admin/access--invite.html"]],
+  branches:[], rule:"Admin and WFM Analyst are designed. HR, BP Lead, Unit Lead and Team Lead are planned and shown as such."},
+ {id:"A3",role:"Admin",name:"Maintain reference data",short:"Reference data",stage:"Stage 4",goal:"Keep the lists every form and filter uses consistent.",trigger:"A new skill, team or rule",channels:["Lists"],pain:"Free-text values that don't match",next:"W5, W6",
+  steps:[["Opens Reference data","Skills catalogue, plus teams, areas, centres, bands and balancing rules","admin/reference-data.html"]],
+  branches:[], rule:"Changes apply portal-wide and are logged."},
+ {id:"A4",role:"Admin",name:"Audit",short:"Audit",stage:"Stage 9",goal:"Answer who changed what, when, and who approved it.",trigger:"A query, a dispute or a periodic review",channels:["Log","Export"],pain:"Limited auditability",next:"Reports",
+  steps:[["Opens Audit log","When, user, action and details","admin/audit-log.html"]],
+  branches:[], rule:"Entries can't be edited or deleted."},
+ {id:"A5",role:"Admin",name:"Change records directly",short:"Direct changes",stage:"Stages 4, 9",goal:"Make an urgent or corrective change without waiting.",trigger:"A correction or an instruction from leadership",channels:["Drawer","Modal","Toast"],pain:"Urgent fixes waiting on a queue",next:"A4",
+  steps:[["Edits a profile","Same drawer; the button reads Save change","admin/profile--edit.html"],["Saves","Toast: change saved and audited","admin/profile--submitted.html"],["Bulk updates","Applies directly","admin/inventory--bulk.html"],["Confirms","Toast: records updated","admin/inventory--bulk-done.html"]],
+  branches:[["alt","A5.1","Registers a new joiner","Applies directly","admin/inventory--register.html"],["alt","A5.1","Logs a movement","Applies directly","admin/movements--log.html"]],
+  handoff:"Admin also has the WFM screens for W2–W4, W7 and W8 under admin/ with the Admin navigation: 21 more frames.",
+  rule:"Admin changes skip approval but are written to the audit log."}
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Count each frame once: W1's Dashboard belongs to W2, W3's profile to W4, W7's requests to W9,
+   and A1's return branch reuses the review drawer. */
+function frames(j){
+  const set = new Map();
+  j.steps.forEach(s => { if(!set.has(s[2])) set.set(s[2],"happy"); });
+  j.branches.forEach(b => { if(!set.has(b[4])) set.set(b[4], b[0]); });
+  if(j.id==="W1") set.delete("wfm/dashboard.html");
+  if(j.id==="W3") set.delete("wfm/profile.html");
+  if(j.id==="W7") set.delete("wfm/requests.html");
+  return set;
+}
+
+// Lifecycle strip
+const node = (id, name, wf) => `<a class="life__node${wf?" life__node--wf":""}" href="#${/^[WA]\d/.test(id)?id.toLowerCase():"lifecycle"}"><span class="life__id">${id}</span><span class="life__name">${esc(name)}</span></a>`;
+const arrow = '<span class="life__arrow" aria-hidden="true">→</span>';
+document.getElementById("life").innerHTML = [
+  node("W1","Access"), arrow, node("W2","Understand"), arrow, node("W3","Find staff"), arrow, node("W4","Review profile"), arrow,
+  `<div class="life__fork">${node("W5","Update a record")}${node("W6","Bulk update")}${node("W7","Reshuffle")}</div>`, arrow,
+  node("A1","Admin approves or returns",true), arrow, node("W9","Track requests"), arrow,
+  node("System","Record updated on the effective date",true), arrow, node("A4","Audit log",true), arrow, node("W8","Reports")
+].join("");
+
+// Swimlane matrix
+const colors = {happy:"var(--brand)",alt:"var(--warn)",stop:"var(--stop)",state:"var(--state)"};
+let total = 0;
+const rows = [
+  ["Role", j => `<span class="chip ${j.role==="Admin"?"chip--wf":"chip--ch"}">${j.role==="Admin"?"Admin":"WFM Analyst"}</span>`],
+  ["Goal", j => esc(j.goal)],
+  ["Trigger", j => esc(j.trigger)],
+  ["Touchpoints", j => j.channels.map(c=>`<span class="chip chip--ch">${esc(c)}</span>`).join("")],
+  ["Key steps", j => "<ul>"+j.steps.map(s=>`<li>${esc(s[0])}</li>`).join("")+"</ul>"],
+  ["Where it can branch", j => { const k=j.branches.filter(b=>b[0]!=="state"); return k.length? "<ul>"+k.map(b=>`<li>${esc(b[2])}</li>`).join("")+"</ul>" : "<span style='color:var(--ink-3)'>None</span>"; }],
+  ["Pain solved", j => esc(j.pain)],
+  ["Leads to", j => j.next.split(", ").map(n=>`<span class="chip ${/^[WA]\d/.test(n)?"chip--ch":"chip--wf"}">${esc(n)}</span>`).join("")],
+  ["Figma frames", j => { const f=frames(j); total+=f.size; const c={happy:0,alt:0,stop:0,state:0}; f.forEach(v=>c[v]++);
+      return `<span class="count">${f.size}</span> ${f.size===1?"frame":"frames"}<div class="bar" aria-hidden="true">${Object.entries(c).map(([k,v])=>v?`<i style="flex:${v};background:${colors[k]}"></i>`:"").join("")}</div>`; }]
+];
+let html = `<thead><tr><th scope="col">Journey</th>${J.map(j=>`<th scope="col"><small>${j.id} · ${esc(j.stage)}</small>${esc(j.short)}</th>`).join("")}</tr></thead><tbody>`;
+rows.forEach(([label,fn]) => { html += `<tr><th scope="row">${label}</th>${J.map(j=>`<td>${fn(j)}</td>`).join("")}</tr>`; });
+html += "</tbody>";
+document.getElementById("lanes").innerHTML = html;
+document.querySelector("#swimlane .sec-head p").insertAdjacentHTML("beforeend", ` <strong class="count">${total}</strong> frames in the journeys, plus 21 Admin copies of WFM screens: 68 in total.`);
+
+// Journey flows
+document.getElementById("flows").innerHTML = J.map(j => `
+<article class="journey" id="${j.id.toLowerCase()}">
+  <header class="journey__head">
+    <div><div class="journey__id">${j.id} · ${j.role==="Admin"?"Admin":"WFM Analyst"} · ${esc(j.stage)}</div><h3>${esc(j.name)}</h3><p class="journey__goal">${esc(j.goal)}</p></div>
+    <div class="journey__facts">
+      <div class="fact"><b>Trigger</b><span>${esc(j.trigger)}</span></div>
+      <div class="fact"><b>Solves</b><span>${esc(j.pain)}</span></div>
+      <div class="fact"><b>Frames</b><span class="count">${frames(j).size}</span></div>
+    </div>
+  </header>
+  <div class="journey__body">
+    <div><div class="lane-label">Happy path</div>
+      <div class="flow">${j.steps.map((s,i)=>`<div class="step"><div class="node"><span class="node__id">${j.id}.${i+1}</span><span class="node__do">${esc(s[0])}</span><span class="node__sys">${esc(s[1])}</span><span class="frame">${esc(s[2])}</span></div></div>`).join("")}</div>
+    </div>
+    ${j.branches.length?`<div><div class="lane-label">Branches and states</div><div class="branches">${j.branches.map(b=>`<div class="br br--${b[0]}"><span class="br__from">from ${esc(b[1])}</span><span class="br__what">${esc(b[2])}</span><span class="br__out">${esc(b[3])}</span><span class="frame">${esc(b[4])}</span></div>`).join("")}</div></div>`:""}
+    ${j.handoff?`<div class="handoff"><b>Hand-off</b><span>${esc(j.handoff)}</span></div>`:""}
+    <p class="rule" style="margin:0">${esc(j.rule)}</p>
+  </div>
+</article>`).join("");
+</script>
