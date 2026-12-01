@@ -9,6 +9,8 @@ function serializePage(rootSelector) {
   const q = v => Math.round(v * 2) / 2;
   const px = v => (v && v !== 'normal' && v !== 'auto') ? parseFloat(v) || 0 : 0;
   const imgs = new Set();
+  // DIRA PRO parts that become shared components in Figma (see builder.js PARTS)
+  const PARTS = / (btn|badge|input|field|toggle|avatar|who|tabs__tab|sidenav__link|sidenav|app-header|kpi|alert|toast|empty-state|breadcrumb|pagination|page-header|card__header|modal|drawer|meter|chip|skeleton|notif__icon|empty-state__icon|modal__icon|steps|table__th|legend__item|perm) /;
 
   function col(c) {
     if (!c) return null;
@@ -212,11 +214,26 @@ function serializePage(rootSelector) {
       let s = c.outerHTML.replace(/currentColor/g, color);
       const sc = cs.stroke && cs.stroke !== 'none' && !c.getAttribute('stroke') ? cs.stroke : null;
       if (sc) s = s.replace('<svg', `<svg stroke="${sc}"`);
-      return { t: 'S', n: 'Icon', ...base, svg: s, ab: abs ? 1 : undefined };
+      return { t: 'S', n: 'Icon', ic: el.getAttribute('data-icon') || undefined, ...base, svg: s, ab: abs ? 1 : undefined };
     }
     if (tag === 'img') { imgs.add(el.getAttribute('src')); return { t: 'I', n: el.getAttribute('alt') || 'Image', ...base, src: el.getAttribute('src'), ab: abs ? 1 : undefined }; }
-    if (tag === 'input' && ['checkbox', 'radio', 'hidden'].includes(el.type)) return null;
+    if (tag === 'input' && el.type === 'hidden') return null;
+    if (tag === 'input' && (el.type === 'checkbox' || el.type === 'radio')) {
+      // native controls don't paint as boxes: draw the DIRA PRO checkbox
+      const on = el.checked, dis = el.disabled;
+      const brand = col(cs.accentColor) || '#2D8F30';
+      const box = { t: 'F', n: 'cb', cl: 'cb' + (on ? ' cb--checked' : '') + (dis ? ' cb--disabled' : ''), ...base,
+        f: on ? brand : (dis ? '#F5F5F5' : '#FFFFFF'), sw: on ? undefined : [1, 1, 1, 1], sc: on ? undefined : '#D5D7DA',
+        r: el.type === 'radio' ? [10, 10, 10, 10] : [4, 4, 4, 4] };
+      if (abs) box.ab = 1;
+      if (on) box.c = [{ t: 'S', n: 'Icon', ic: 'check', x: q(r.width * 0.15), y: q(r.height * 0.15), w: q(r.width * 0.7), h: q(r.height * 0.7),
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${r.width * 0.7}" height="${r.height * 0.7}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>` }];
+      return box;
+    }
     const n = { t: 'F', n: name(el), ...base, ...boxProps(el, cs, r, r.width, r.height) };
+    if (parseFloat(cs.flexGrow) > 0) n.gr = 1;
+    const clist = (el.getAttribute('class') || '').trim();
+    if (clist && PARTS.test(' ' + clist + ' ')) n.cl = clist;
     if (abs) n.ab = 1;
     if (el.classList.contains('donut')) {
       const pct = parseFloat(cs.getPropertyValue('--pct')) || 0;
@@ -266,7 +283,7 @@ function serializePage(rootSelector) {
           // keep the element's own box width for block/flex items so wrapping and alignment match
           const nr = nd.getBoundingClientRect();
           if (t.ml || t.al) { t.x = q(nr.left - r.left); t.w = q(nr.width); }
-          t.n = name(nd); kids.push(t);
+          t.n = name(nd); if (parseFloat(ccs.flexGrow) > 0) t.gr = 1; kids.push(t);
         }
         continue;
       }
