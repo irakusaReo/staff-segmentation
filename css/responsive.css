@@ -6,7 +6,7 @@
 
 /* ---------- ≤1366: common laptop: side-by-side panels stack ------------- */
 @media (max-width: 1366px) {
-  .grid-main-aside, .grid-main-aside--380, .grid-main-aside--400, .grid-main-aside--440 { grid-template-columns: minmax(0, 1fr); }
+  .grid-main-aside, .grid-main-aside--380, .grid-main-aside--400, .grid-main-aside--440, .grid-aside-main--380 { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- ≤1280: laptop ------------------------------------------------ */

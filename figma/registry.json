@@ -6,6 +6,24 @@
 "note": "Safaricom SSO"
 },
 {
+"group": "Shared",
+"file": "login--error.html",
+"label": "Sign in \u00b7 SSO error",
+"note": "Error state"
+},
+{
+"group": "Shared",
+"file": "login--no-access.html",
+"label": "Sign in \u00b7 No access",
+"note": "No role assigned"
+},
+{
+"group": "Shared",
+"file": "login--expired.html",
+"label": "Sign in \u00b7 Session expired",
+"note": "Signed out after inactivity"
+},
+{
 "group": "WFM Analyst",
 "file": "wfm/dashboard.html",
 "label": "Dashboard \u00b7 Overview",
@@ -190,6 +208,114 @@
 "file": "wfm/requests--all.html",
 "label": "My change requests \u00b7 All",
 "note": ""
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--error.html",
+"label": "Dashboard \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--error.html",
+"label": "Inventory \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/movements--error.html",
+"label": "Movements \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reshuffle--error.html",
+"label": "Reshuffle planner \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reports--error.html",
+"label": "Reports \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--error.html",
+"label": "Profile \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--not-found.html",
+"label": "Profile \u00b7 Not found",
+"note": "Staff number doesn't exist"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--edit-invalid.html",
+"label": "Profile \u00b7 Edit \u00b7 Fix errors",
+"note": "Required fields and a backdated date"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/profile--submit-failed.html",
+"label": "Profile \u00b7 Edit \u00b7 Save failed",
+"note": "Server error, edits kept"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--register-invalid.html",
+"label": "Inventory \u00b7 Register staff \u00b7 Fix errors",
+"note": "Duplicate staff number"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/inventory--bulk-partial.html",
+"label": "Inventory \u00b7 Bulk update \u00b7 Partly done",
+"note": "One person skipped"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/movements--log-invalid.html",
+"label": "Movements \u00b7 Log movement \u00b7 Fix errors",
+"note": "End date before start date"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/movements--empty.html",
+"label": "Movements \u00b7 No results",
+"note": "Filters match nothing"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reshuffle--no-capacity.html",
+"label": "Reshuffle planner \u00b7 No capacity",
+"note": "Every team leader is full"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/reports--export-failed.html",
+"label": "Reports \u00b7 Export failed",
+"note": "Toast"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests--error.html",
+"label": "My change requests \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/requests--empty.html",
+"label": "My change requests \u00b7 Empty",
+"note": "Nothing waiting"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/access-denied.html",
+"label": "Access denied",
+"note": "Opened an Admin-only page"
 },
 {
 "group": "Admin",
@@ -406,5 +532,143 @@
 "file": "admin/audit-log.html",
 "label": "Audit log",
 "note": ""
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--error.html",
+"label": "Dashboard \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--error.html",
+"label": "Inventory \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/movements--error.html",
+"label": "Movements \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/reshuffle--error.html",
+"label": "Reshuffle planner \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/reports--error.html",
+"label": "Reports \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/profile--error.html",
+"label": "Profile \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/profile--not-found.html",
+"label": "Profile \u00b7 Not found",
+"note": "Staff number doesn't exist"
+},
+{
+"group": "Admin",
+"file": "admin/profile--edit-invalid.html",
+"label": "Profile \u00b7 Edit \u00b7 Fix errors",
+"note": "Required fields and a backdated date"
+},
+{
+"group": "Admin",
+"file": "admin/profile--submit-failed.html",
+"label": "Profile \u00b7 Edit \u00b7 Save failed",
+"note": "Server error, edits kept"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--register-invalid.html",
+"label": "Inventory \u00b7 Register staff \u00b7 Fix errors",
+"note": "Duplicate staff number"
+},
+{
+"group": "Admin",
+"file": "admin/inventory--bulk-partial.html",
+"label": "Inventory \u00b7 Bulk update \u00b7 Partly done",
+"note": "One person skipped"
+},
+{
+"group": "Admin",
+"file": "admin/movements--log-invalid.html",
+"label": "Movements \u00b7 Log movement \u00b7 Fix errors",
+"note": "End date before start date"
+},
+{
+"group": "Admin",
+"file": "admin/movements--empty.html",
+"label": "Movements \u00b7 No results",
+"note": "Filters match nothing"
+},
+{
+"group": "Admin",
+"file": "admin/reshuffle--no-capacity.html",
+"label": "Reshuffle planner \u00b7 No capacity",
+"note": "Every team leader is full"
+},
+{
+"group": "Admin",
+"file": "admin/reports--export-failed.html",
+"label": "Reports \u00b7 Export failed",
+"note": "Toast"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--error.html",
+"label": "Approvals \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/access--error.html",
+"label": "Users & access \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/reference-data--error.html",
+"label": "Reference data \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/audit-log--error.html",
+"label": "Audit log \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--empty.html",
+"label": "Approvals \u00b7 All caught up",
+"note": "Empty queue"
+},
+{
+"group": "Admin",
+"file": "admin/approvals--return-invalid.html",
+"label": "Approvals \u00b7 Return \u00b7 Comment missing",
+"note": "Return needs a reason"
+},
+{
+"group": "Admin",
+"file": "admin/access--invite-invalid.html",
+"label": "Users & access \u00b7 Invite \u00b7 Already a user",
+"note": "Duplicate user"
+},
+{
+"group": "Admin",
+"file": "admin/audit-log--no-results.html",
+"label": "Audit log \u00b7 No results",
+"note": "Search finds nothing"
 }
 ]

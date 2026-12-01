@@ -103,7 +103,7 @@ def summary(rows):
 def page_header(title, subtitle, actions=""):
     a = f'<div class="page-header__actions">{actions}</div>' if actions else ""
     return (f'<div class="page-header"><div class="page-header__titles"><h1 class="page-title">{title}</h1>'
-            f'<p class="page-subtitle">{subtitle}</p></div>{a}</div>')
+            f'<p class="page-subtitle">{subtitle}</p></div>{a}</div><!--/page-header-->')
 
 
 def empty_state(ico, title, desc, actions="", error=False, pad=""):
