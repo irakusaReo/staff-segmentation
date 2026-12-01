@@ -133,7 +133,7 @@ def reports_page(role):
     prev = (f'<section class="card"><div class="card__header card__header--rule"><div class="card__titles"><h2 class="card__title">Headcount by team</h2>'
             f'<p class="card__subtitle">Snapshot Nov 2026 · 8 teams · 10 staff</p></div></div>{controls}<div class="card--table">{t}</div></section>')
     body = (page_header("Reports", "Ready-made workforce reports. Pick one, set the month and filters, then export.")
-            + f'<div class="grid-main-aside grid-main-aside--380" style="grid-template-columns:380px minmax(0,1fr)">'
+            + f'<div class="grid-main-aside grid-aside-main--380">'
             + card("Report library", lst, flush=True) + prev + '</div>')
     return app_page(role, "Reports", "reports", body)
 

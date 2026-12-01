@@ -62,7 +62,7 @@ def header(role, root="../.."):
     return f"""<header class="app-header">
   <label class="app-header__menu"><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Main menu">{icon("menu")}</label>
   <a class="app-header__brand" href="dashboard.html" aria-label="Staff Segmentation home">
-    <img class="app-header__logo" src="{root}/assets/safaricom-logo.png" alt="Safaricom" width="141" height="32">
+    <img class="app-header__logo" src="{root}/assets/safaricom-logo-white.png" alt="Safaricom" width="159" height="36">
     <span class="app-header__divider"></span>
     <span class="app-header__product">CX INTRANET</span>
     <span class="app-header__module">Staff Segmentation</span>

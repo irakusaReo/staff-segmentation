@@ -1,5 +1,5 @@
 // Plugin entry: builds the whole Staff Segmentation file from DATA.
-// Pages (Starter plan allows 3): Cover & design system · All journeys · Screen library.
+// Pages (Starter plan allows 3): WFM Analyst journeys (with the cover) · Admin journeys · Screen library.
 const note = (m, o) => { try { figma.notify(m, o); } catch (e) { /* not available */ } };
 async function run() {
   const t0 = Date.now();
@@ -9,12 +9,12 @@ async function run() {
   note('Loading fonts…', { timeout: 4000 });
   await loadFonts(DATA.screens.map(s => s.tree).concat([{ t: 'T', s: [{ fw: 700 }, { fw: 600 }, { fw: 400 }] }]));
 
-  const want = ['Cover & design system', 'All journeys', 'Screen library'];
+  const want = ['WFM Analyst journeys', 'Admin journeys', 'Screen library'];
   let pages = figma.root.children.slice();
   while (pages.length < 3) { figma.createPage(); pages = figma.root.children.slice(); }
   const byName = n => figma.root.children.find(p => p.name === n);
   want.forEach((n, i) => { if (!byName(n)) pages[i].name = n; });
-  const [cover, journeysPage, library] = want.map(byName);
+  const [wfmPage, adminPage, library] = want.map(byName);
 
   const text = (chars, size, weight, color, width) => {
     const t = figma.createText();
@@ -52,64 +52,72 @@ async function run() {
     sec.x = 0; sec.y = sy; sy += sec.height + 400;
   }
 
-  // ---- Cover: title, journey map and design system
-  await figma.setCurrentPageAsync(cover);
-  for (const n of cover.children.slice()) n.remove();
-  const title = text('Staff Segmentation · WFM Analyst & Admin', 64, 'Bold');
-  const sub = text('CX Intranet on DIRA PRO. 68 screens generated from irakusaReo/staff-segmentation (branch claude/wfm-admin-ui). Journeys are on the "All journeys" page; every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.', 24, 'Regular', '#535862', 1800);
-  cover.appendChild(title); cover.appendChild(sub); title.x = 0; title.y = -260; sub.x = 0; sub.y = -170;
-  let cx = 0;
-  for (const key of ['journey-map', 'design-system']) {
-    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
-    const f = build(s.tree, IMG); f.name = s.label; cover.appendChild(f); f.x = cx; f.y = 0; cx += s.tree.w + 240;
-  }
-
-  // ---- All journeys: one section per journey, happy path row then branches
-  await figma.setCurrentPageAsync(journeysPage);
-  for (const n of journeysPage.children.slice()) n.remove();
+  // ---- Journeys: WFM Analyst on one page, Admin on another. Each journey is a section:
+  // title and meta, the happy path left to right, then its branches and states below.
   const keyOf = fr => fr.replace(/^pages\//, '');
   const labelOf = k => { const c = COMP[k]; return c ? c.name.split(' / ').slice(1).join(' / ') : k; };
   const frameName = (id, k) => { const parts = labelOf(k).split(' · '); return `${id} ${parts[0]} / ${parts.slice(1).join(' · ') || 'Default'}`; };
-  const used = new Set();
-  let jy = 0;
-  const place = (sec, k, id, cap1, cap2, x, y) => {
+  const KIND = { alt: ['Alternate', '#175CD3'], stop: ['Error', '#D92D20'], state: ['State', '#B54708'] };
+  const place = (sec, k, id, cap1, cap2, x, y, kind) => {
     const c = COMP[keyOf(k)]; if (!c) return 0;
-    used.add(keyOf(k));
-    const a = text(id + ' · ' + cap1, 32, 'Semi Bold', '#181D27', 1440); sec.appendChild(a); a.x = x; a.y = y;
-    const b = text(cap2 + '   ·   ' + keyOf(k), 24, 'Regular', '#535862', 1440); sec.appendChild(b); b.x = x; b.y = y + a.height + 8;
-    const inst = c.createInstance(); inst.name = frameName(id, keyOf(k)); sec.appendChild(inst); inst.x = x; inst.y = y + a.height + b.height + 32;
+    let top = y;
+    if (kind) { const tag = text(KIND[kind][0].toUpperCase(), 22, 'Bold', KIND[kind][1]); sec.appendChild(tag); tag.x = x; tag.y = top; top += tag.height + 6; }
+    const a = text(id + ' · ' + cap1, 32, 'Semi Bold', '#181D27', 1440); sec.appendChild(a); a.x = x; a.y = top;
+    const b = text(cap2 + '   ·   ' + keyOf(k), 24, 'Regular', '#535862', 1440); sec.appendChild(b); b.x = x; b.y = top + a.height + 8;
+    const inst = c.createInstance(); inst.name = frameName(id, keyOf(k)); sec.appendChild(inst); inst.x = x; inst.y = b.y + b.height + 32;
     return inst.y + inst.height - y;
   };
-  for (const j of DATA.journeys) {
-    const sec = figma.createSection(); sec.name = `${j.id} · ${j.name}`; journeysPage.appendChild(sec);
-    const h1 = text(`${j.id} · ${j.name}`, 56, 'Bold'); sec.appendChild(h1); h1.x = 120; h1.y = 120;
-    const meta = text(`${j.role === 'Admin' ? 'Admin' : 'WFM Analyst'} · ${j.stage}\nGoal: ${j.goal}\nTrigger: ${j.trigger}\nRule: ${j.rule}${j.handoff ? '\nHand-off: ' + j.handoff : ''}`, 28, 'Regular', '#414651', 2400);
-    sec.appendChild(meta); meta.x = 120; meta.y = 210;
-    let y = meta.y + meta.height + 120, x = 120, rowH = 0;
-    j.steps.forEach((s, i) => { const h = place(sec, s[2], `${j.id}.${i + 1}`, s[0], s[1], x, y); x += 1440 + 200; rowH = Math.max(rowH, h); });
-    let w = x;
-    if (j.branches.length) {
-      y += rowH + 200; x = 120; rowH = 0;
-      const lab = text('Branches and states', 40, 'Semi Bold', '#B54708'); sec.appendChild(lab); lab.x = 120; lab.y = y; y += 100;
-      const seen = {};
-      j.branches.forEach(b => { seen[b[1]] = (seen[b[1]] || 0) + 1; const id = b[1] + 'abcdefghij'[seen[b[1]] - 1]; const h = place(sec, b[4], id, b[2], b[3], x, y); x += 1440 + 200; rowH = Math.max(rowH, h); });
-      w = Math.max(w, x);
+  const journeySections = (page, list, startY) => {
+    let jy = startY;
+    for (const j of list) {
+      const sec = figma.createSection(); sec.name = `${j.id} · ${j.name}`; page.appendChild(sec);
+      const h1 = text(`${j.id} · ${j.name}`, 56, 'Bold'); sec.appendChild(h1); h1.x = 120; h1.y = 120;
+      const meta = text(`${j.role === 'Admin' ? 'Admin' : 'WFM Analyst'} · ${j.stage}\nGoal: ${j.goal}\nTrigger: ${j.trigger}\nRule: ${j.rule}${j.handoff ? '\nHand-off: ' + j.handoff : ''}`, 28, 'Regular', '#414651', 2400);
+      sec.appendChild(meta); meta.x = 120; meta.y = 210;
+      let y = meta.y + meta.height + 100;
+      const hp = text('Happy path', 40, 'Semi Bold', '#1E7B22'); sec.appendChild(hp); hp.x = 120; hp.y = y; y += 90;
+      let x = 120, rowH = 0;
+      j.steps.forEach((s, i) => { const h = place(sec, s[2], `${j.id}.${i + 1}`, s[0], s[1], x, y); x += 1440 + 200; rowH = Math.max(rowH, h); });
+      let w = x;
+      if (j.branches.length) {
+        y += rowH + 200; x = 120; rowH = 0;
+        const lab = text('Branches and states', 40, 'Semi Bold', '#B54708'); sec.appendChild(lab); lab.x = 120; lab.y = y; y += 90;
+        const seen = {};
+        j.branches.forEach((b, i) => {
+          if (i && i % 6 === 0) { x = 120; y += rowH + 200; rowH = 0; }
+          seen[b[1]] = (seen[b[1]] || 0) + 1; const id = b[1] + 'abcdefghij'[seen[b[1]] - 1];
+          const h = place(sec, b[4], id, b[2], b[3], x, y, b[0]); x += 1440 + 200; rowH = Math.max(rowH, h); w = Math.max(w, x);
+        });
+      }
+      sec.resizeWithoutConstraints(Math.max(w - 80, 2600), y + rowH + 160);
+      sec.x = 0; sec.y = jy; jy += sec.height + 400;
     }
-    sec.resizeWithoutConstraints(Math.max(w - 80, 2600), y + rowH + 160);
-    sec.x = 0; sec.y = jy; jy += sec.height + 400;
+  };
+
+  // WFM Analyst page: cover (title, journey map, design system) above the journeys
+  await figma.setCurrentPageAsync(wfmPage);
+  for (const n of wfmPage.children.slice()) n.remove();
+  const n = Object.keys(COMP).length;
+  const title = text('Staff Segmentation · WFM Analyst & Admin', 64, 'Bold');
+  const sub = text(`CX Intranet on DIRA PRO. ${n} screens generated from irakusaReo/staff-segmentation, including loading, empty, error and validation states. WFM Analyst journeys are on this page, Admin journeys on "Admin journeys", and every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.`, 24, 'Regular', '#535862', 1800);
+  wfmPage.appendChild(title); wfmPage.appendChild(sub); title.x = 0; title.y = -260; sub.x = 0; sub.y = -170;
+  let cx = 0, coverH = 0;
+  for (const key of ['journey-map', 'design-system']) {
+    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
+    const f = build(s.tree, IMG); f.name = s.label; wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += s.tree.w + 240; coverH = Math.max(coverH, s.tree.h);
   }
-  // Admin copies of WFM screens that no journey step names
-  const rest = Object.keys(COMP).filter(k => k.startsWith('admin/') && !used.has(k));
-  if (rest.length) {
-    const sec = figma.createSection(); sec.name = 'Admin views · same screens with the Admin navigation'; journeysPage.appendChild(sec);
-    const h1 = text('Admin views', 56, 'Bold'); sec.appendChild(h1); h1.x = 120; h1.y = 120;
-    const meta = text('Admin sees the WFM Analyst screens for W2–W4, W7 and W8 with the Admin navigation (Approvals and Administration).', 28, 'Regular', '#414651', 2400);
-    sec.appendChild(meta); meta.x = 120; meta.y = 210;
-    let x = 120, y = 360, rowH = 0, w = 0;
-    rest.forEach((k, i) => { if (i && i % 6 === 0) { x = 120; y += rowH + 200; rowH = 0; } const h = place(sec, k, 'A5.v' + (i + 1), labelOf(k), 'Admin view', x, y); x += 1640; rowH = Math.max(rowH, h); w = Math.max(w, x); });
-    sec.resizeWithoutConstraints(w, y + rowH + 160); sec.x = 0; sec.y = jy;
-  }
-  figma.viewport.scrollAndZoomIntoView(journeysPage.children.slice(0, 1));
+  journeySections(wfmPage, DATA.journeys.filter(j => j.role !== 'Admin'), coverH + 600);
+
+  // Admin page
+  await figma.setCurrentPageAsync(adminPage);
+  for (const n of adminPage.children.slice()) n.remove();
+  const at = text('Admin journeys', 64, 'Bold'); adminPage.appendChild(at); at.x = 0; at.y = -260;
+  const as = text('A1–A5 are Admin-only work. A6–A10 are the screens Admin shares with the WFM Analyst, shown with the Admin navigation. Admin changes apply directly and are audited.', 24, 'Regular', '#535862', 1800);
+  adminPage.appendChild(as); as.x = 0; as.y = -170;
+  journeySections(adminPage, DATA.journeys.filter(j => j.role === 'Admin'), 0);
+
+  await figma.setCurrentPageAsync(wfmPage);
+  figma.viewport.scrollAndZoomIntoView(wfmPage.children.slice(0, 4));
   const secs = Math.round((Date.now() - t0) / 1000);
   figma.closePlugin(`Done in ${secs}s: ${Object.keys(COMP).length} screens, ${STATS.frames} frames, ${STATS.text} text layers, ${STATS.auto} auto layout frames.`);
 }

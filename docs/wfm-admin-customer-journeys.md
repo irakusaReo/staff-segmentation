@@ -12,23 +12,11 @@ A visual version of this document is in [`docs/journey-map.html`](journey-map.ht
 
 | Figma page | Contents |
 |---|---|
-| `00 · Cover & index` | Title, status, a link to this doc, the journey map overview (section 2 below) |
-| `01 · Design system` | Import of `design-system.html`: tokens and components |
-| `W1 · Access` | Sign in → Dashboard |
-| `W2 · Understand the workforce` | Dashboard tabs, filters, filtered and loading states |
-| `W3 · Find staff` | Workforce inventory: search, filters, no results, loading |
-| `W4 · Review a profile & history` | Profile tabs: overview, role and reporting, skills, history |
-| `W5 · Update a record` | Edit profile, sent for approval, log a movement |
-| `W6 · Bulk update & register` | Select rows, bulk update, register staff |
-| `W7 · Plan a reshuffle` | Reshuffle planner |
-| `W8 · Report` | Reports library and preview |
-| `W9 · Track change requests` | My change requests: waiting, approved, returned, all |
-| `A1 · Approve changes` | Approvals queue, bulk approve, review drawer, approved |
-| `A2 · Manage access` | Users, roles and permission matrix, invite |
-| `A3 · Maintain reference data` | Skills catalogue and lookups |
-| `A4 · Audit` | Audit log |
-| `A5 · Change records directly` | The Admin variants of W5 and W6, applied without approval |
-| `99 · State library` | Every loading, empty and confirmation frame side by side, for QA |
+| `WFM Analyst journeys` | Cover, journey map and design system, then one section per journey W1 to W9: happy path left to right, branches and states below |
+| `Admin journeys` | One section per journey A1 to A10: approvals, access, reference data, audit, direct changes, and the screens Admin shares with the WFM Analyst |
+| `Screen library` | Every screen as a component, grouped WFM Analyst, Admin and Shared. The journey frames are instances of these |
+
+The Figma Starter plan allows three pages, so the journeys are sections on two pages rather than one page each. Every loading, empty, error and validation frame sits in the journey where it happens.
 
 **Frame naming:** `W<journey>.<step> <Screen> / <State>` for the WFM Analyst and `A<journey>.<step> <Screen> / <State>` for Admin, for example `W5.3 Profile / Sent for approval`. Lay the happy path left to right on one row, and put branches on rows below the step they leave from. Use Figma **Sections**: one for the happy path and one for each branch group.
 
@@ -93,6 +81,15 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 **Prototype links:** Sign in → Dashboard. Log out (sidebar footer) → Sign in.
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: SSO doesn't respond | W1.1 | Error with Try again | `pages/login--error.html` |
+| Error: No role assigned yet | W1.1 | Ask an Admin for an invite | `pages/login--no-access.html` |
+| State: Session expired | W1.1 | Signed out after 30 minutes | `pages/login--expired.html` |
+| Error: Opens an Admin-only page | W1.2 | Access denied, links back | `access-denied.html` |
+
 ### W2 · Understand the workforce
 
 - **Goal:** see headcount, segmentation, skills, movements and locations at a glance.
@@ -115,6 +112,7 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | Open all filters | W2.1 | Ten more filters in a panel | `dashboard--filters.html` |
 | Apply filters | Filters open | KPIs and charts recalculate; chips show what's applied | `dashboard--filtered.html` |
 | Loading | Any tab | Skeleton tiles and charts | `dashboard--loading.html` |
+| Error: Dashboard fails to load | W2.1 | Error with Try again | `dashboard--error.html` |
 
 **Hand-off:** a KPI or "Find staff" link → W3 with that filter applied.
 
@@ -137,6 +135,7 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | No results | W3.2 | Empty state with Clear filters and Register staff | `inventory--no-results.html` |
 | Loading | W3.1 | Skeleton rows | `inventory--loading.html` |
 | Select rows | W3.1 | Bulk action bar | → W6.1 |
+| Error: Inventory fails to load | W3.1 | Error with Try again | `inventory--error.html` |
 
 ### W4 · Review a profile and its history
 
@@ -153,6 +152,13 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 **Hand-off:** Edit profile → W5.1. Log movement → W5.4.
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Profile fails to load | W4.1 | Error with Try again | `profile--error.html` |
+| Error: Staff number doesn't exist | W4.1 | Not found, back to inventory | `profile--not-found.html` |
+
 ### W5 · Update a record
 
 - **Goal:** keep segmentation and reporting lines accurate.
@@ -167,6 +173,16 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | W5.4 | Selects **Log movement** | Modal; warns if the person returns to a previous team leader | `movements--log.html` |
 
 **Hand-off:** the request appears in W9 and in the Admin queue (A1).
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Leaves required fields empty | W5.1 | Inline errors; nothing sent | `profile--edit-invalid.html` |
+| Error: Submit fails | W5.2 | Edits kept, Try again | `profile--submit-failed.html` |
+| Error: End date before start date | W5.4 | Inline error in the modal | `movements--log-invalid.html` |
+| State: No movements in the period | W5.3 | Empty state, widen the range | `movements--empty.html` |
+| Error: Movements fail to load | W5.3 | Error with Try again | `movements--error.html` |
 
 ### W6 · Bulk update and register staff
 
@@ -185,6 +201,8 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | Branch | From | What happens | Frame |
 |---|---|---|---|
 | Register staff | W3.1 | Drawer for a new record, validated against reference data | `inventory--register.html` |
+| Error: Duplicate staff number | W3.1 | Inline errors in the drawer | `inventory--register-invalid.html` |
+| State: One person skipped | W6.3 | 2 of 3 sent; Arthur has a change waiting | `inventory--bulk-partial.html` |
 
 ### W7 · Plan a reshuffle
 
@@ -198,6 +216,13 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | W7.2 | Chooses a team leader for each | Selected suggestion highlighted | `reshuffle.html` |
 | W7.3 | Submits | One change request per move | → W9 |
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: No team leader has room | W7.2 | Choose another team | `reshuffle--no-capacity.html` |
+| Error: Suggestions fail to load | W7.1 | Error with Try again | `reshuffle--error.html` |
+
 ### W8 · Report
 
 - **Goal:** produce standard reports without compiling them by hand.
@@ -208,6 +233,13 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 |---|---|---|---|
 | W8.1 | Opens **Reports**, picks one from the library | Preview with the chart and table | `reports.html` |
 | W8.2 | Sets the month and filters, then exports | Downloads CSV, Excel or PDF | `reports.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Reports fail to load | W8.1 | Error with Try again | `reports--error.html` |
+| Error: Export fails | W8.2 | Toast; filters kept | `reports--export-failed.html` |
 
 ### W9 · Track change requests
 
@@ -222,11 +254,18 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | W9.3 | Opens **Returned** | CR-1172 with the approver's reason | `requests--rejected.html` |
 | W9.4 | Opens **All** | Full list | `requests--all.html` |
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Nothing waiting | W9.1 | Empty state | `requests--empty.html` |
+| Error: Requests fail to load | W9.1 | Error with Try again | `requests--error.html` |
+
 ---
 
 ## 4. Admin journeys
 
-Frames in this section are in `pages/admin/`. Admin also has every WFM screen in W2 to W4, W7 and W8 at the same path under `pages/admin/`, with the Admin navigation.
+Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin shares with the WFM Analyst (sign-in, dashboard, inventory, profile, reshuffle, reports), with the Admin navigation.
 
 ### A1 · Approve changes
 
@@ -246,6 +285,9 @@ Frames in this section are in `pages/admin/`. Admin also has every WFM screen in
 |---|---|---|---|
 | Approve in bulk | A1.1 | Select two, bulk bar, Approve 2 | `approvals--selected.html` |
 | Return to analyst | A1.2 | Comment required; the request shows as Returned in W9.3 | `approvals--review.html` |
+| State: Queue is empty | A1.1 | You're all caught up | `approvals--empty.html` |
+| Error: Returns without a comment | A1.2 | Comment required error | `approvals--return-invalid.html` |
+| Error: Queue fails to load | A1.1 | Error with Try again | `approvals--error.html` |
 
 ### A2 · Manage access
 
@@ -259,6 +301,13 @@ Frames in this section are in `pages/admin/`. Admin also has every WFM screen in
 | A2.2 | Opens **Roles** | Permission matrix for all six roles | `access--roles.html` |
 | A2.3 | Selects **Invite user** | Drawer: person, role, data scope | `access--invite.html` |
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Invites an existing user | A2.3 | Inline error, edit the user instead | `access--invite-invalid.html` |
+| Error: Users fail to load | A2.1 | Error with Try again | `access--error.html` |
+
 ### A3 · Maintain reference data
 
 - **Goal:** keep the lists every form and filter uses (skills, teams, functional areas, call centres, bands, balancing rules) consistent.
@@ -269,6 +318,12 @@ Frames in this section are in `pages/admin/`. Admin also has every WFM screen in
 |---|---|---|---|
 | A3.1 | Opens **Reference data** | Skills catalogue with required headcount and staff with the skill; tabs for the other lists | `reference-data.html` |
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Lists fail to load | A3.1 | Error with Try again | `reference-data--error.html` |
+
 ### A4 · Audit
 
 - **Goal:** answer "who changed what, when, and who approved it".
@@ -278,6 +333,13 @@ Frames in this section are in `pages/admin/`. Admin also has every WFM screen in
 | Step | Admin action | System response | Frame |
 |---|---|---|---|
 | A4.1 | Opens **Audit log** | Entries with when, user, action and details; entries can't be edited or deleted | `audit-log.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Search finds nothing | A4.1 | No entries match | `audit-log--no-results.html` |
+| Error: Log fails to load | A4.1 | Error with Try again | `audit-log--error.html` |
 
 ### A5 · Change records directly
 
@@ -292,30 +354,151 @@ Frames in this section are in `pages/admin/`. Admin also has every WFM screen in
 | A5.3 | Bulk updates | Same as W6.2, applies directly | `inventory--bulk.html`, `inventory--bulk-done.html` |
 | A5.4 | Registers or logs a movement | Same as W6 and W5.4 | `inventory--register.html`, `movements--log.html` |
 
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Leaves required fields empty | A5.1 | Inline errors; nothing saved | `profile--edit-invalid.html` |
+| Error: Save fails | A5.2 | Edits kept, Try again | `profile--submit-failed.html` |
+| Error: Duplicate staff number | A5.1 | Inline errors in the drawer | `inventory--register-invalid.html` |
+| State: One person skipped | A5.4 | 2 of 3 saved | `inventory--bulk-partial.html` |
+| Error: End date before start date | A5.1 | Inline error in the modal | `movements--log-invalid.html` |
+| Alternate: Opens Movements | A5.1 | All movements | `movements.html` |
+| State: No movements in the period | A5.1 | Empty state | `movements--empty.html` |
+| Error: Movements fail to load | A5.1 | Error with Try again | `movements--error.html` |
+
+### A6 · Access the portal
+
+- **Goal:** get to the workforce data and the Admin tools.
+- **Trigger:** opens Staff Segmentation from the CX Intranet.
+- **Rule:** Same sign-in as the WFM Analyst. The role decides the navigation.
+
+| Step | Admin action | System response | Frame |
+|---|---|---|---|
+| A6.1 | Selects Sign in with Safaricom SSO | Authenticates and reads the role | `pages/login.html` |
+| A6.2 | Arrives | Dashboard with the Admin navigation, Approvals and Administration | `dashboard.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: SSO doesn't respond | A6.1 | Error with Try again | `pages/login--error.html` |
+| Error: No role assigned yet | A6.1 | Ask an Admin for an invite | `pages/login--no-access.html` |
+| State: Session expired | A6.1 | Signed out after 30 minutes | `pages/login--expired.html` |
+
+### A7 · Understand the workforce
+
+- **Goal:** see headcount, segmentation, skills, movements and locations at a glance.
+- **Trigger:** start of the day, or a question from leadership.
+- **Rule:** Same dashboard as the WFM Analyst, with the Admin navigation.
+
+| Step | Admin action | System response | Frame |
+|---|---|---|---|
+| A7.1 | Reads the overview | KPI tiles, headcount charts, Needs your attention | `dashboard.html` |
+| A7.2 | Opens Segmentation | Staff by area, team, level and family | `dashboard--segmentation.html` |
+| A7.3 | Opens Skills & gaps | Required against certified | `dashboard--skills.html` |
+| A7.4 | Opens Movements | Rotations, ending soon, recent movements | `dashboard--movements.html` |
+| A7.5 | Opens Org & locations | Centres, work mode, team leaders | `dashboard--org.html` |
+| A7.6 | Opens Devices & connectivity | Devices and internet | `dashboard--devices.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Alternate: Opens all filters | A7.1 | Ten more filters in a panel | `dashboard--filters.html` |
+| Alternate: Applies filters | A7.1 | KPIs and charts recalculate | `dashboard--filtered.html` |
+| State: Dashboard loading | A7.1 | Skeletons | `dashboard--loading.html` |
+| Error: Dashboard fails to load | A7.1 | Error with Try again | `dashboard--error.html` |
+
+### A8 · Find staff and review a profile
+
+- **Goal:** locate a person and see their full record and history.
+- **Trigger:** a question, a request to approve, or an audit query.
+- **Rule:** Every profile view is logged. PLWD details are visible to WFM and Admin only.
+
+| Step | Admin action | System response | Frame |
+|---|---|---|---|
+| A8.1 | Opens Workforce inventory | Staff table | `inventory.html` |
+| A8.2 | Searches or filters | Results narrow | `inventory--filtered.html` |
+| A8.3 | Opens a profile | Overview | `profile.html` |
+| A8.4 | Opens Role & reporting | Assignment and reporting chain | `profile--role.html` |
+| A8.5 | Opens Skills & notes | Skills that fit without scrolling, notes | `profile--skills.html` |
+| A8.6 | Opens History | Monthly snapshots and the movement log | `profile--history.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Alternate: Selects three rows | A8.2 | Bulk bar (A5) | `inventory--selected.html` |
+| Alternate: Nobody matches | A8.2 | Clear filters or register staff | `inventory--no-results.html` |
+| State: Inventory loading | A8.1 | Skeleton rows | `inventory--loading.html` |
+| Error: Inventory fails to load | A8.1 | Error with Try again | `inventory--error.html` |
+| Error: Profile fails to load | A8.3 | Error with Try again | `profile--error.html` |
+| Error: Staff number doesn't exist | A8.3 | Not found | `profile--not-found.html` |
+
+### A9 · Plan a reshuffle
+
+- **Goal:** place people with the right team leader and balance teams.
+- **Trigger:** a restructure or a team leader at capacity.
+- **Rule:** Admin moves apply directly and are written to the audit log.
+
+| Step | Admin action | System response | Frame |
+|---|---|---|---|
+| A9.1 | Chooses staff and a team leader for each | Suggestions with capacity and reasons | `reshuffle.html` |
+| A9.2 | Applies the moves | Saved directly and audited | `inventory--bulk-done.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: No team leader has room | A9.1 | Choose another team | `reshuffle--no-capacity.html` |
+| Error: Suggestions fail to load | A9.1 | Error with Try again | `reshuffle--error.html` |
+
+### A10 · Report
+
+- **Goal:** produce standard reports without compiling them by hand.
+- **Trigger:** a weekly or monthly report.
+- **Rule:** Reports use the same filters and snapshot month as the dashboard.
+
+| Step | Admin action | System response | Frame |
+|---|---|---|---|
+| A10.1 | Picks a report, sets the month and exports | CSV, Excel or PDF | `reports.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Reports fail to load | A10.1 | Error with Try again | `reports--error.html` |
+| Error: Export fails | A10.1 | Toast; filters kept | `reports--export-failed.html` |
+
 ---
 
 ## 5. Coverage check
 
-All 68 pages belong to a journey:
+All 112 pages belong to a journey. A screen used by two journeys is counted once, in the first: the sign-in states sit in W1 and are reused in A6.
 
-| Journey | Frames |
-|---|---|
-| W1 Access | 1 (login); the Dashboard is counted in W2 |
-| W2 Understand | 9 dashboard (6 tabs, filters, filtered, loading) |
-| W3 Find | 4 inventory (default, filtered, no results, loading) |
-| W4 Profile & history | 4 profile tabs |
-| W5 Update | 2 profile (edit, submitted) + 2 movements = 4 |
-| W6 Bulk & register | 4 inventory (selected, bulk, bulk-done, register) |
-| W7 Reshuffle | 1 |
-| W8 Reports | 1 |
-| W9 Requests | 4 |
-| A1 Approve | 4 |
-| A2 Access | 3 |
-| A3 Reference data | 1 |
-| A4 Audit | 1 |
-| A5 Direct changes | 6 (profile edit and saved, bulk, bulk-done, register, log movement) |
-| Admin copies of W2–W4, W7, W8 and the rest of W3, W5 | 21 |
-| **Total** | **68** |
+| Journey | Frames | Happy path | Alternate | Error | State |
+|---|---|---|---|---|---|
+| W1 Access the portal | 5 | 1 | 0 | 3 | 1 |
+| W2 Understand the workforce | 10 | 6 | 2 | 1 | 1 |
+| W3 Find staff | 5 | 2 | 1 | 1 | 1 |
+| W4 Review a profile and its history | 6 | 4 | 0 | 2 | 0 |
+| W5 Update a record | 9 | 4 | 0 | 4 | 1 |
+| W6 Bulk update and register staff | 6 | 3 | 1 | 1 | 1 |
+| W7 Plan a reshuffle | 3 | 1 | 0 | 2 | 0 |
+| W8 Report | 3 | 1 | 0 | 2 | 0 |
+| W9 Track change requests | 6 | 3 | 0 | 2 | 1 |
+| A1 Approve changes | 7 | 3 | 1 | 2 | 1 |
+| A2 Manage access | 5 | 3 | 0 | 2 | 0 |
+| A3 Maintain reference data | 2 | 1 | 0 | 1 | 0 |
+| A4 Audit | 3 | 1 | 0 | 1 | 1 |
+| A5 Change records directly | 14 | 4 | 3 | 5 | 2 |
+| A6 Access the portal | 0 | 0 | 0 | 0 | 0 |
+| A7 Understand the workforce | 10 | 6 | 2 | 1 | 1 |
+| A8 Find staff and review a profile | 12 | 6 | 2 | 3 | 1 |
+| A9 Plan a reshuffle | 3 | 1 | 0 | 2 | 0 |
+| A10 Report | 3 | 1 | 0 | 2 | 0 |
+| **Total** | **112** | | | | |
 
 ## 6. Open points to flag in Figma
 

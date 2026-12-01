@@ -212,9 +212,10 @@ def p_skills(role):
             + field("Note", '<div class="input textarea"><span class="input__placeholder">Constraints, shift times, project tags</span></div>')
             + '<div class="row"><span class="grow"></span><button class="btn btn--secondary">Add note</button></div></div>')
     return ('<div class="grid-dash">'
-            + card("Skills", f'<div class="card--table">{t}</div>', "One core skill per person. Additional skills are cross-skills.",
-                   actions=f'<a class="btn btn--secondary btn--sm" href="profile--edit.html">{icon("plus")}Add skill</a>', flush=True, cls="span-7")
-            + card("Notes and restrictions", nl + form, flush=True, cls="span-5") + '</div>')
+            + card("Skills", t.replace('class="table table--stack"', 'class="table table--stack table--fit"', 1),
+                   "One core skill per person. Additional skills are cross-skills.",
+                   actions=f'<a class="btn btn--secondary btn--sm" href="profile--edit.html">{icon("plus")}Add skill</a>', flush=True, cls="span-12")
+            + card("Notes and restrictions", '<div class="split-2">' + nl + form + '</div>', flush=True, cls="span-12") + '</div>')
 
 
 def p_history(role):

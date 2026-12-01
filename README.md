@@ -2,7 +2,7 @@
 
 High-fidelity static HTML/CSS for the **WFM Analyst** and **Admin** experience of the Staff Segmentation portal, built on **DIRA PRO**, Safaricom's design system. It reuses the DIRA PRO tokens, components and app shell from the Overtime tool (`irakusaReo/Overtime-Tool-Project`, PR 9): collapsible sidebar, full-width layout and the same accessibility conventions. Pages are static so they import cleanly into Figma with html.to.design.
 
-Open `index.html` for a gallery of every page (68 in total), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
+Open `index.html` for a gallery of every page (112 in total, including loading, empty, error and validation states), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
 
 ## What's here
 

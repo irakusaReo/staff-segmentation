@@ -202,7 +202,8 @@ button, input, select, textarea, code, kbd, pre { font-family: inherit; }
 }
 .field__required { color: var(--color-brand-600); margin-left: 2px; }
 .field__hint { font-size: var(--text-sm-size); line-height: var(--text-sm-lh); color: var(--text-tertiary); }
-.field__hint--error { color: var(--text-error-primary); }
+.field__hint--error { display: flex; align-items: flex-start; gap: 6px; color: var(--text-error-primary); }
+.field__hint--error .icon { flex: none; margin-top: 3px; }
 
 .input {
   display: flex; align-items: center; gap: var(--space-2);
@@ -400,6 +401,14 @@ button, input, select, textarea, code, kbd, pre { font-family: inherit; }
   white-space: nowrap;
 }
 .table__td--wrap { white-space: normal; }
+/* Fit: the table always fits its card. Cells wrap and share the width instead of scrolling. */
+.table--fit { table-layout: auto; }
+.table--fit .table__th, .table--fit .table__td { white-space: normal; padding-left: 16px; padding-right: 16px; }
+.table--fit .table__th:first-child, .table--fit .table__td:first-child { padding-left: 24px; }
+.table--fit .table__td--strong { min-width: 180px; }
+.split-2 { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.split-2 > :first-child { border-right: 1px solid var(--border-secondary); }
+@media (max-width: 900px) { .split-2 { grid-template-columns: 1fr; } .split-2 > :first-child { border-right: 0; border-bottom: 1px solid var(--border-secondary); } }
 .table__row:last-child .table__td { border-bottom: 0; }
 .table__td--strong { font-size: var(--text-sm-size); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 .table__td--num { text-align: right; font-variant-numeric: tabular-nums; }
