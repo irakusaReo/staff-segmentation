@@ -20,6 +20,13 @@ Slideout menu, Progress bar, Progress steps, Pagination, Table header cell, Lege
 and Permission. Icons are components named `Icon / <name>` and are swapped on instances, so
 changing a component updates every screen that uses it.
 
+**No overlaps or text bleeding out of buttons.** Figma's Inter can measure a little wider than the
+browser, which used to make labels wrap or spill out of buttons and push into neighbouring layers.
+One-line labels now hug their text, and after each screen is built a fit pass (in Figma, with Figma's
+own text metrics) widens any box that is too small for its content, from the inside out. When the
+plugin finishes, its message reports how many boxes it widened and how many layers still overflow
+(this should be 0).
+
 It runs inside Figma, so it doesn't use the Figma MCP call allowance.
 
 1. Open the file **Staff Segmentation · WFM Analyst & Admin** in the **Figma desktop app**.

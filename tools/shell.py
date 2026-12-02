@@ -18,7 +18,6 @@ ROLE_NAV = {
         ("dashboard",  "Dashboard",           "grid",      "dashboard.html", 0),
         ("inventory",  "Workforce inventory", "users",     "inventory.html", 0),
         ("movements",  "Movements",           "swap",      "movements.html", 0),
-        ("reshuffle",  "Reshuffle planner",   "sparkle",   "reshuffle.html", 0),
         ("reports",    "Reports",             "reports",   "reports.html", 0),
         ("requests",   "My change requests",  "inbox",     "requests.html", PENDING),
     ],
@@ -26,7 +25,6 @@ ROLE_NAV = {
         ("dashboard",  "Dashboard",           "grid",      "dashboard.html", 0),
         ("inventory",  "Workforce inventory", "users",     "inventory.html", 0),
         ("movements",  "Movements",           "swap",      "movements.html", 0),
-        ("reshuffle",  "Reshuffle planner",   "sparkle",   "reshuffle.html", 0),
         ("reports",    "Reports",             "reports",   "reports.html", 0),
         ("approvals",  "Approvals",           "inbox",     "approvals.html", PENDING),
         ("Administration",),
@@ -51,7 +49,8 @@ def head(title, root="../.."):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Staff Segmentation · CX Intranet</title>
 {FONT_LINK}
-{css}</head>
+{css}<script src="{root}/js/app.js" defer></script>
+</head>
 """
 
 

@@ -92,13 +92,16 @@ function makeText(n) {
   if (n.lh) t.lineHeight = { unit: 'PIXELS', value: n.lh };
   t.textAlignHorizontal = n.al === 'C' ? 'CENTER' : n.al === 'R' ? 'RIGHT' : 'LEFT';
   t.textAutoResize = 'WIDTH_AND_HEIGHT';
-  // One-line text keeps its natural width when Figma's font measures wider than the browser did,
-  // so labels such as "Go to dashboard" never wrap onto a second line.
+  // One-line labels hug their text, so they never wrap or bleed out of buttons when Figma's
+  // Inter measures a little wider than the browser did. A one-line text keeps a fixed width only
+  // when its box was clearly wider than the words (a centred block) or it stretches to fill a row.
   const oneLine = !n.ml && !n.clip;
-  if (n.ml || n.clip || ((n.al || n.wide) && !(oneLine && t.width > n.w + 0.5))) {
-    t.resize(Math.max(1, n.w), Math.max(1, n.h)); t.textAutoResize = n.clip ? 'NONE' : 'HEIGHT';
+  const block = oneLine && (n.wide || (n.al && n.w > t.width + 2));
+  if (n.ml || n.clip || block) {
+    t.resize(Math.max(1, Math.max(n.w, oneLine ? t.width : 0)), Math.max(1, n.h)); t.textAutoResize = n.clip ? 'NONE' : 'HEIGHT';
     if (n.clip) t.textAlignVertical = 'CENTER';
   }
+  TEXT_INFO.set(t.id, { ml: !!n.ml, clip: !!n.clip });
   const full = n.s.map(s => s.c).join('');
   t.name = n.n ? (n.n.length > 40 ? full.slice(0, 40) : pretty(n.n)) : full.slice(0, 40);
   STATS.text++;
@@ -178,6 +181,7 @@ function recolor(inst, p) { if (p) for (const v of inst.findAll(x => 'strokes' i
 
 let SVG_TABLE = [];
 const COMPS = new Map(), ICONS = new Map(), PART_LIST = [];
+const TEXT_INFO = new Map(); // text id -> { ml, clip }, also used for the same text inside instances
 let COMP_HOME = null; // frame or section that holds the main components
 function home(node) { if (COMP_HOME) COMP_HOME.appendChild(node); }
 
@@ -309,4 +313,72 @@ function finishComponents(container) {
     } else sets.push(list[0].comp);
   }
   return sets;
+}
+
+
+// ------------------------------------------------------------------ fit pass
+// Runs in Figma after a screen is built, with Figma's own text metrics. Bottom up, every auto layout
+// frame that is too small for its content (text wider than the browser measured, a longer label in
+// an instance, a line that wrapped) grows to fit, so nothing overlaps or bleeds out of its box.
+const FIT = { grown: 0, texts: 0 };
+function textMin(t) {
+  const info = TEXT_INFO.get(String(t.id).split(';').pop()) || {};
+  if (info.clip || t.textAutoResize === 'NONE') return { w: 0, h: t.height };
+  if (t.textAutoResize === 'WIDTH_AND_HEIGHT') return { w: t.width, h: t.height };
+  if (info.ml) return { w: 0, h: t.height };
+  // one line with a set width: measure its natural width, then put it back as it was
+  const inAuto = t.parent && t.parent.layoutMode && t.parent.layoutMode !== 'NONE';
+  const lsH = inAuto ? t.layoutSizingHorizontal : null, lsV = inAuto ? t.layoutSizingVertical : null;
+  const w0 = t.width;
+  if (lsH === 'FILL') t.layoutSizingHorizontal = 'FIXED'; // a filling text keeps its width until it stops filling
+  t.textAutoResize = 'WIDTH_AND_HEIGHT';
+  const nat = t.width, nh = t.height;
+  if (nat > w0 + 0.5) FIT.texts++;
+  t.textAutoResize = 'HEIGHT';
+  t.resize(Math.max(w0, nat), t.height);
+  if (inAuto) { if (lsH === 'FILL') t.layoutSizingHorizontal = 'FILL'; if (lsV === 'FILL') t.layoutSizingVertical = 'FILL'; }
+  return { w: nat, h: nh };
+}
+function fitNode(n) {
+  if (n.type === 'TEXT') return textMin(n);
+  const kids = 'children' in n ? n.children : [];
+  const auto = n.layoutMode && n.layoutMode !== 'NONE';
+  if (!auto) { for (const c of kids) fitNode(c); return { w: n.width, h: n.height }; }
+  let sumP = 0, maxC = 0, k = 0;
+  const H = n.layoutMode === 'HORIZONTAL';
+  for (const c of kids) {
+    const m = fitNode(c);
+    if (c.visible === false || c.layoutPositioning === 'ABSOLUTE') continue;
+    const isText = c.type === 'TEXT'; // a text's own measure wins: once its row is wide enough it is one line again
+    const w = c.layoutSizingHorizontal === 'FILL' || isText ? Math.max(m.w, isText && c.layoutSizingHorizontal !== 'FILL' ? c.width : 0) : Math.max(c.width, m.w);
+    const h = c.layoutSizingVertical === 'FILL' || isText ? m.h : Math.max(c.height, m.h);
+    sumP += H ? w : h; maxC = Math.max(maxC, H ? h : w); k++;
+  }
+  const gaps = n.primaryAxisAlignItems === 'SPACE_BETWEEN' ? 0 : Math.max(0, n.itemSpacing) * Math.max(0, k - 1);
+  const needP = n.layoutWrap === 'WRAP' ? 0 : sumP + gaps + (H ? n.paddingLeft + n.paddingRight : n.paddingTop + n.paddingBottom);
+  const needC = maxC + (H ? n.paddingTop + n.paddingBottom : n.paddingLeft + n.paddingRight);
+  const needW = H ? needP : needC, needH = H ? needC : needP;
+  const inAuto = n.parent && n.parent.layoutMode && n.parent.layoutMode !== 'NONE' && n.layoutPositioning !== 'ABSOLUTE';
+  const fillW = inAuto && n.layoutSizingHorizontal === 'FILL', fillH = inAuto && n.layoutSizingVertical === 'FILL';
+  const hugW = (H ? n.primaryAxisSizingMode : n.counterAxisSizingMode) === 'AUTO';
+  const hugH = (H ? n.counterAxisSizingMode : n.primaryAxisSizingMode) === 'AUTO';
+  const growW = !fillW && !hugW && needW > n.width + 0.5, growH = !fillH && !hugH && needH > n.height + 0.5;
+  if (growW || growH) { n.resize(growW ? Math.ceil(needW) : n.width, growH ? Math.ceil(needH) : n.height); FIT.grown++; }
+  return { w: fillW ? needW : Math.max(n.width, needW), h: fillH ? needH : Math.max(n.height, needH) };
+}
+function fitPass(root) { try { fitNode(root); } catch (e) { console.log('fit pass: ' + e.message); } }
+
+// After the fit pass: count layers that still stick out of their parent (should be none).
+function overflowCheck(root) {
+  let bad = 0;
+  const walk = n => {
+    if (!('children' in n)) return;
+    for (const c of n.children) {
+      if (c.visible !== false && c.layoutPositioning !== 'ABSOLUTE' && n.layoutMode && n.layoutMode !== 'NONE' &&
+          (c.x < -0.5 || c.y < -0.5 || c.x + c.width > n.width + 0.5 || c.y + c.height > n.height + 0.5)) bad++;
+      walk(c);
+    }
+  };
+  walk(root);
+  return bad;
 }

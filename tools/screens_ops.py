@@ -45,8 +45,10 @@ def reshuffle_page(role):
              '<li class="steps__item steps__item--done"><span class="steps__num">1</span>Choose staff</li><li class="steps__sep" aria-hidden="true"></li>'
              '<li class="steps__item steps__item--current" aria-current="step"><span class="steps__num">2</span>Review suggestions</li><li class="steps__sep" aria-hidden="true"></li>'
              '<li class="steps__item"><span class="steps__num">3</span>Submit</li></ol>')
-    ph = page_header("Reshuffle planner",
-                     "Choose people to move. The planner suggests team leaders using capacity, past reporting lines and skills. You make the final call.",
+    crumb = (f'<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory--selected.html">Workforce inventory</a>{icon("chevron-right")}'
+             f'<span aria-current="page">Reshuffle planner</span></nav>')
+    ph = crumb + page_header("Reshuffle planner",
+                     "Reshuffling the staff you selected in Workforce inventory. The planner suggests team leaders using capacity, past reporting lines and skills. You make the final call.",
                      f'<a class="btn btn--secondary" href="inventory--selected.html">{icon("users-plus")}Add staff</a>')
     arthur, jane = BY_ID["ST-2010"], BY_ID["ST-2001"]
 
@@ -93,7 +95,7 @@ def reshuffle_page(role):
             + '<div class="grid-main-aside grid-main-aside--400">'
             + f'<div class="stack stack--6">{person_block(arthur, a_recs, "")}{person_block(jane, v_recs, "")}</div>'
             + f'<div class="stack stack--6">{side}</div></div>')
-    return app_page(role, "Reshuffle planner", "reshuffle", body)
+    return app_page(role, "Reshuffle planner", "inventory", body)
 
 
 # ------------------------------------------------------------------ reports
@@ -186,11 +188,14 @@ def approvals_page(state=None):
             + '<div class="kpi-grid kpi-grid--4">' + kpi("Waiting", 3, "Oldest: yesterday 16:30") + kpi("Approved this month", 6, "Average 4 h to decide")
             + kpi("Returned this month", 1, "With a reason") + kpi("Auto-approved", 0, "No auto-approval rules set") + '</div>'
             + f'<section class="card"><div class="card__bar">{t}</div><div class="card--table">{tbl}</div></section>')
-    if selected:
-        body += (f'<div class="bulk-bar" role="region" aria-label="Bulk actions"><span class="bulk-bar__count">2 selected</span>'
-                 f'<a class="btn btn--ghost btn--sm" href="approvals.html">Clear</a><div class="bulk-bar__actions">'
-                 f'<a class="btn btn--secondary btn--sm" href="approvals.html">{icon("x", "icon icon--sm")}Return</a>'
-                 f'<a class="btn btn--primary btn--sm" href="approvals--approved.html">{icon("check", "icon icon--sm")}Approve 2</a></div></div>')
+    if state in (None, "selected"):
+        n = len(selected)
+        body += (f'<div class="bulk-bar" role="region" aria-label="Bulk actions" aria-live="polite"{"" if n else " hidden"}>'
+                 f'<div class="bulk-bar__lead"><span class="bulk-bar__count"><span data-bulk-count>{n}</span> selected</span>'
+                 f'<a class="btn btn--ghost btn--sm" href="approvals.html" data-bulk-clear>Clear</a></div><div class="bulk-bar__actions">'
+                 f'<a class="btn btn--secondary btn--sm" href="approvals.html" title="Return">{icon("x", "icon icon--sm")}<span class="bulk-bar__label">Return</span></a>'
+                 f'<a class="btn btn--primary btn--sm" href="approvals--approved.html" title="Approve">{icon("check", "icon icon--sm")}'
+                 f'<span class="bulk-bar__label">Approve <span data-bulk-count>{n}</span></span></a></div></div>')
     overlay = ""
     if state == "review":
         r = pend[0]; s = BY_ID[r["who"]]
