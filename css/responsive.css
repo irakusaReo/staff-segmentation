@@ -105,6 +105,14 @@
   .table--stack td.table__td--action::before { content: none; }
   .table--stack td.table__td--action { justify-content: flex-end; padding-top: 10px; }
   .table--stack td > * { max-width: 70%; }
+  /* cells holding a title and a sub-line stack them on the right, under each other */
+  .table--stack td:has(> .table__sub) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 0; justify-items: end; }
+  .table--stack td:has(> .table__sub)::before { grid-column: 1; grid-row: 1 / span 3; justify-self: start; }
+  .table--stack td:has(> .table__sub) > * { grid-column: 2; max-width: 100%; }
+  .table--stack td.table__td--check { justify-content: flex-start; padding-bottom: 4px; }
+  .table--stack td.table__td--check .cb { max-width: none; flex: none; }
+  .table--stack .table__row--selected { background: var(--green-25); }
+  .table--stack .table__row--selected .table__td, .table--stack .table__row--selected:hover .table__td { background: transparent; }
   .table--stack .table__row--highlight { background: var(--bg-brand-primary); }
   .table--stack .tooltip { white-space: normal; }
   .table-wrap { overflow-x: auto; }

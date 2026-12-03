@@ -54,7 +54,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 4. **Inventory table:** 7 columns instead of 11. PIP, ENT and email move to the profile; filters still cover them. Selecting rows brings up a bulk action bar, which replaces the separate Bulk Operations Hub.
 5. **Profile is a full page, not a modal,** with a summary header (status, PLWD, key facts) and 4 tabs. Accessibility details are marked sensitive.
 6. **History** shows monthly snapshots as swimlanes (role, team, team leader, core skill, status), with changed cells highlighted, above the movement log. This answers the draft's Journey 6 requirement for role, team leader, skill and status history.
-7. **Reshuffle planner** suggests team leaders using capacity, previous reporting lines (avoids returning someone to a former team leader), skills and accessibility. The analyst picks; nothing is automatic.
+7. **Reshuffle planner** opens from the bulk-action bar after staff are ticked in Workforce inventory (it is not in the sidebar). It suggests team leaders using capacity, previous reporting lines (avoids returning someone to a former team leader), skills and accessibility. The analyst picks; nothing is automatic.
 8. **Approvals** show the change as old → new, its impact on headcounts and team sizes, and any rule it breaks, before the Admin decides.
 9. **Forms open in a side drawer** (register staff, edit profile, review, invite) so the list stays in context; short confirmations use DIRA modals and toasts.
 10. **States:** loading, no results, filtered, selected, submitted and approved states are drawn for the main flows.

@@ -29,6 +29,10 @@ async function run() {
   for (const n of library.children.slice()) n.remove();
   const COMP = {};
   const GAP = 160, PER_ROW = 6;
+  // DIRA PRO parts and icons become local components, collected here while the screens build
+  const compSec = figma.createSection(); compSec.name = 'DIRA PRO components (local)'; library.appendChild(compSec);
+  const staging = figma.createFrame(); staging.name = 'Staging'; staging.fills = []; compSec.appendChild(staging);
+  COMP_HOME = staging;
   let sy = 0;
   const groups = {};
   for (const s of DATA.screens) if (s.group !== 'Cover') (groups[s.group] = groups[s.group] || []).push(s);
@@ -39,11 +43,12 @@ async function run() {
     list.forEach((s, i) => {
       if (i && i % PER_ROW === 0) { x = 120; y += rowH + GAP; rowH = 0; }
       const f = build(s.tree, IMG);
+      fitPass(f);
       const c = figma.createComponentFromNode(f);
       c.name = `${g} / ${s.label}`;
       c.description = `${s.key}${s.note ? ' · ' + s.note : ''}. Generated from the HTML in irakusaReo/staff-segmentation.`;
       sec.appendChild(c); c.x = x; c.y = y;
-      x += s.tree.w + GAP; rowH = Math.max(rowH, s.tree.h); maxW = Math.max(maxW, x);
+      x += c.width + GAP; rowH = Math.max(rowH, c.height); maxW = Math.max(maxW, x);
       COMP[s.key] = c;
       done++;
       if (done % 8 === 0) note(`Built ${done} of ${DATA.screens.length - 2} screens…`, { timeout: 3000 });
@@ -51,6 +56,25 @@ async function run() {
     sec.resizeWithoutConstraints(maxW + 120 - GAP, y + rowH + 160);
     sec.x = 0; sec.y = sy; sy += sec.height + 400;
   }
+
+  // ---- Components: variant sets per DIRA PRO part, then the icons
+  for (const c of staging.children.slice()) fitPass(c);
+  const board = figma.createFrame(); board.name = 'DIRA PRO parts'; board.fills = [];
+  board.layoutMode = 'VERTICAL'; board.itemSpacing = 80;
+  board.paddingTop = board.paddingBottom = board.paddingLeft = board.paddingRight = 120;
+  board.primaryAxisSizingMode = 'AUTO'; board.counterAxisSizingMode = 'AUTO';
+  compSec.appendChild(board);
+  const sets = finishComponents(board);
+  for (const c of sets) if (c.parent !== board) board.appendChild(c);
+  const iconBox = figma.createFrame(); iconBox.name = 'Icons'; iconBox.fills = [paint('#FFFFFF')];
+  iconBox.layoutMode = 'HORIZONTAL'; iconBox.layoutWrap = 'WRAP'; iconBox.itemSpacing = 32; iconBox.counterAxisSpacing = 32;
+  iconBox.paddingTop = iconBox.paddingBottom = iconBox.paddingLeft = iconBox.paddingRight = 32;
+  iconBox.primaryAxisSizingMode = 'FIXED'; iconBox.counterAxisSizingMode = 'AUTO'; iconBox.resize(2400, 100);
+  board.appendChild(iconBox);
+  for (const c of [...ICONS.values()].sort((a, b) => a.name.localeCompare(b.name))) iconBox.appendChild(c);
+  staging.remove();
+  compSec.resizeWithoutConstraints(board.width, board.height);
+  compSec.x = -(board.width + 600); compSec.y = 0;
 
   // ---- Journeys: WFM Analyst on one page, Admin on another. Each journey is a section:
   // title and meta, the happy path left to right, then its branches and states below.
@@ -104,7 +128,7 @@ async function run() {
   let cx = 0, coverH = 0;
   for (const key of ['journey-map', 'design-system']) {
     const s = DATA.screens.find(z => z.key === key); if (!s) continue;
-    const f = build(s.tree, IMG); f.name = s.label; wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += s.tree.w + 240; coverH = Math.max(coverH, s.tree.h);
+    const f = build(s.tree, IMG); fitPass(f); f.name = s.label; wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height);
   }
   journeySections(wfmPage, DATA.journeys.filter(j => j.role !== 'Admin'), coverH + 600);
 
@@ -119,6 +143,7 @@ async function run() {
   await figma.setCurrentPageAsync(wfmPage);
   figma.viewport.scrollAndZoomIntoView(wfmPage.children.slice(0, 4));
   const secs = Math.round((Date.now() - t0) / 1000);
-  figma.closePlugin(`Done in ${secs}s: ${Object.keys(COMP).length} screens, ${STATS.frames} frames, ${STATS.text} text layers, ${STATS.auto} auto layout frames.`);
+  let over = 0; for (const c of Object.values(COMP)) over += overflowCheck(c);
+  figma.closePlugin(`Done in ${secs}s: ${Object.keys(COMP).length} screens, all auto layout. ${STATS.components} DIRA PRO components and icons, used ${STATS.instances} times. Fit check: ${FIT.grown} boxes widened for Figma's text, ${over} layers overflowing.`);
 }
 run().catch(e => figma.closePlugin('Import failed: ' + (e && e.message ? e.message : e)));

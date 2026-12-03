@@ -72,7 +72,7 @@ ICONS = {
 def icon(name, cls="icon", label=None):
     body = ICONS[name]
     aria = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
-    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    return (f'<svg class="{cls}" data-icon="{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
             f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" {aria}>{body}</svg>')
 
 

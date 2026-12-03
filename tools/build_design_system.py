@@ -34,7 +34,7 @@ TYPE = [
     ("Display xs · 24/32 Semibold (page title)", "font-size:24px;line-height:32px;font-weight:600;color:var(--text-primary)", "Workforce inventory"),
     ("Text xl · 20/30 Semibold", "font-size:20px;line-height:30px;font-weight:600;color:var(--text-primary)", "Jane Amina Mutua"),
     ("Text lg · 18/28 Semibold (card, modal title)", "font-size:18px;line-height:28px;font-weight:600;color:var(--text-primary)", "Skill gaps"),
-    ("Text md · 16/24 Semibold (nav)", "font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary)", "Reshuffle planner"),
+    ("Text md · 16/24 Semibold (nav)", "font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary)", "Workforce inventory"),
     ("Text md · 16/24 Regular (body, subtitle)", "font-size:16px;line-height:24px;font-weight:400;color:var(--text-tertiary)", "Required headcount against certified staff."),
     ("Text sm · 14/20 Semibold (buttons, labels)", "font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary)", "Functional area"),
     ("Text sm · 14/20 Regular (table cells, hints)", "font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary)", "ST-2001 · Social Media · JCC"),
@@ -275,11 +275,9 @@ def build():
                        "Three common filters stay visible. The rest open in a panel. Applied filters show as removable chips with Clear all."))
 
     # ---- Bulk bar
-    bulk = (f'<div class="bulk-bar ds-static" role="region" aria-label="Bulk actions"><span class="bulk-bar__count">3 selected</span>'
-            f'<a class="btn btn--ghost btn--sm" href="#">Clear</a><div class="bulk-bar__actions">'
-            f'<a class="btn btn--secondary btn--sm" href="#">{icon("download", "icon icon--sm")}Export</a>'
-            f'<a class="btn btn--primary btn--sm" href="#">{icon("edit", "icon icon--sm")}Move team</a></div></div>')
-    out.append(section("Bulk action bar", bulk, "Shown when rows are selected. Docked to the bottom of the viewport in the app; static here."))
+    import screens_people as sp
+    bulk = sp.bulk_bar(3).replace('class="bulk-bar"', 'class="bulk-bar ds-static"', 1)
+    out.append(section("Bulk action bar", bulk, "Appears as soon as a row is ticked and shows a live count. Reshuffle is the primary action: it opens the Reshuffle planner with the selected staff. Below 1366px the other actions show their icon only; on phones the actions sit under the count. Docked to the bottom of the viewport in the app; static here."))
 
     # ---- Profile
     out.append(section("Profile header, facts & reporting line", f'<div class="stack stack--6">{sp.profile_head("wfm")}{sp.p_role("wfm")}</div>',

@@ -27,6 +27,25 @@ def governance_note(role, n=1):
 
 
 # ---------------------------------------------------------------- inventory
+def bulk_bar(n):
+    """Docked action bar. Rendered on every inventory page; hidden until rows are ticked (js/app.js)."""
+    def act(href, ico, label, primary=False):
+        kind = "primary" if primary else "secondary"
+        return (f'<a class="btn btn--{kind} btn--sm" href="{href}" title="{label}">{icon(ico, "icon icon--sm")}'
+                f'<span class="bulk-bar__label">{label}</span></a>')
+    hidden = "" if n else " hidden"
+    return (f'<div class="bulk-bar" role="region" aria-label="Bulk actions" aria-live="polite"{hidden}>'
+            f'<div class="bulk-bar__lead"><span class="bulk-bar__count"><span data-bulk-count>{n}</span> selected</span>'
+            f'<a class="btn btn--ghost btn--sm" href="inventory.html" data-bulk-clear>Clear</a></div>'
+            f'<div class="bulk-bar__actions">'
+            + act("reshuffle.html", "sparkle", "Reshuffle", primary=True)
+            + act("inventory--bulk.html", "swap", "Move team")
+            + act("inventory--bulk.html", "org", "Change team leader")
+            + act("inventory--bulk.html", "check-circle", "Update status")
+            + act("inventory--bulk.html", "award", "Assign skill")
+            + '</div></div>')
+
+
 def inv_toolbar(filtered=False, count_=10, search=""):
     n = '<span class="btn__count">2</span>' if filtered else ""
     q = (f'<input class="input__control" type="search" value="{search}" placeholder="Search by name, staff number, email or town">')
@@ -54,7 +73,7 @@ def inv_rows(rows, selected=(), selectable=True):
         role = f'<span class="who__name">{s["role"]}</span><span class="table__sub">{s["area"]} · {s["team"]}</span>'
         site = f'<span class="who__name">{s["centre"]}</span><span class="table__sub">{s["mode"]} · {s["town"]}</span>'
         cells = ([cb] if selectable else []) + [
-            (person, ""), (role, "table__td--wrap table__td--role"), (f'Band {s["band"]}', ""), (s["contract"], ""), (site, ""), (status(s["status"]), ""),
+            (person, ""), (role, "table__td--wrap table__td--role"), (f'<span class="who__name">Band {s["band"]}</span><span class="table__sub">{s["contract"]}</span>', "table__td--nowrap"), (site, ""), (status(s["status"]), ""),
             (f'<a class="btn btn--ghost btn--icon-only btn--sm" href="profile.html" aria-label="Open {s["name"]}">{icon("chevron-right")}</a>', "table__td--action")]
         out += tr(cells, "table__row--selected" if on else "")
     return out
@@ -62,8 +81,9 @@ def inv_rows(rows, selected=(), selectable=True):
 
 def inv_table(rows, selected=(), all_checked=False):
     head = [f'<input class="cb" type="checkbox" aria-label="Select all"{" checked" if all_checked else ""}>',
-            "Staff", "Role and team", "Band", "Contract", "Location", "Status", '<span class="u-sr-only">Open</span>']
-    t = table(head, inv_rows(rows, selected), head_classes={0: "table__th--check", 7: "table__th--action"})
+            "Staff", "Role and team", "Band", "Location", "Status", '<span class="u-sr-only">Open</span>']
+    t = table(head, inv_rows(rows, selected), head_classes={0: "table__th--check", 6: "table__th--action"})
+    t = t.replace('class="table table--stack"', 'class="table table--stack table--fit"', 1)
     pag = (f'<div class="pagination"><span>Showing 1 to {len(rows)} of {len(rows)}</span>'
            f'<div class="row row--3"><button class="btn btn--secondary btn--sm" disabled>Previous</button>'
            f'<button class="btn btn--secondary btn--sm" disabled>Next</button></div></div>')
@@ -74,7 +94,7 @@ def inv_page(role, state="default"):
     actions = (f'<a class="btn btn--secondary" href="#">{icon("upload")}Import CSV</a>'
                f'<a class="btn btn--secondary" href="reports.html">{icon("download")}Export</a>'
                f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}Register staff</a>')
-    ph = page_header("Workforce inventory", "Every CX staff record in one place. Select people to update them together.", actions)
+    ph = page_header("Workforce inventory", "Every CX staff record in one place. Select people to reshuffle them or update them together.", actions)
     rows, selected, overlay, filtered, search = STAFF, (), "", False, ""
     if state == "filtered":
         rows, filtered = [s for s in STAFF if s["area"] == "Digital Care" and s["status"] == "Active"], True
@@ -85,8 +105,8 @@ def inv_page(role, state="default"):
     body = ph
     card_inner = inv_toolbar(filtered, len(rows), search)
     if state == "loading":
-        head = ["", "Staff", "Role and team", "Band", "Contract", "Location", "Status", ""]
-        card_inner += f'<div class="card--table" aria-busy="true">{table(head, skeleton_rows([20, 200, 180, 56, 40, 80, "pill", 24], 8))}</div>'
+        head = ["", "Staff", "Role and team", "Band", "Location", "Status", ""]
+        card_inner += f'<div class="card--table" aria-busy="true">{table(head, skeleton_rows([20, 200, 180, 56, 80, "pill", 24], 8))}</div>'
     elif not rows:
         card_inner += empty_state("search", "No staff match “Wanjiru”",
                                   "Check the spelling, or search by staff number. Filters are not limiting this search.",
@@ -95,14 +115,8 @@ def inv_page(role, state="default"):
     else:
         card_inner += inv_table(rows, selected)
     body += f'<section class="card">{card_inner}</section>'
-    if selected:
-        body += (f'<div class="bulk-bar" role="region" aria-label="Bulk actions"><span class="bulk-bar__count">{len(selected)} selected</span>'
-                 f'<a class="btn btn--ghost btn--sm" href="inventory.html">Clear</a><div class="bulk-bar__actions">'
-                 f'<a class="btn btn--secondary btn--sm" href="inventory--bulk.html">{icon("swap", "icon icon--sm")}Move team</a>'
-                 f'<a class="btn btn--secondary btn--sm" href="inventory--bulk.html">{icon("org", "icon icon--sm")}Change team leader</a>'
-                 f'<a class="btn btn--secondary btn--sm" href="inventory--bulk.html">{icon("check-circle", "icon icon--sm")}Update status</a>'
-                 f'<a class="btn btn--secondary btn--sm" href="inventory--bulk.html">{icon("award", "icon icon--sm")}Assign skill</a>'
-                 f'<a class="btn btn--secondary btn--sm" href="reshuffle.html">{icon("sparkle", "icon icon--sm")}Plan reshuffle</a></div></div>')
+    if rows and state != "loading":
+        body += bulk_bar(len(selected))
     if state == "bulk":
         names = ", ".join(BY_ID[i]["name"].split()[0] for i in selected)
         b = (field("What to change", select("Team", "swap"), req=True)

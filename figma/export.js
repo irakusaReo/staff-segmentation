@@ -66,7 +66,9 @@ async function main() {
     return;
   }
   const data = { screens, images, svgs: SVGS, journeys: journeys() };
-  const builder = fs.readFileSync(path.join(__dirname, 'builder.js'), 'utf8');
+  fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, 'build', 'data.json'), JSON.stringify(data)); // for figma/test.js
+  const builder = fs.readFileSync(path.join(__dirname, 'layout.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'builder.js'), 'utf8');
   const main = fs.readFileSync(path.join(__dirname, 'plugin-main.js'), 'utf8');
   fs.mkdirSync(path.join(__dirname, 'plugin'), { recursive: true });
   fs.writeFileSync(path.join(__dirname, 'plugin', 'code.js'), builder + '\nconst DATA = ' + JSON.stringify(data) + ';\n' + main);

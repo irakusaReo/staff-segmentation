@@ -208,20 +208,22 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 - **Goal:** place people with the right team leader and balance teams.
 - **Trigger:** a restructure or a team leader at capacity.
+- **Entry point:** the Reshuffle planner is not in the sidebar. It opens from the bulk-action bar after staff are ticked in Workforce inventory, and the sidebar keeps Workforce inventory highlighted.
 - **Rule:** the planner suggests; the analyst decides. Balancing rules shown (capacity of 12, avoid returning to a previous team leader, skill match, same centre) are examples until confirmed.
 
 | Step | Analyst action | System response | Frame |
 |---|---|---|---|
-| W7.1 | Chooses staff (Arthur and Jane) | Suggestions per person with a capacity meter and reasons | `reshuffle.html` |
-| W7.2 | Chooses a team leader for each | Selected suggestion highlighted | `reshuffle.html` |
-| W7.3 | Submits | One change request per move | → W9 |
+| W7.1 | Ticks the staff to move in Workforce inventory | Bulk-action bar docks at the bottom with the count | `inventory--selected.html` |
+| W7.2 | Chooses **Reshuffle** in the bar | Planner opens with suggestions per person, a capacity meter and reasons | `reshuffle.html` |
+| W7.3 | Chooses a team leader for each | Selected suggestion highlighted | `reshuffle.html` |
+| W7.4 | Submits | One change request per move | → W9 |
 
 **Branches and states**
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Error: No team leader has room | W7.2 | Choose another team | `reshuffle--no-capacity.html` |
-| Error: Suggestions fail to load | W7.1 | Error with Try again | `reshuffle--error.html` |
+| Error: No team leader has room | W7.3 | Choose another team | `reshuffle--no-capacity.html` |
+| Error: Suggestions fail to load | W7.2 | Error with Try again | `reshuffle--error.html` |
 
 ### W8 · Report
 
@@ -444,15 +446,16 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 
 | Step | Admin action | System response | Frame |
 |---|---|---|---|
-| A9.1 | Chooses staff and a team leader for each | Suggestions with capacity and reasons | `reshuffle.html` |
-| A9.2 | Applies the moves | Saved directly and audited | `inventory--bulk-done.html` |
+| A9.1 | Ticks the staff in Workforce inventory and chooses **Reshuffle** | Bulk-action bar docks with the count | `inventory--selected.html` |
+| A9.2 | Chooses a team leader for each | Suggestions with capacity and reasons | `reshuffle.html` |
+| A9.3 | Applies the moves | Saved directly and audited | `inventory--bulk-done.html` |
 
 **Branches and states**
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Error: No team leader has room | A9.1 | Choose another team | `reshuffle--no-capacity.html` |
-| Error: Suggestions fail to load | A9.1 | Error with Try again | `reshuffle--error.html` |
+| Error: No team leader has room | A9.2 | Choose another team | `reshuffle--no-capacity.html` |
+| Error: Suggestions fail to load | A9.2 | Error with Try again | `reshuffle--error.html` |
 
 ### A10 · Report
 
