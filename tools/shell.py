@@ -49,7 +49,10 @@ def head(title, root="../.."):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Staff Segmentation · CX Intranet</title>
 {FONT_LINK}
-{css}<script src="{root}/js/app.js" defer></script>
+{css}<script src="{root}/js/data.js" defer></script>
+<script src="{root}/js/icons.js" defer></script>
+<script src="{root}/js/views.js" defer></script>
+<script src="{root}/js/app.js" defer></script>
 </head>
 """
 
@@ -66,9 +69,9 @@ def header(role, root="../.."):
     <span class="app-header__product">CX INTRANET</span>
     <span class="app-header__module">Staff Segmentation</span>
   </a>
-  <form class="app-header__search" role="search" action="inventory--filtered.html">
+  <form class="app-header__search" role="search" action="inventory.html">
     <label class="input input--sm">{icon("search")}<span class="u-sr-only">Search staff</span>
-    <input class="input__control" type="search" placeholder="Search staff by name or staff number"></label>
+    <input class="input__control" type="search" name="q" placeholder="Search staff by name or staff ID"></label>
   </form>
   <div class="app-header__user">
     <a class="app-header__bell" href="{inbox}" aria-label="{inbox_label}, {PENDING} pending">{icon("bell")}<span class="app-header__bell-count">{PENDING}</span></a>

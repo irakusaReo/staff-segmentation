@@ -13,18 +13,11 @@ from screens_people import governance_note, submit_label, is_admin
 def movements_page(role, log=False):
     actions = (f'<a class="btn btn--secondary" href="reports.html">{icon("download")}Export</a>'
                f'<a class="btn btn--primary" href="movements--log.html">{icon("plus")}Log movement</a>')
-    t = tabs([("all", "All", "movements.html", len(MOVEMENTS)), ("rot", "Rotations", "movements.html", 2),
-              ("leave", "Leave and redeployment", "movements.html", 1), ("line", "Reporting and team changes", "movements.html", 3)], "all")
-    bar = (f'<div class="card__bar"><div class="toolbar"><label class="input toolbar__search">{icon("search")}'
-           f'<input class="input__control" type="search" placeholder="Search by name or staff number"></label>'
-           f'<div style="width:200px">{select("Last 12 months", "calendar")}</div><div style="width:180px">{select("All statuses")}</div></div>{t}</div>')
-    body = (page_header("Movements", "Rotations, redeployments, leave and reporting changes. Every movement is kept in the person's history.", actions)
-            + '<div class="kpi-grid kpi-grid--4">' + kpi("Active rotations", 2, "John and Fatma") + kpi("Ending in 30 days", 1, "Mercy returns 15 Dec")
-            + kpi("This year", 4, "Approved movements") + kpi("Waiting for approval", 3, "Submitted by WFM", "approvals.html" if is_admin(role) else "requests.html") + '</div>'
-            + f'<section class="card">{bar}<div class="card--table">{movement_rows(MOVEMENTS)}</div></section>')
+    body = (page_header("Movements", "Team leader changes, transfers, leave, skills, joiners and exits from the last six months. Every movement is kept in the person's history.", actions)
+            + f"<div data-view=\"movements\" data-preset='{{}}'></div>")
     overlay = ""
     if log:
-        b = (field("Staff member", select("Jane Amina Mutua · ST-2001", "search"), req=True)
+        b = (field("Staff member", select("Jane Amina Mutua · EK10408", "search"), req=True)
              + '<div class="form-grid form-grid--2">' + field("Movement type", select("Rotation"), req=True)
              + field("Destination team", select("Email"), req=True)
              + field("Starts", datefield("01 Dec 2026"), req=True) + field("Ends", datefield("28 Feb 2027"), hint="Leave empty for a permanent move.") + '</div>'
@@ -50,7 +43,7 @@ def reshuffle_page(role):
     ph = crumb + page_header("Reshuffle planner",
                      "Reshuffling the staff you selected in Workforce inventory. The planner suggests team leaders using capacity, past reporting lines and skills. You make the final call.",
                      f'<a class="btn btn--secondary" href="inventory--selected.html">{icon("users-plus")}Add staff</a>')
-    arthur, jane = BY_ID["ST-2010"], BY_ID["ST-2001"]
+    arthur, jane = BY_ID["EK12290"], BY_ID["EK10408"]
 
     def rec(name, team, load, cap, reasons, best=False, choose=True):
         pct = round(load / cap * 100)
@@ -111,32 +104,9 @@ REPORTS = [
 
 
 def reports_page(role):
-    lst = '<ul class="list">' + "".join(
-        f'<li class="list-item{"" if i else " table__row--selected"}"><div class="who"><span class="notif__icon notif__icon--slot" style="width:36px;height:36px">{icon(ic, "icon icon--sm")}</span>'
-        f'<div class="list-item__main"><a class="list-item__title" href="reports.html"{" aria-current=page" if not i else ""}>{t}</a>'
-        f'<span class="list-item__meta">{d}</span></div></div><span></span><span class="list-item__action">{icon("chevron-right")}</span></li>'
-        for i, (t, d, ic) in enumerate(REPORTS)) + '</ul>'
-    teams = sorted(count("team").items(), key=lambda x: -x[1])
-    rows = ""
-    for tname, n in teams:
-        r = [s for s in STAFF if s["team"] == tname]
-        rows += tr([(tname, "table__td--strong"), (r[0]["area"], ""), (str(n), "table__td--num"),
-                    (str(count("status", "Active", r)), "table__td--num"), (str(count("status", "Rotation", r)), "table__td--num"),
-                    (str(count("status", "Extended leave", r)), "table__td--num"), (str(count("gender", "F", r)), "table__td--num"),
-                    (str(count("gender", "M", r)), "table__td--num")])
-    foot = '<tfoot class="table__foot">' + tr([("Total", ""), ("", ""), ("10", "table__td--num"), ("7", "table__td--num"), ("2", "table__td--num"),
-                                                ("1", "table__td--num"), ("5", "table__td--num"), ("5", "table__td--num")]) + '</tfoot>'
-    t = table(["Team", "Functional area", "Headcount", "Active", "Rotation", "Leave", "Female", "Male"], rows,
-              head_classes={i: "table__th--num" for i in range(2, 8)}, foot=foot)
-    controls = (f'<div class="card__bar"><div class="toolbar"><div style="width:200px">{select("Nov 2026", "calendar")}</div>'
-                f'<div style="width:240px">{select("All functional areas", "layers")}</div><span class="grow"></span>'
-                f'<a class="btn btn--secondary" href="#">{icon("download")}CSV</a><a class="btn btn--secondary" href="#">{icon("download")}Excel</a>'
-                f'<a class="btn btn--primary" href="#">{icon("download")}PDF</a></div></div>')
-    prev = (f'<section class="card"><div class="card__header card__header--rule"><div class="card__titles"><h2 class="card__title">Headcount by team</h2>'
-            f'<p class="card__subtitle">Snapshot Nov 2026 · 8 teams · 10 staff</p></div></div>{controls}<div class="card--table">{t}</div></section>')
-    body = (page_header("Reports", "Ready-made workforce reports. Pick one, set the month and filters, then export.")
-            + f'<div class="grid-main-aside grid-aside-main--380">'
-            + card("Report library", lst, flush=True) + prev + '</div>')
+    """Report library and preview, rendered by js/views.js from the test dataset (12 ready-made reports)."""
+    body = (page_header("Reports", "Ready-made workforce reports from the staff segmentation data. Pick one, set the month and filters, then export to CSV, Excel or PDF.")
+            + "<div data-view=\"reports\" data-preset='{}'></div>")
     return app_page(role, "Reports", "reports", body)
 
 

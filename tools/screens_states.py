@@ -83,11 +83,11 @@ def shared(role, group):
              f'<span aria-current="page">{{}}</span></nav>')
     write(group, f"{role}/profile--error.html", "Profile · Couldn't load", "Error state",
           app_page(role, "Staff profile", "inventory", crumb.format("Jane Amina Mutua") + err_card("Jane's profile")))
-    nf = empty_state("search", "We can't find staff number ST-2099",
+    nf = empty_state("search", "We can't find staff number EK19999",
                      "The record may have been removed or the link is wrong. Search the inventory by name or staff number.",
                      '<a class="btn btn--primary" href="inventory.html">Go to workforce inventory</a>', pad="96px 24px")
     write(group, f"{role}/profile--not-found.html", "Profile · Not found", "Staff number doesn't exist",
-          app_page(role, "Staff not found", "inventory", crumb.format("ST-2099") + f'<section class="card">{nf}</section>'))
+          app_page(role, "Staff not found", "inventory", crumb.format("EK19999") + f'<section class="card">{nf}</section>'))
 
     # profile edit: validation errors, then a failed submit
     edit = read(f"{role}/profile--edit.html")
@@ -109,8 +109,8 @@ def shared(role, group):
     reg = read(f"{role}/inventory--register.html")
     h = sub(reg, field("Full name", text_input("e.g. Samuel Kipchoge", True), req=True),
             field("Full name", text_input("Samuel Kipchoge"), req=True))
-    h = sub(h, field("Staff number", text_input("e.g. ST-2011", True), req=True),
-            bad_field("Staff number", text_input("ST-2001"), "ST-2001 already belongs to Jane Amina Mutua."))
+    h = sub(h, field("Staff number", text_input("e.g. EK14521", True), req=True),
+            bad_field("Staff number", text_input("EK10408"), "EK10408 already belongs to Jane Amina Mutua."))
     h = sub(h, field("Email", text_input("name@safaricom.co.ke", True), req=True),
             bad_field("Email", text_input("samuel.kipchoge@gmail.com"), "Use a Safaricom email address."))
     h = sub(h, field("Gender", select("Select", placeholder=True), req=True),
@@ -133,12 +133,9 @@ def shared(role, group):
           in_body(h, "modal__body", form_alert(1)))
 
     # movements: nothing matches the filters
-    mv = sub(read(f"{role}/movements.html"), select("Last 12 months", "calendar"), select("Last 30 days", "calendar"))
-    write(group, f"{role}/movements--empty.html", "Movements · No results", "Filters match nothing",
-          replace_table(mv, empty_state("swap", "No movements in the last 30 days",
-                                        "Nothing was logged in this period. Choose a longer date range, or log a movement.",
-                                        '<a class="btn btn--secondary" href="movements.html">Last 12 months</a>'
-                                        '<a class="btn btn--primary" href="movements--log.html">Log movement</a>', pad="64px 24px")))
+    mv = sub(read(f"{role}/movements.html"), "data-view=\"movements\" data-preset='{}'",
+             "data-view=\"movements\" data-preset='{\"q\": \"Wanjiru\", \"period\": \"30d\"}'")
+    write(group, f"{role}/movements--empty.html", "Movements · No results", "Search and period match nothing", mv)
 
     # reshuffle: no team leader has room
     nocap = (f'<section class="card">' + empty_state(
