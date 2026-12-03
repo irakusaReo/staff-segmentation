@@ -3,6 +3,7 @@
    "Select all" ticks every row; "Clear" unticks them and hides the bar. */
 (function () {
   function init() {
+    if (document.querySelector('[data-view]')) return;   // js/views.js owns selection on data-driven pages
     var bar = document.querySelector('.bulk-bar:not(.ds-static)');
     var table = document.querySelector('.card--table .table');
     if (!bar || !table) return;

@@ -46,12 +46,13 @@ def bulk_bar(n):
             + '</div></div>')
 
 
+# Static markup kept for the design system page (build_design_system.py).
 def inv_toolbar(filtered=False, count_=10, search=""):
     n = '<span class="btn__count">2</span>' if filtered else ""
     q = (f'<input class="input__control" type="search" value="{search}" placeholder="Search by name, staff number, email or town">')
     bar = (f'<div class="card__bar"><div class="toolbar">'
            f'<label class="input toolbar__search">{icon("search")}<span class="u-sr-only">Search staff</span>{q}</label>'
-           f'<a class="btn btn--secondary btn--lg" href="dashboard--filters.html">{icon("filter-lines")}Filters{n}</a>'
+           f'<a class="btn btn--secondary btn--lg" href="inventory--filters.html">{icon("filter-lines")}Filters{n}</a>'
            f'<span class="toolbar__count"><strong>{count_}</strong> of 10 staff</span></div>')
     if filtered:
         bar += (f'<div class="row row--2 row--wrap"><span class="chip-row__label">Filtered by</span>'
@@ -90,33 +91,39 @@ def inv_table(rows, selected=(), all_checked=False):
     return f'<div class="card--table">{t}</div>{pag}'
 
 
+INV_PRESETS = {
+    "filtered": {"family": "Digital Care", "status": "Available"},
+    "filters": {"open": True, "pip": "Yes"},
+    "no-results": {"q": "Wanjiru"},
+}
+SELECTED = ("EK10408", "EK13102", "EK12290")
+
+
+def inv_view(state):
+    """Container that js/views.js fills from js/data.js: toolbar, its own filter panel (PIP included), table, pages."""
+    import json
+    preset = dict(INV_PRESETS.get(state, {}))
+    if state in ("selected", "bulk", "bulk-done"):
+        preset["selected"] = list(SELECTED)
+    p = json.dumps(preset).replace("'", "&#39;")
+    return f'<section class="card" data-view="inventory" data-preset=\'{p}\' aria-label="Staff"></section>'
+
+
 def inv_page(role, state="default"):
     actions = (f'<a class="btn btn--secondary" href="#">{icon("upload")}Import CSV</a>'
-               f'<a class="btn btn--secondary" href="reports.html">{icon("download")}Export</a>'
+               f'<a class="btn btn--secondary" href="#" data-export="inventory">{icon("download")}Export</a>'
                f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}Register staff</a>')
-    ph = page_header("Workforce inventory", "Every CX staff record in one place. Select people to reshuffle them or update them together.", actions)
-    rows, selected, overlay, filtered, search = STAFF, (), "", False, ""
-    if state == "filtered":
-        rows, filtered = [s for s in STAFF if s["area"] == "Digital Care" and s["status"] == "Active"], True
-    if state in ("selected", "bulk", "bulk-done"):
-        selected = ("ST-2001", "ST-2009", "ST-2010")
-    if state == "no-results":
-        rows, search = [], "Wanjiru"
+    ph = page_header("Workforce inventory", "Every CX staff record in one place. Filter, search, or select people to reshuffle them or update them together.", actions)
+    selected, overlay = SELECTED, ""
     body = ph
-    card_inner = inv_toolbar(filtered, len(rows), search)
     if state == "loading":
-        head = ["", "Staff", "Role and team", "Band", "Location", "Status", ""]
-        card_inner += f'<div class="card--table" aria-busy="true">{table(head, skeleton_rows([20, 200, 180, 56, 80, "pill", 24], 8))}</div>'
-    elif not rows:
-        card_inner += empty_state("search", "No staff match “Wanjiru”",
-                                  "Check the spelling, or search by staff number. Filters are not limiting this search.",
-                                  '<a class="btn btn--secondary" href="inventory.html">Clear search</a>'
-                                  '<a class="btn btn--primary" href="inventory--register.html">Register staff</a>')
+        head = ["", "Staff", "Role and team", "Core skill", "Location", "Status", ""]
+        tb = (f'<div class="card__bar"><div class="toolbar"><label class="input toolbar__search">{icon("search")}'
+              f'<span class="input__placeholder">Search by name, staff ID, username or town</span></label>'
+              f'<button class="btn btn--secondary btn--lg" type="button" disabled>{icon("filter-lines")}Filters</button></div></div>')
+        body += f'<section class="card">{tb}<div class="card--table" aria-busy="true">{table(head, skeleton_rows([20, 200, 180, 120, 80, "pill", 24], 8))}</div></section>'
     else:
-        card_inner += inv_table(rows, selected)
-    body += f'<section class="card">{card_inner}</section>'
-    if rows and state != "loading":
-        body += bulk_bar(len(selected))
+        body += inv_view(state) + bulk_bar(0)
     if state == "bulk":
         names = ", ".join(BY_ID[i]["name"].split()[0] for i in selected)
         b = (field("What to change", select("Team", "swap"), req=True)
@@ -133,7 +140,7 @@ def inv_page(role, state="default"):
                    else toast("success", "check-circle", "3 changes sent for approval", "You can follow them in My change requests."))
     if state == "register":
         b = ('<div class="form-section"><h3 class="form-section__title">Personal details</h3><div class="form-grid form-grid--2">'
-             + field("Full name", text_input("e.g. Samuel Kipchoge", True), req=True) + field("Staff number", text_input("e.g. ST-2011", True), req=True)
+             + field("Full name", text_input("e.g. Samuel Kipchoge", True), req=True) + field("Staff number", text_input("e.g. EK14521", True), req=True)
              + field("Email", text_input("name@safaricom.co.ke", True), req=True) + field("Gender", select("Select", placeholder=True), req=True)
              + field("Residing town", text_input("e.g. Nairobi", True)) + field("Person living with disability", select("No"))
              + '</div></div><div class="form-section"><h3 class="form-section__title">Role and placement</h3><div class="form-grid form-grid--2">'
@@ -152,7 +159,7 @@ def inv_page(role, state="default"):
 
 
 # ------------------------------------------------------------------ profile
-JANE = BY_ID["ST-2001"]
+JANE = BY_ID["EK10408"]
 PROFILE_TABS = [("overview", "Overview", "profile.html", None), ("role", "Role & reporting", "profile--role.html", None),
                 ("skills", "Skills & notes", "profile--skills.html", None), ("history", "History", "profile--history.html", len(HISTORY))]
 
@@ -297,7 +304,8 @@ def profile_page(role, tab="overview", state=None):
 
 def build(role, group):
     write(group, f"{role}/inventory.html", "Inventory", "Staff directory", inv_page(role))
-    write(group, f"{role}/inventory--filtered.html", "Inventory · Filtered", "Digital Care, Active", inv_page(role, "filtered"))
+    write(group, f"{role}/inventory--filters.html", "Inventory · Filters", "Inventory's own filter panel, PIP set", inv_page(role, "filters"))
+    write(group, f"{role}/inventory--filtered.html", "Inventory · Filtered", "Digital Care, Available", inv_page(role, "filtered"))
     write(group, f"{role}/inventory--no-results.html", "Inventory · No results", "Search finds nobody", inv_page(role, "no-results"))
     write(group, f"{role}/inventory--loading.html", "Inventory · Loading", "Skeleton rows", inv_page(role, "loading"))
     write(group, f"{role}/inventory--selected.html", "Inventory · 3 selected", "Bulk action bar", inv_page(role, "selected"))

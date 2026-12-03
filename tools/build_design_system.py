@@ -37,7 +37,7 @@ TYPE = [
     ("Text md · 16/24 Semibold (nav)", "font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary)", "Workforce inventory"),
     ("Text md · 16/24 Regular (body, subtitle)", "font-size:16px;line-height:24px;font-weight:400;color:var(--text-tertiary)", "Required headcount against certified staff."),
     ("Text sm · 14/20 Semibold (buttons, labels)", "font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary)", "Functional area"),
-    ("Text sm · 14/20 Regular (table cells, hints)", "font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary)", "ST-2001 · Social Media · JCC"),
+    ("Text sm · 14/20 Regular (table cells, hints)", "font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary)", "EK10408 · Social Media · JCC"),
     ("Text xs · 12/18 Medium=600 (badges, table headers)", "font-size:12px;line-height:18px;font-weight:600;color:var(--text-tertiary)", "Rotation"),
 ]
 
@@ -134,13 +134,13 @@ def build():
         h = f'<span class="field__hint{" field__hint--error" if err else ""}">{hint}</span>' if hint else ""
         return f'<div class="field"><label class="field__label">{label}{r}</label>{inner}{h}</div>'
     inputs = (
-        fld("Staff number", '<div class="input"><span class="input__placeholder">e.g. ST-2011</span></div>', "Placeholder", False) +
+        fld("Staff number", '<div class="input"><span class="input__placeholder">e.g. EK14521</span></div>', "Placeholder", False) +
         fld("Full name", '<div class="input input--focus"><span class="input__value">Amina Hassan</span></div>', "Focus") +
         fld("Band", '<div class="input"><span class="input__value">Band 3</span></div>', "Filled") +
         fld("Team size", '<div class="input input--error"><span class="input__value">13</span>' + icon("alert-circle", "icon icon--sm").replace('class="icon icon--sm"', 'class="icon icon--sm" style="color:var(--color-error-icon)"') + '</div>',
             "A team leader can have up to 12 direct reports.", True, True) +
         fld("Tenure", f'<div class="input input--readonly">{icon("clock")}<span class="input__value">3 yrs 2 mos</span><span class="badge badge--neutral badge--no-icon">Auto</span></div>', "Read-only · calculated") +
-        fld("Staff number", '<div class="input input--disabled"><span class="input__value" style="color:var(--color-text-disabled)">ST-2001</span></div>', "Disabled", False)
+        fld("Staff number", '<div class="input input--disabled"><span class="input__value" style="color:var(--color-text-disabled)">EK10408</span></div>', "Disabled", False)
     )
     selects = (
         fld("Functional area", f'<div class="input select"><span class="input__value">Digital Care</span>{icon("chevron-down", "icon select__chevron")}</div>') +
@@ -251,9 +251,9 @@ def build():
 
     # ---- Avatars and person cell
     avs = '<div class="row row--4"><span class="avatar avatar--sm">JM</span><span class="avatar">JM</span><span class="avatar avatar--lg">FA</span><span class="avatar avatar--xl">KM</span></div>'
-    jane = BY_ID["ST-2001"]
+    jane = BY_ID["EK10408"]
     out.append(section("Avatar & person cell",
-                       f'<div class="card ds-pad row row--8 row--wrap" style="gap:48px">{avs}{who(jane, "profile.html", "ST-2001 · Social Media")}'
+                       f'<div class="card ds-pad row row--8 row--wrap" style="gap:48px">{avs}{who(jane, "profile.html", "EK10408 · Social Media")}'
                        f'{who(jane, None, None, "lg")}{who_name("George Mwangi Ndungu", "Mpesa Business · ECC")}</div>',
                        "Initials avatar plus name and a muted meta line. Used in every table and in drawers."))
 

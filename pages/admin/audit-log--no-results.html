@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="../../css/layout.css">
 <link rel="stylesheet" href="../../css/segmentation.css">
 <link rel="stylesheet" href="../../css/responsive.css">
+<script src="../../js/data.js" defer></script>
+<script src="../../js/icons.js" defer></script>
+<script src="../../js/views.js" defer></script>
 <script src="../../js/app.js" defer></script>
 </head>
 <body>
@@ -24,9 +27,9 @@
     <span class="app-header__product">CX INTRANET</span>
     <span class="app-header__module">Staff Segmentation</span>
   </a>
-  <form class="app-header__search" role="search" action="inventory--filtered.html">
+  <form class="app-header__search" role="search" action="inventory.html">
     <label class="input input--sm"><svg class="icon" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="u-sr-only">Search staff</span>
-    <input class="input__control" type="search" placeholder="Search staff by name or staff number"></label>
+    <input class="input__control" type="search" name="q" placeholder="Search staff by name or staff ID"></label>
   </form>
   <div class="app-header__user">
     <a class="app-header__bell" href="approvals.html" aria-label="Approvals, 3 pending"><svg class="icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 4.5 2 6 2 6H4s2-1.5 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span class="app-header__bell-count">3</span></a>

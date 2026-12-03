@@ -15,12 +15,13 @@ DASH_TABS = [
     ("movements",    "Movements",               "dashboard--movements.html"),
     ("org",          "Org & locations",         "dashboard--org.html"),
     ("devices",      "Devices & connectivity",  "dashboard--devices.html"),
+    ("tls",          "Team leaders",            "dashboard--team-leaders.html"),
 ]
 
 
 def header_actions(role):
     reg = "Register staff"
-    return (f'<a class="btn btn--secondary" href="reports.html">{icon("download")}Export</a>'
+    return (f'<a class="btn btn--secondary" href="reports.html" data-keep-filters="reports.html">{icon("download")}Reports</a>'
             f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}{reg}</a>')
 
 
@@ -202,12 +203,16 @@ TAB_BODY = {"overview": overview, "segmentation": segmentation, "skills": skills
             "movements": movements_tab, "org": org, "devices": devices}
 
 
-def dash_page(role, tab="overview", filters_open=False, filtered=False):
-    sub = f"Snapshot for {SNAPSHOT}. Updated today at 08:00."
-    CUR[0] = [s for s in STAFF if s["area"] == "Digital Care" and s["status"] == "Active"] if filtered else STAFF
-    body = (page_header("Workforce dashboard", sub, header_actions(role)) + filter_card(filters_open, filtered)
-            + kpis(CUR[0])
-            + tab_nav(tab) + TAB_BODY[tab]())
+DASH_PRESETS = {"filters": {"open": True}, "filtered": {"family": "Digital Care", "status": "Available"}}
+
+
+def dash_page(role, tab="overview", state=None):
+    """Filters, KPIs, tabs and charts are rendered by js/views.js from js/data.js (monthly snapshots, Jun to Dec 2026)."""
+    import json
+    sub = "Monthly snapshots from June 2026. Today's snapshot: 01 Dec 2026, updated at 08:00."
+    p = json.dumps(DASH_PRESETS.get(state, {}))
+    body = (page_header("Workforce dashboard", sub, header_actions(role))
+            + f"<div data-view=\"dashboard\" data-tab=\"{tab}\" data-preset='{p}'></div>")
     return app_page(role, "Dashboard", "dashboard", body)
 
 
@@ -223,9 +228,9 @@ def loading(role):
 
 def build(role, group):
     names = {"overview": "Overview", "segmentation": "Segmentation", "skills": "Skills & gaps",
-             "movements": "Movements", "org": "Org & locations", "devices": "Devices & connectivity"}
+             "movements": "Movements", "org": "Org & locations", "devices": "Devices & connectivity", "tls": "Team leaders (TL's Data)"}
     for k, _, f in DASH_TABS:
         write(group, f"{role}/{f}", f"Dashboard · {names[k]}", "Tab", dash_page(role, k))
-    write(group, f"{role}/dashboard--filters.html", "Dashboard · Filters open", "All filters shown", dash_page(role, "overview", True))
-    write(group, f"{role}/dashboard--filtered.html", "Dashboard · Filtered", "Digital Care, Active", dash_page(role, "overview", False, True))
+    write(group, f"{role}/dashboard--filters.html", "Dashboard · Filters open", "All filters shown", dash_page(role, "overview", "filters"))
+    write(group, f"{role}/dashboard--filtered.html", "Dashboard · Filtered", "Digital Care, Available", dash_page(role, "overview", "filtered"))
     write(group, f"{role}/dashboard--loading.html", "Dashboard · Loading", "Skeletons", loading(role))

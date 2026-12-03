@@ -24,7 +24,7 @@ The Figma Starter plan allows three pages, so the journeys are sections on two p
 
 - **WFM Analyst:** Fatma Omar Alwi, Workforce Planning Analyst. Her changes go to approval.
 - **Admin:** Kevin Mutai (placeholder name). Approves changes, manages access and reference data. His own changes apply directly and are audited.
-- **Sample record:** Jane Amina Mutua, ST-2001, Customer Experience Executive, Social Media, JCC, reports to Peter Ndwiga Njeru.
+- **Sample record:** Jane Amina Mutua, EK10408, Customer Experience Executive, Social Media, JCC, reports to Peter Ndwiga Njeru.
 - **"Now"** is Mon 30 Nov 2026; the snapshot month is November 2026. Sample data is the MVP's 10 staff until the "Segmentation & Headcount DB" workbook is shared.
 
 ---
@@ -104,12 +104,13 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | W2.4 | Opens **Movements** | Active rotations, ending soon, recent movements | `dashboard--movements.html` |
 | W2.5 | Opens **Org & locations** | Reporting structure and headcount by centre | `dashboard--org.html` |
 | W2.6 | Opens **Devices & connectivity** | Device and internet mix for WFH planning | `dashboard--devices.html` |
+| W2.7 | Opens **Team leaders** | TL's Data: station, segment, agents against 15, ops manager, gender | `dashboard--team-leaders.html` |
 
 **Branches and states**
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Open all filters | W2.1 | Ten more filters in a panel | `dashboard--filters.html` |
+| Open all filters | W2.1 | Fourteen more filters in a panel; they follow you across tabs | `dashboard--filters.html` |
 | Apply filters | Filters open | KPIs and charts recalculate; chips show what's applied | `dashboard--filtered.html` |
 | Loading | Any tab | Skeleton tiles and charts | `dashboard--loading.html` |
 | Error: Dashboard fails to load | W2.1 | Error with Try again | `dashboard--error.html` |
@@ -125,7 +126,8 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | Step | Analyst action | System response | Frame |
 |---|---|---|---|
 | W3.1 | Opens **Workforce inventory** | Staff table with status, team, centre and skill | `inventory.html` |
-| W3.2 | Searches or filters | Results narrow; chips show the filters | `inventory--filtered.html` |
+| W3.2 | Opens the inventory's own **Filters** (PIP included) | Panel opens on the inventory; it does not go to the dashboard | `inventory--filters.html` |
+| W3.3 | Searches or filters | Results narrow; chips show the filters | `inventory--filtered.html` |
 | W3.3 | Selects a name | Opens the profile | → W4.1 |
 
 **Branches and states**
@@ -402,12 +404,13 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | A7.4 | Opens Movements | Rotations, ending soon, recent movements | `dashboard--movements.html` |
 | A7.5 | Opens Org & locations | Centres, work mode, team leaders | `dashboard--org.html` |
 | A7.6 | Opens Devices & connectivity | Devices and internet | `dashboard--devices.html` |
+| A7.7 | Opens Team leaders | TL's Data | `dashboard--team-leaders.html` |
 
 **Branches and states**
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Alternate: Opens all filters | A7.1 | Ten more filters in a panel | `dashboard--filters.html` |
+| Alternate: Opens all filters | A7.1 | Fourteen more filters in a panel | `dashboard--filters.html` |
 | Alternate: Applies filters | A7.1 | KPIs and charts recalculate | `dashboard--filtered.html` |
 | State: Dashboard loading | A7.1 | Skeletons | `dashboard--loading.html` |
 | Error: Dashboard fails to load | A7.1 | Error with Try again | `dashboard--error.html` |
@@ -421,7 +424,8 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | Step | Admin action | System response | Frame |
 |---|---|---|---|
 | A8.1 | Opens Workforce inventory | Staff table | `inventory.html` |
-| A8.2 | Searches or filters | Results narrow | `inventory--filtered.html` |
+| A8.2 | Opens the inventory's own Filters (PIP included) | Panel opens on the inventory | `inventory--filters.html` |
+| A8.3 | Searches or filters | Results narrow | `inventory--filtered.html` |
 | A8.3 | Opens a profile | Overview | `profile.html` |
 | A8.4 | Opens Role & reporting | Assignment and reporting chain | `profile--role.html` |
 | A8.5 | Opens Skills & notes | Skills that fit without scrolling, notes | `profile--skills.html` |

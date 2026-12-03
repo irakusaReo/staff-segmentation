@@ -30,6 +30,17 @@ STATUS_BADGE = {
     "Redeployment":   ("neutral", "arrow-right"),
     "Extended leave": ("warning", "clock"),
     "PIP":            ("warning", "alert-circle"),
+    # Customer Experience sheet "Status" vocabulary (tools/gen_data.py)
+    "Available":       ("success", "check"),
+    "Annual Leave":    ("neutral", "clock"),
+    "Maternity Leave": ("neutral", "clock"),
+    "Paternity Leave": ("neutral", "clock"),
+    "Sick Leave":      ("warning", "clock"),
+    "Study Leave":     ("neutral", "clock"),
+    "Unpaid Leave":    ("neutral", "clock"),
+    "Extended Leave":  ("warning", "clock"),
+    "Secondment":      ("brand", "swap"),
+    "Suspended":       ("error", "alert-circle"),
     # change requests
     "Pending":        ("warning", "clock"),
     "Approved":       ("success", "check"),

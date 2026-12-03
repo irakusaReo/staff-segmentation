@@ -2,7 +2,7 @@
 
 High-fidelity static HTML/CSS for the **WFM Analyst** and **Admin** experience of the Staff Segmentation portal, built on **DIRA PRO**, Safaricom's design system. It reuses the DIRA PRO tokens, components and app shell from the Overtime tool (`irakusaReo/Overtime-Tool-Project`, PR 9): collapsible sidebar, full-width layout and the same accessibility conventions. Pages are static so they import cleanly into Figma with html.to.design.
 
-Open `index.html` for a gallery of every page (112 in total, including loading, empty, error and validation states), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
+Open `index.html` for a gallery of every page (116 in total, including loading, empty, error and validation states), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
 
 ## What's here
 
@@ -18,7 +18,9 @@ Open `index.html` for a gallery of every page (112 in total, including loading, 
 | `docs/journey-map.html` | Visual journey map: change lifecycle, all journeys at a glance, and each journey's flow with its frames. Self-contained page |
 | `reference/` | Source material: the Staff Segmentation draft and WF Persona (`.docx`, plus `.txt` copies made with pandoc so they can be searched and diffed) and the MVP screenshots in `reference/mvp-screenshots/` |
 | `figma/` | HTML-to-Figma import: `export.js` renders every page with Chromium and writes `figma/plugin/code.js`, a Figma plugin that builds the file (components, journeys, editable text, auto layout). See `figma/plugin/README.md` |
-| `tools/` | Python helpers that write the HTML: `python3 tools/build.py` (screens, gallery and design system). Sample data is in `tools/data.py`. The committed HTML needs no build step. |
+| `tools/` | Python helpers that write the HTML: `python3 tools/build.py` (test data, screens, gallery and design system). The committed HTML needs no build step. |
+| `tools/gen_data.py`, `data/staff-segmentation.json`, `js/data.js` | Test dataset in the shape of the Staff Segmentation workbook (Customer Experience, TL's Data), generated with a fixed seed so it is the same on every build |
+| `js/views.js` | Renders the dashboard (7 tabs), Workforce inventory, Reports and Movements from `js/data.js`, with working filters, paging and CSV/Excel/PDF export |
 
 **Font:** Proxima Nova first, falling back to Inter, exactly as in the Overtime tool. Licensed woff2 files go in `assets/fonts/` (see the README there).
 
@@ -61,13 +63,16 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 
 **Accessibility:** skip link, landmarks, `aria-current` on nav and tabs, labelled icon buttons, visible focus rings, status shown as icon + text, charts with text values and `role="img"` labels, layouts from 360px up. The DIRA primary green with white text is about 2.9:1, below WCAG AA for small text; this follows the design system, as noted in the Overtime tool.
 
-## Sample data and assumptions (please confirm)
+## Test data and assumptions (please confirm)
 
-- Data is the MVP's 10 staff (ST-2001 to ST-2010), made consistent so every count agrees across pages. The *Segmentation & Headcount DB* workbook wasn't available; swapping it in only touches `tools/data.py`.
-- Statuses follow the draft: Active, Rotation, Maternity, Redeployment, Extended leave, PIP. "Available" = Active.
-- The signed-in WFM Analyst is Fatma Omar Alwi (she is the Workforce Planning Analyst in the data). The Admin, Kevin Mutai, is a placeholder.
+- **Dataset:** `tools/gen_data.py` writes 534 staff (518 current, 16 exits) across TCC, JCC, ECC and SCC, 100+ per centre, with every column of the *Customer Experience* sheet (Staff ID such as EK10408, current and ranking team lead, previous lead, gender, role, core and secondary skill, start date, FTE/FTC, call centre, WFO/WFH, device, connection, comments, status, Special/PLWD, username, family, unit lead, BP lead, functional area, PIP, RSO/CCD, general role, location, town, region). *TL's Data* has 33 team leaders with station, segment, number of agents, ops manager and gender. Roles, skills, segments, connections and devices use the lists from the current tool.
+- **History:** about 300 movements from 01 Jun to 01 Dec 2026 (team leader changes, leave and returns, work mode, secondary skills, contract conversions, PIP, centre transfers, joiners and exits). The dashboard and reports rebuild any month from Jun to Dec 2026 by rolling each person's record back through its history.
+- **"Today"** in the data is 01 Dec 2026, the sprint start.
+- Towns and regions per centre are assumptions: TCC and JCC Nairobi area, ECC Eldoret area, SCC Kisumu area.
+- The 10 people used on the profile, reshuffle and request screens keep their IDs (EK10408 Jane Amina Mutua and others) and appear in the dataset.
+- The signed-in WFM Analyst is Fatma Omar Alwi. The Admin, Kevin Mutai, is a placeholder.
 - Admin is the approver for now. The matrix also lets Unit Leads approve, so approval can move to them later.
-- Balancing rules (12 direct reports per team leader, avoid a previous team leader within 24 months, keep core skills covered, respect PLWD needs) are examples to be agreed with WFM.
+- Balancing rules (15 agents per team leader on the dashboard, avoid a previous team leader within 24 months, keep core skills covered, respect PLWD needs) are examples to be agreed with WFM.
 
 ## Screen inventory
 
@@ -80,11 +85,13 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | WFM Analyst | Dashboard · Movements | `pages/wfm/dashboard--movements.html` | Tab |
 | WFM Analyst | Dashboard · Org & locations | `pages/wfm/dashboard--org.html` | Tab |
 | WFM Analyst | Dashboard · Devices & connectivity | `pages/wfm/dashboard--devices.html` | Tab |
+| WFM Analyst | Dashboard · Team leaders (TL's Data) | `pages/wfm/dashboard--team-leaders.html` | Tab |
 | WFM Analyst | Dashboard · Filters open | `pages/wfm/dashboard--filters.html` | All filters shown |
 | WFM Analyst | Dashboard · Filtered | `pages/wfm/dashboard--filtered.html` | Digital Care, Active |
 | WFM Analyst | Dashboard · Loading | `pages/wfm/dashboard--loading.html` | Skeletons |
 | WFM Analyst | Inventory | `pages/wfm/inventory.html` | Staff directory |
-| WFM Analyst | Inventory · Filtered | `pages/wfm/inventory--filtered.html` | Digital Care, Active |
+| WFM Analyst | Inventory · Filters | `pages/wfm/inventory--filters.html` | Inventory's own filter panel, PIP set |
+| WFM Analyst | Inventory · Filtered | `pages/wfm/inventory--filtered.html` | Digital Care, Available |
 | WFM Analyst | Inventory · No results | `pages/wfm/inventory--no-results.html` | Search finds nobody |
 | WFM Analyst | Inventory · Loading | `pages/wfm/inventory--loading.html` | Skeleton rows |
 | WFM Analyst | Inventory · 3 selected | `pages/wfm/inventory--selected.html` | Bulk action bar |
@@ -111,11 +118,13 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Admin | Dashboard · Movements | `pages/admin/dashboard--movements.html` | Tab |
 | Admin | Dashboard · Org & locations | `pages/admin/dashboard--org.html` | Tab |
 | Admin | Dashboard · Devices & connectivity | `pages/admin/dashboard--devices.html` | Tab |
+| Admin | Dashboard · Team leaders (TL's Data) | `pages/admin/dashboard--team-leaders.html` | Tab |
 | Admin | Dashboard · Filters open | `pages/admin/dashboard--filters.html` | All filters shown |
 | Admin | Dashboard · Filtered | `pages/admin/dashboard--filtered.html` | Digital Care, Active |
 | Admin | Dashboard · Loading | `pages/admin/dashboard--loading.html` | Skeletons |
 | Admin | Inventory | `pages/admin/inventory.html` | Staff directory |
-| Admin | Inventory · Filtered | `pages/admin/inventory--filtered.html` | Digital Care, Active |
+| Admin | Inventory · Filters | `pages/admin/inventory--filters.html` | Inventory's own filter panel, PIP set |
+| Admin | Inventory · Filtered | `pages/admin/inventory--filtered.html` | Digital Care, Available |
 | Admin | Inventory · No results | `pages/admin/inventory--no-results.html` | Search finds nobody |
 | Admin | Inventory · Loading | `pages/admin/inventory--loading.html` | Skeleton rows |
 | Admin | Inventory · 3 selected | `pages/admin/inventory--selected.html` | Bulk action bar |

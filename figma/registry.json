@@ -61,6 +61,12 @@
 },
 {
 "group": "WFM Analyst",
+"file": "wfm/dashboard--team-leaders.html",
+"label": "Dashboard \u00b7 Team leaders (TL's Data)",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
 "file": "wfm/dashboard--filters.html",
 "label": "Dashboard \u00b7 Filters open",
 "note": "All filters shown"
@@ -69,7 +75,7 @@
 "group": "WFM Analyst",
 "file": "wfm/dashboard--filtered.html",
 "label": "Dashboard \u00b7 Filtered",
-"note": "Digital Care, Active"
+"note": "Digital Care, Available"
 },
 {
 "group": "WFM Analyst",
@@ -85,9 +91,15 @@
 },
 {
 "group": "WFM Analyst",
+"file": "wfm/inventory--filters.html",
+"label": "Inventory \u00b7 Filters",
+"note": "Inventory's own filter panel, PIP set"
+},
+{
+"group": "WFM Analyst",
 "file": "wfm/inventory--filtered.html",
 "label": "Inventory \u00b7 Filtered",
-"note": "Digital Care, Active"
+"note": "Digital Care, Available"
 },
 {
 "group": "WFM Analyst",
@@ -285,7 +297,7 @@
 "group": "WFM Analyst",
 "file": "wfm/movements--empty.html",
 "label": "Movements \u00b7 No results",
-"note": "Filters match nothing"
+"note": "Search and period match nothing"
 },
 {
 "group": "WFM Analyst",
@@ -355,6 +367,12 @@
 },
 {
 "group": "Admin",
+"file": "admin/dashboard--team-leaders.html",
+"label": "Dashboard \u00b7 Team leaders (TL's Data)",
+"note": "Tab"
+},
+{
+"group": "Admin",
 "file": "admin/dashboard--filters.html",
 "label": "Dashboard \u00b7 Filters open",
 "note": "All filters shown"
@@ -363,7 +381,7 @@
 "group": "Admin",
 "file": "admin/dashboard--filtered.html",
 "label": "Dashboard \u00b7 Filtered",
-"note": "Digital Care, Active"
+"note": "Digital Care, Available"
 },
 {
 "group": "Admin",
@@ -379,9 +397,15 @@
 },
 {
 "group": "Admin",
+"file": "admin/inventory--filters.html",
+"label": "Inventory \u00b7 Filters",
+"note": "Inventory's own filter panel, PIP set"
+},
+{
+"group": "Admin",
 "file": "admin/inventory--filtered.html",
 "label": "Inventory \u00b7 Filtered",
-"note": "Digital Care, Active"
+"note": "Digital Care, Available"
 },
 {
 "group": "Admin",
@@ -609,7 +633,7 @@
 "group": "Admin",
 "file": "admin/movements--empty.html",
 "label": "Movements \u00b7 No results",
-"note": "Filters match nothing"
+"note": "Search and period match nothing"
 },
 {
 "group": "Admin",
