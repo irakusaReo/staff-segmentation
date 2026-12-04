@@ -519,7 +519,18 @@ def main():
         assert s["tl"], s["name"]
     by_centre = {c: sum(1 for s in staff if s["centre"] == c and not s["exit"]) for c in CENTRES}
     assert all(v >= 100 for v in by_centre.values()), by_centre
-    data = dict(today=iso(TODAY), historyStart=iso(HISTORY_START), months=[iso(m) for m in MONTHS],
+    # staffing plan: agents needed per core skill and call centre (WFM's requirement, used for skill gaps)
+    RQ = random.Random(7)
+    required = {}
+    for s in staff:
+        if s["role"] == "Customer Experience Executive" and not s["exit"]:
+            required.setdefault(s["core"], {}).setdefault(s["centre"], 0)
+            required[s["core"]][s["centre"]] += 1
+    for k in sorted(required):
+        for c in sorted(required[k]):
+            n = required[k][c]
+            required[k][c] = n + max(0, round(n * RQ.uniform(-0.04, 0.16)))
+    data = dict(today=iso(TODAY), required=required, historyStart=iso(HISTORY_START), months=[iso(m) for m in MONTHS],
                 centres=CENTRES, families=FAMILIES, roles=ROLES, skills=SKILLS, segments=SEGMENTS,
                 connections=CONNECTIONS, devices=["Laptop", "VDI"], statuses=[s for s, _ in STATUS_WEIGHTS],
                 head=HEAD, staff=staff, tls=tls, movements=movements)

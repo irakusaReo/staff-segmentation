@@ -13,7 +13,7 @@ from screens_people import governance_note, submit_label, is_admin
 def movements_page(role, log=False):
     actions = (f'<a class="btn btn--secondary" href="reports.html">{icon("download")}Export</a>'
                f'<a class="btn btn--primary" href="movements--log.html">{icon("plus")}Log movement</a>')
-    body = (page_header("Movements", "Team leader changes, transfers, leave, skills, joiners and exits from the last six months. Every movement is kept in the person's history.", actions)
+    body = (page_header("Movements", "Every change from the last six months.", actions)
             + f"<div data-view=\"movements\" data-preset='{{}}'></div>")
     overlay = ""
     if log:
@@ -24,7 +24,7 @@ def movements_page(role, log=False):
              + field("Reason", select("Cross-skilling"), req=True)
              + field("Justification", '<div class="input textarea"><span class="input__value">Support the Email queue during the festive peak.</span></div>')
              + alert("warning", "alert-triangle", "Jane was on rotation 18 months ago",
-                     "Email channel launch, Jun to Sep 2024. Rotating her again is allowed; the approver will see this.")
+                     "Email launch, Jun to Sep 2024. The approver will see this.")
              + governance_note(role))
         f = (f'<a class="btn btn--secondary" href="movements.html">Cancel</a>'
              f'<a class="btn btn--primary" href="movements.html">{"Log movement" if is_admin(role) else "Submit for approval"}</a>')
@@ -41,7 +41,7 @@ def reshuffle_page(role):
     crumb = (f'<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory--selected.html">Workforce inventory</a>{icon("chevron-right")}'
              f'<span aria-current="page">Reshuffle planner</span></nav>')
     ph = crumb + page_header("Reshuffle planner",
-                     "Reshuffling the staff you selected in Workforce inventory. The planner suggests team leaders using capacity, past reporting lines and skills. You make the final call.",
+                     "Team leaders are suggested by capacity, past reporting lines and skills. You decide.",
                      f'<a class="btn btn--secondary" href="inventory--selected.html">{icon("users-plus")}Add staff</a>')
     arthur, jane = BY_ID["EK12290"], BY_ID["EK10408"]
 
@@ -84,7 +84,7 @@ def reshuffle_page(role):
                    + f'<div class="row row--3" style="margin-top:16px"><a class="btn btn--secondary grow" href="inventory.html">Cancel</a>'
                      f'<a class="btn btn--primary grow" href="inventory--bulk-done.html">{"Apply move" if is_admin(role) else "Submit for approval"}</a></div>'))
     body = (ph + steps + alert("warning", "accessibility", "Arthur is PLWD",
-                               "ECC has an accessible workstation free from 01 Dec. Check his equipment moves with him.")
+                               "ECC has an accessible workstation free from 01 Dec.")
             + '<div class="grid-main-aside grid-main-aside--400">'
             + f'<div class="stack stack--6">{person_block(arthur, a_recs, "")}{person_block(jane, v_recs, "")}</div>'
             + f'<div class="stack stack--6">{side}</div></div>')
@@ -105,7 +105,7 @@ REPORTS = [
 
 def reports_page(role):
     """Report library and preview, rendered by js/views.js from the test dataset (12 ready-made reports)."""
-    body = (page_header("Reports", "Ready-made workforce reports from the staff segmentation data. Pick one, set the month and filters, then export to CSV, Excel or PDF.")
+    body = (page_header("Reports", "Pick a report, set the month and filters, then export.")
             + "<div data-view=\"reports\" data-preset='{}'></div>")
     return app_page(role, "Reports", "reports", body)
 
@@ -141,7 +141,7 @@ def requests_page(role, tab="pending"):
               ("rejected", "Returned", "requests--rejected.html", 1), ("all", "All", "requests--all.html", 5)], tab)
     tbl = table(["Request", "Staff", "Change", "Effective", "Submitted", "Status", '<span class="u-sr-only">Actions</span>'],
                 req_rows(items), head_classes={6: "table__th--action"})
-    body = (page_header("My change requests", "Changes you submitted. They apply to profiles once approved.")
+    body = (page_header("My change requests", "Changes apply once approved.")
             + f'<section class="card"><div class="card__bar">{t}</div><div class="card--table">{tbl}</div></section>')
     return app_page(role, "My change requests", "requests", body)
 
@@ -154,7 +154,7 @@ def approvals_page(state=None):
     t = tabs([("pending", "Waiting", "approvals.html", 3), ("done", "Decided", "approvals.html", 2)], "pending")
     head = ['<input class="cb" type="checkbox" aria-label="Select all">', "Request", "Staff", "Change", "Effective", "Submitted by", "Status", '<span class="u-sr-only">Actions</span>']
     tbl = table(head, req_rows(pend, True, selected), head_classes={0: "table__th--check", 7: "table__th--action"})
-    body = (page_header("Approvals", "Review workforce changes submitted by WFM Analysts. Nothing changes until you approve.")
+    body = (page_header("Approvals", "Changes from WFM Analysts. Nothing applies until you approve.")
             + '<div class="kpi-grid kpi-grid--4">' + kpi("Waiting", 3, "Oldest: yesterday 16:30") + kpi("Approved this month", 6, "Average 4 h to decide")
             + kpi("Returned this month", 1, "With a reason") + kpi("Auto-approved", 0, "No auto-approval rules set") + '</div>'
             + f'<section class="card"><div class="card__bar">{t}</div><div class="card--table">{tbl}</div></section>')
@@ -214,15 +214,15 @@ def access_page(tab="users", invite=False):
                 cells.append((f'<span class="perm {c}">{icon(ic)}{lab}</span>', "table__td--planned" if i > 1 else ""))
             rows += tr(cells)
         head = ["Capability", "Admin", "WFM Analyst"] + [f'{n}<span class="table__sub" style="font-weight:400">Planned</span>' for n in names[2:]]
-        content = (f'<div class="card__bar">{t}{alert("info", "info", "HR, BP Lead, Unit Lead and Team Lead are planned", "Their screens come next. Their access is set here now so the rules are agreed early. Scoped roles see only their own people.")}</div>'
+        content = (f'<div class="card__bar">{t}{alert("info", "info", "HR, BP Lead, Unit Lead and Team Lead are planned", "Their screens come next. Scoped roles see only their own people.")}</div>'
                    f'<div class="card--table matrix">{table(head, rows, head_classes={i: "table__th--planned" for i in range(3, 7)})}</div>')
-    body = page_header("Users & access", "Who can use the portal, what they can do, and whose records they can see.", actions) + f'<section class="card">{content}</section>'
+    body = page_header("Users & access", "Who can use the portal and what they can see.", actions) + f'<section class="card">{content}</section>'
     overlay = ""
     if invite:
         b = (field("Safaricom email", text_input("name@safaricom.co.ke", True), req=True)
-             + field("Role", select("WFM Analyst"), req=True, hint="Roles marked Planned can be assigned; those users see the shared screens with their scope.")
+             + field("Role", select("WFM Analyst"), req=True, hint="Planned roles see the shared screens, scoped to their people.")
              + field("Data scope", select("All staff"), req=True, hint="Scoped roles are limited to a functional area, unit or direct reports.")
-             + alert("info", "shield", "Sign-in uses Safaricom single sign-on", "The user gets an email and signs in with their Safaricom account. No password is set here."))
+             + alert("info", "shield", "Sign-in uses Safaricom single sign-on", "They get an email and sign in with Safaricom SSO."))
         f = '<a class="btn btn--secondary" href="access.html">Cancel</a><a class="btn btn--primary" href="access.html">Send invite</a>'
         overlay = drawer("Invite user", "Give a colleague access to Staff Segmentation.", b, f)
     return app_page(role, "Users & access", "access", body, overlay)
@@ -238,7 +238,7 @@ def reference_page():
                        (f'<button class="btn btn--ghost btn--sm">Edit</button>', "table__td--action")]) for n, c, r, _ in SKILLS)
     tbl = table(["Skill", "Category", "Required headcount", "Staff with skill", "Active", '<span class="u-sr-only">Actions</span>'], rows,
                 head_classes={2: "table__th--num", 3: "table__th--num", 5: "table__th--action"})
-    body = (page_header("Reference data", "The lists every form and filter uses. Changes apply portal-wide and are logged.",
+    body = (page_header("Reference data", "Lists used by every form and filter.",
                         f'<a class="btn btn--primary" href="#">{icon("plus")}Add skill</a>')
             + f'<section class="card"><div class="card__bar">{t}</div><div class="card--table">{tbl}</div></section>')
     return app_page(role, "Reference data", "reference", body)
@@ -251,7 +251,7 @@ def audit_page():
            f'<input class="input__control" type="search" placeholder="Search by staff, user or request number"></label>'
            f'<div style="width:180px">{select("All users")}</div><div style="width:180px">{select("All actions")}</div>'
            f'<div style="width:200px">{select("Last 90 days", "calendar")}</div></div></div>')
-    body = (page_header("Audit log", "Who changed what, and when. Entries cannot be edited or deleted.",
+    body = (page_header("Audit log", "Who changed what, and when. Read only.",
                         f'<a class="btn btn--secondary" href="#">{icon("download")}Export</a>')
             + f'<section class="card">{bar}<div class="card--table">{table(["When", "User", "Action", "Details"], rows)}</div></section>')
     return app_page(role, "Audit log", "audit", body)

@@ -84,7 +84,7 @@ def shared(role, group):
     write(group, f"{role}/profile--error.html", "Profile · Couldn't load", "Error state",
           app_page(role, "Staff profile", "inventory", crumb.format("Jane Amina Mutua") + err_card("Jane's profile")))
     nf = empty_state("search", "We can't find staff number EK19999",
-                     "The record may have been removed or the link is wrong. Search the inventory by name or staff number.",
+                     "Search the inventory by name or staff ID.",
                      '<a class="btn btn--primary" href="inventory.html">Go to workforce inventory</a>', pad="96px 24px")
     write(group, f"{role}/profile--not-found.html", "Profile · Not found", "Staff number doesn't exist",
           app_page(role, "Staff not found", "inventory", crumb.format("EK19999") + f'<section class="card">{nf}</section>'))
@@ -101,7 +101,7 @@ def shared(role, group):
     write(group, f"{role}/profile--edit-invalid.html", "Profile · Edit · Fix errors", "Required fields and a backdated date",
           in_body(h, "drawer__body", form_alert(3)))
     fail = alert("error", "alert-circle", "We couldn't send the change",
-                 "Your edits are kept. Try again, or contact the Help Desk if it keeps failing.")
+                 "Your edits are kept. Try again.")
     write(group, f"{role}/profile--submit-failed.html", "Profile · Edit · Save failed", "Server error, edits kept",
           in_body(edit, "drawer__body", fail))
 
@@ -140,7 +140,7 @@ def shared(role, group):
     # reshuffle: no team leader has room
     nocap = (f'<section class="card">' + empty_state(
         "users", "No team leader has room for Arthur",
-        "Every Prepay team leader is at 12 of 12. Choose another team, or ask an Admin to raise the team size limit in Reference data.",
+        "Every Prepay team leader is full. Choose another team.",
         '<a class="btn btn--secondary" href="reshuffle.html">Choose another team</a>'
         '<a class="btn btn--primary" href="inventory--selected.html">Change selection</a>', pad="96px 24px") + '</section>')
     write(group, f"{role}/reshuffle--no-capacity.html", "Reshuffle planner · No capacity", "Every team leader is full",
@@ -162,7 +162,7 @@ def wfm(group):
               "Changes you submit appear here until an Admin approves or returns them.",
               '<a class="btn btn--primary" href="inventory.html">Go to workforce inventory</a>', pad="64px 24px")))
     denied = empty_state("lock", "You don't have access to Approvals",
-                         "Only Admins approve workforce changes. You can follow the changes you submitted in My change requests.",
+                         "Only Admins approve changes. Follow yours in My change requests.",
                          '<a class="btn btn--secondary" href="dashboard.html">Go to dashboard</a>'
                          '<a class="btn btn--primary" href="requests.html">My change requests</a>', pad="120px 24px")
     write(group, "wfm/access-denied.html", "Access denied", "Opened an Admin-only page",
@@ -184,7 +184,7 @@ def admin(group):
     ap = sub(ap, '<span class="sidenav__count" aria-label="3 pending">3</span>', '')
     write(group, "admin/approvals--empty.html", "Approvals · All caught up", "Empty queue",
           replace_table(ap, empty_state("check-circle", "You're all caught up",
-                                        "No changes are waiting for approval. New requests from WFM Analysts appear here and in your notifications.",
+                                        "Nothing is waiting for approval.",
                                         '<a class="btn btn--secondary" href="audit-log.html">View audit log</a>', pad="64px 24px")))
 
     rv = read("admin/approvals--review.html")
@@ -196,7 +196,7 @@ def admin(group):
 
     inv = read("admin/access--invite.html")
     h = sub(inv, field("Safaricom email", text_input("name@safaricom.co.ke", True), req=True),
-            bad_field("Safaricom email", text_input("botieno@safaricom.co.ke"), "Brian Otieno already has access as a WFM Analyst. Edit the existing user instead."))
+            bad_field("Safaricom email", text_input("botieno@safaricom.co.ke"), "Brian Otieno is already a WFM Analyst. Edit that user instead."))
     write(group, "admin/access--invite-invalid.html", "Users & access · Invite · Already a user", "Duplicate user",
           in_body(h, "drawer__body", form_alert(1)))
 
@@ -205,7 +205,7 @@ def admin(group):
              'placeholder="Search by staff, user or request number" value="CR-2001">')
     write(group, "admin/audit-log--no-results.html", "Audit log · No results", "Search finds nothing",
           replace_table(au, empty_state("search", "No entries match “CR-2001”",
-                                        "Check the request number, or widen the date range. The log keeps entries for 7 years.",
+                                        "Check the request number or widen the dates.",
                                         '<a class="btn btn--secondary" href="audit-log.html">Clear search</a>', pad="64px 24px")))
 
 

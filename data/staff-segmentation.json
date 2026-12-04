@@ -1,5 +1,80 @@
 {
  "today": "2026-12-01",
+ "required": {
+  "Social Media": {
+   "JCC": 27,
+   "TCC": 18
+  },
+  "Reversals": {
+   "ECC": 23,
+   "TCC": 9,
+   "SCC": 7
+  },
+  "Prepay": {
+   "ECC": 17,
+   "TCC": 34,
+   "JCC": 14,
+   "SCC": 10
+  },
+  "Partner Support": {
+   "SCC": 12,
+   "TCC": 13,
+   "JCC": 14,
+   "ECC": 6
+  },
+  "Postpay": {
+   "SCC": 11,
+   "TCC": 1,
+   "JCC": 9,
+   "ECC": 8
+  },
+  "Diaspora": {
+   "TCC": 6,
+   "JCC": 9,
+   "ECC": 3,
+   "SCC": 17
+  },
+  "FTTX": {
+   "TCC": 7,
+   "JCC": 8,
+   "ECC": 10,
+   "SCC": 9
+  },
+  "FTTH": {
+   "TCC": 5,
+   "JCC": 7,
+   "ECC": 11,
+   "SCC": 11
+  },
+  "Data Reversals": {
+   "TCC": 9,
+   "ECC": 6,
+   "SCC": 6
+  },
+  "Complex Resolution": {
+   "TCC": 5,
+   "SCC": 5
+  },
+  "CBU": {
+   "TCC": 4,
+   "SCC": 8
+  },
+  "Mpesa Corporate": {
+   "JCC": 9,
+   "ECC": 26
+  },
+  "Digital Touchpoints": {
+   "JCC": 13,
+   "SCC": 5
+  },
+  "Email": {
+   "JCC": 3,
+   "SCC": 4
+  },
+  "SMS": {
+   "JCC": 9
+  }
+ },
  "historyStart": "2026-06-01",
  "months": [
   "2026-06-01",

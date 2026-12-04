@@ -100,7 +100,11 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 |---|---|---|---|
 | W2.1 | Reads the overview | KPI tiles, headcount by area and centre, "Needs your attention" | `dashboard.html` |
 | W2.2 | Opens **Segmentation** | Staff by area, team, role level and family | `dashboard--segmentation.html` |
-| W2.3 | Opens **Skills & gaps** | Required against certified, largest gap first | `dashboard--skills.html` |
+| W2.3 | Opens **Skills & gaps** | Required against available agents, largest gap first | `dashboard--skills.html` |
+| W2.3a | Selects **Find staff** on a short skill | Available agents with that secondary skill, good fits first | `dashboard--skills-find.html` |
+| W2.3b | Ticks staff | Selection bar: Move N to the skill | `dashboard--skills-find--selected.html` |
+| W2.3c | Selects Move | Suggested team leaders, effective date | `dashboard--skills-find--confirm.html` |
+| W2.3d | Submits for approval | Toast; gap after moves updates | `dashboard--skills-find--done.html` |
 | W2.4 | Opens **Movements** | Active rotations, ending soon, recent movements | `dashboard--movements.html` |
 | W2.5 | Opens **Org & locations** | Reporting structure and headcount by centre | `dashboard--org.html` |
 | W2.6 | Opens **Devices & connectivity** | Device and internet mix for WFH planning | `dashboard--devices.html` |
@@ -400,7 +404,8 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 |---|---|---|---|
 | A7.1 | Reads the overview | KPI tiles, headcount charts, Needs your attention | `dashboard.html` |
 | A7.2 | Opens Segmentation | Staff by area, team, level and family | `dashboard--segmentation.html` |
-| A7.3 | Opens Skills & gaps | Required against certified | `dashboard--skills.html` |
+| A7.3 | Opens Skills & gaps | Required against available | `dashboard--skills.html` |
+| A7.3a | Find staff, select, confirm | Moves apply directly | `dashboard--skills-find--done.html` |
 | A7.4 | Opens Movements | Rotations, ending soon, recent movements | `dashboard--movements.html` |
 | A7.5 | Opens Org & locations | Centres, work mode, team leaders | `dashboard--org.html` |
 | A7.6 | Opens Devices & connectivity | Devices and internet | `dashboard--devices.html` |

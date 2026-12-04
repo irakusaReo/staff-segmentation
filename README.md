@@ -2,7 +2,7 @@
 
 High-fidelity static HTML/CSS for the **WFM Analyst** and **Admin** experience of the Staff Segmentation portal, built on **DIRA PRO**, Safaricom's design system. It reuses the DIRA PRO tokens, components and app shell from the Overtime tool (`irakusaReo/Overtime-Tool-Project`, PR 9): collapsible sidebar, full-width layout and the same accessibility conventions. Pages are static so they import cleanly into Figma with html.to.design.
 
-Open `index.html` for a gallery of every page (116 in total, including loading, empty, error and validation states), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
+Open `index.html` for a gallery of every page (124 in total, including loading, empty, error and validation states), `design-system.html` for the tokens and components, and `docs/journey-map.html` for the journey map that lays the screens out for Figma.
 
 ## What's here
 
@@ -69,7 +69,9 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 - **History:** about 300 movements from 01 Jun to 01 Dec 2026 (team leader changes, leave and returns, work mode, secondary skills, contract conversions, PIP, centre transfers, joiners and exits). The dashboard and reports rebuild any month from Jun to Dec 2026 by rolling each person's record back through its history.
 - **"Today"** in the data is 01 Dec 2026, the sprint start.
 - Towns and regions per centre are assumptions: TCC and JCC Nairobi area, ECC Eldoret area, SCC Kisumu area.
-- The 10 people used on the profile, reshuffle and request screens keep their IDs (EK10408 Jane Amina Mutua and others) and appear in the dataset.
+- Every staff member has a profile: `profile.html?id=EK…` (all four tabs). Without an id it shows Jane Amina Mutua (EK10408).
+- The dashboard is live (today only). Past months are in Reports.
+- Skill gaps compare agents available today with a staffing plan per core skill and call centre (`required` in the dataset, a test assumption).
 - The signed-in WFM Analyst is Fatma Omar Alwi. The Admin, Kevin Mutai, is a placeholder.
 - Admin is the approver for now. The matrix also lets Unit Leads approve, so approval can move to them later.
 - Balancing rules (15 agents per team leader on the dashboard, avoid a previous team leader within 24 months, keep core skills covered, respect PLWD needs) are examples to be agreed with WFM.
@@ -82,6 +84,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | WFM Analyst | Dashboard · Overview | `pages/wfm/dashboard.html` | Tab |
 | WFM Analyst | Dashboard · Segmentation | `pages/wfm/dashboard--segmentation.html` | Tab |
 | WFM Analyst | Dashboard · Skills & gaps | `pages/wfm/dashboard--skills.html` | Tab |
+| WFM Analyst | Skills & gaps · Find staff | `pages/wfm/dashboard--skills-find.html` | Also `--selected`, `--confirm`, `--done` |
 | WFM Analyst | Dashboard · Movements | `pages/wfm/dashboard--movements.html` | Tab |
 | WFM Analyst | Dashboard · Org & locations | `pages/wfm/dashboard--org.html` | Tab |
 | WFM Analyst | Dashboard · Devices & connectivity | `pages/wfm/dashboard--devices.html` | Tab |
@@ -115,6 +118,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Admin | Dashboard · Overview | `pages/admin/dashboard.html` | Tab |
 | Admin | Dashboard · Segmentation | `pages/admin/dashboard--segmentation.html` | Tab |
 | Admin | Dashboard · Skills & gaps | `pages/admin/dashboard--skills.html` | Tab |
+| Admin | Skills & gaps · Find staff | `pages/admin/dashboard--skills-find.html` | Also `--selected`, `--confirm`, `--done` |
 | Admin | Dashboard · Movements | `pages/admin/dashboard--movements.html` | Tab |
 | Admin | Dashboard · Org & locations | `pages/admin/dashboard--org.html` | Tab |
 | Admin | Dashboard · Devices & connectivity | `pages/admin/dashboard--devices.html` | Tab |

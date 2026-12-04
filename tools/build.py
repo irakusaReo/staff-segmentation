@@ -16,9 +16,9 @@ GROUPS = {"wfm": "WFM Analyst", "admin": "Admin"}
 
 
 LOGIN_STATES = {
-    "error": ("alert-circle", "error", "Sign-in didn't complete", "Safaricom SSO didn't respond. Try again in a minute. If it keeps failing, contact the IT Help Desk."),
-    "no-access": ("lock", "warning", "Your account doesn't have access yet", "You signed in, but no role is assigned to you. Ask a Staff Segmentation Admin to invite you."),
-    "expired": ("clock", "info", "You were signed out", "Your session ended after 30 minutes without activity. Sign in again to continue where you left off."),
+    "error": ("alert-circle", "error", "Sign-in didn't complete", "Safaricom SSO didn't respond. Try again in a minute."),
+    "no-access": ("lock", "warning", "Your account doesn't have access yet", "No role is assigned to you. Ask an Admin to invite you."),
+    "expired": ("clock", "info", "You were signed out", "You were inactive for 30 minutes. Sign in again."),
 }
 
 
