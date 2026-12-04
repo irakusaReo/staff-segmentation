@@ -195,7 +195,7 @@ def devices():
             + card("Accessibility equipment", '<ul class="list">' + "".join(
                 f'<li class="list-item">{who(s, "profile.html", s["centre"] + " · " + s["mode"])}<span class="list-item__meta">Screen reader licence, dual monitor</span>'
                 f'<a class="btn btn--secondary btn--sm list-item__action" href="profile.html">Open profile</a></li>' for s in plwd) + '</ul>',
-                   f"{len(plwd)} staff (PLWD) with special equipment. Details are visible to WFM and Admin only.", flush=True, cls="span-12")
+                   f"{len(plwd)} staff · WFM and Admin only", flush=True, cls="span-12")
             + '</div>')
 
 
@@ -209,15 +209,22 @@ DASH_PRESETS = {"filters": {"open": True}, "filtered": {"family": "Digital Care"
 def dash_page(role, tab="overview", state=None):
     """Filters, KPIs, tabs and charts are rendered by js/views.js from js/data.js (monthly snapshots, Jun to Dec 2026)."""
     import json
-    sub = "Monthly snapshots from June 2026. Today's snapshot: 01 Dec 2026, updated at 08:00."
+    sub = "Live data, updated today at 08:00."
     p = json.dumps(DASH_PRESETS.get(state, {}))
     body = (page_header("Workforce dashboard", sub, header_actions(role))
             + f"<div data-view=\"dashboard\" data-tab=\"{tab}\" data-preset='{p}'></div>")
     return app_page(role, "Dashboard", "dashboard", body)
 
 
+def find_page(role, extra):
+    """Skills & gaps journey: pick staff who can cover a short skill and move them (js/views.js findStaff)."""
+    import json
+    p = json.dumps(dict(extra, admin=role == "admin"))
+    return app_page(role, "Find staff", "dashboard", f"<div data-view=\"findstaff\" data-preset='{p}'></div>")
+
+
 def loading(role):
-    sub = f"Snapshot for {SNAPSHOT}. Updated today at 08:00."
+    sub = "Live data, updated today at 08:00."
     k = '<div class="kpi-grid">' + "".join(f'<div class="kpi">{sk("96px", 14)}{sk("48px", 28, 6, "margin:6px 0")}{sk("120px", 12)}</div>' for _ in range(6)) + '</div>'
     sc = lambda span: (f'<section class="card {span}" aria-busy="true"><div class="card__header">{sk("200px", 18)}</div><div class="card__body"><div class="stack stack--4">'
                        + "".join(sk(f"{w}%", 12) for w in (90, 70, 80, 50, 60)) + '</div></div></section>')
@@ -234,3 +241,8 @@ def build(role, group):
     write(group, f"{role}/dashboard--filters.html", "Dashboard · Filters open", "All filters shown", dash_page(role, "overview", "filters"))
     write(group, f"{role}/dashboard--filtered.html", "Dashboard · Filtered", "Digital Care, Available", dash_page(role, "overview", "filtered"))
     write(group, f"{role}/dashboard--loading.html", "Dashboard · Loading", "Skeletons", loading(role))
+    for key, label, note, extra in [("", "Find staff", "Candidates for the largest gap", {}),
+                                    ("--selected", "Find staff · 3 selected", "Selection bar", {"selected": True}),
+                                    ("--confirm", "Find staff · Confirm moves", "Suggested team leaders", {"selected": True, "modal": True}),
+                                    ("--done", "Find staff · Moves sent" if role == "wfm" else "Find staff · Moves applied", "Gap after moves", {"done": True})]:
+        write(group, f"{role}/dashboard--skills-find{key}.html", f"Skills & gaps · {label}", note, find_page(role, extra))

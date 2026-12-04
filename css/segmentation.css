@@ -344,7 +344,8 @@ a.who__name:hover { color: var(--text-brand-secondary); }
 .table__td--meter { min-width: 220px; }
 .table__td--meter .badge { margin-top: 6px; }
 .toast-region--live { position: fixed; top: auto; right: 24px; bottom: 24px; z-index: 60; }
-[data-view]:not(.card) { display: contents; }
+[data-view]:not(.card) { display: flex; flex-direction: column; gap: inherit; }
+[data-view] > * { width: 100%; }
 @media (max-width: 640px) {
   .toast-region--live { left: 16px; right: 16px; bottom: 16px; }
   .card__bar .toolbar > div[style*="width"] { width: 100% !important; }
@@ -353,3 +354,7 @@ a.who__name:hover { color: var(--text-brand-secondary); }
 @media print {
   .app-header, .sidenav, .page-header__actions, .card__bar, .pagination, [data-view="reports"] .grid-aside-main--380 > .card:first-child { display: none !important; }
 }
+/* Org tree: Head → BP leads → families */
+.org__branch { display: flex; flex-direction: column; gap: var(--spacing-lg); padding-left: var(--spacing-2xl); border-left: 2px solid var(--border-secondary); margin-left: var(--spacing-2xl); }
+.org__bp { display: flex; align-items: center; gap: var(--spacing-lg); }
+@media (max-width: 640px) { .org__branch { padding-left: var(--spacing-lg); margin-left: var(--spacing-md); } }

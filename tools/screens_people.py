@@ -20,10 +20,10 @@ def submit_label(role, n=1):
 def governance_note(role, n=1):
     if is_admin(role):
         return alert("info", "info", "Applies on the effective date",
-                     "As Admin, your change skips approval. It is recorded in the audit log and in each person's history.")
+                     "No approval needed. Logged in the audit log and history.")
     what = "This change goes" if n == 1 else f"These {n} changes go"
     return alert("info", "shield", f"{what} to an approver first",
-                 "Nothing changes on the profile until it is approved. You can follow it in My change requests.")
+                 "Follow it in My change requests.")
 
 
 # ---------------------------------------------------------------- inventory
@@ -113,7 +113,7 @@ def inv_page(role, state="default"):
     actions = (f'<a class="btn btn--secondary" href="#">{icon("upload")}Import CSV</a>'
                f'<a class="btn btn--secondary" href="#" data-export="inventory">{icon("download")}Export</a>'
                f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}Register staff</a>')
-    ph = page_header("Workforce inventory", "Every CX staff record in one place. Filter, search, or select people to reshuffle them or update them together.", actions)
+    ph = page_header("Workforce inventory", "Every CX staff record. Select people to reshuffle or update them.", actions)
     selected, overlay = SELECTED, ""
     body = ph
     if state == "loading":
@@ -282,7 +282,8 @@ P_BODY = {"overview": p_overview, "role": p_role, "skills": p_skills, "history":
 
 
 def profile_page(role, tab="overview", state=None):
-    body = profile_head(role) + tabs(PROFILE_TABS, tab, "tabs--underline") + P_BODY[tab](role)
+    # Rendered by js/views.js for the person in ?id= (Jane Amina Mutua when no id is given).
+    body = f"<div data-view=\"profile\" data-tab=\"{tab}\" data-preset='{{}}'></div>"
     overlay = ""
     if state == "edit":
         b = (field("What to change", select("Team leader", "org"), req=True)

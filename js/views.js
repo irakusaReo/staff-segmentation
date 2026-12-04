@@ -180,7 +180,7 @@
     'Extended Leave': ['warning', 'clock'], Suspended: ['error', 'alert-circle'], Exited: ['neutral', 'x'] };
   function status(s) { var b = STATUS[s] || ['neutral', null]; return badge(b[0], s, b[1]); }
   function who(s, meta, href) {
-    var n = href !== false ? '<a class="who__name" href="' + (href || 'profile.html') + '">' + esc(s.name) + '</a>' : '<span class="who__name">' + esc(s.name) + '</span>';
+    var n = href !== false ? '<a class="who__name" href="' + (href || 'profile.html?id=' + s.id) + '">' + esc(s.name) + '</a>' : '<span class="who__name">' + esc(s.name) + '</span>';
     return '<div class="who"><span class="avatar avatar--sm">' + initials(s.name) + '</span><div class="who__text">' + n + '<span class="who__meta">' + (meta == null ? esc(s.id) : meta) + '</span></div></div>';
   }
   function table(head, rows, o) {
@@ -261,7 +261,7 @@
       }
       if (!rows.length) {
         html += empty('search', st.q ? 'No staff match “' + st.q + '”' : 'No staff match these filters',
-          st.q ? 'Check the spelling, or search by staff ID. ' + (n ? 'Filters are also limiting this search.' : 'Filters are not limiting this search.') : 'Remove a filter to see more people.',
+          st.q ? 'Check the spelling or search by staff ID.' : 'Remove a filter to see more.',
           '<button class="btn btn--secondary" type="button" data-clear="*">Clear search and filters</button><a class="btn btn--primary" href="inventory--register.html">Register staff</a>');
       } else {
         var allOn = shown.every(function (s) { return st.sel[s.id]; });
@@ -270,13 +270,13 @@
           var on = !!st.sel[s.id];
           var tags = (s.plwd ? ' <span class="badge badge--neutral" title="Person living with disability">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') +
             (s.pip === 'Yes' ? ' <span class="badge badge--warning badge--no-icon" title="On a performance improvement plan">PIP</span>' : '');
-          var person = '<div class="who"><span class="avatar avatar--sm">' + initials(s.name) + '</span><div class="who__text"><span class="row row--2"><a class="who__name" href="profile.html">' + esc(s.name) + '</a>' + tags + '</span><span class="who__meta mono">' + s.id + '</span></div></div>';
+          var person = '<div class="who"><span class="avatar avatar--sm">' + initials(s.name) + '</span><div class="who__text"><span class="row row--2"><a class="who__name" href="profile.html?id=' + s.id + '">' + esc(s.name) + '</a>' + tags + '</span><span class="who__meta mono">' + s.id + '</span></div></div>';
           return { cls: on ? 'table__row--selected' : '', cells: [
             '<input class="cb" type="checkbox" data-id="' + s.id + '" aria-label="Select ' + esc(s.name) + '"' + (on ? ' checked' : '') + '>', person,
             '<span class="who__name">' + esc(s.role) + '</span><span class="table__sub">' + esc(s.family) + ' · ' + esc(s.tl) + '</span>',
             '<span class="who__name">' + esc(s.core) + '</span><span class="table__sub">' + (s.secondary ? esc(s.secondary) : 'No secondary skill') + '</span>',
             '<span class="who__name">' + s.centre + '</span><span class="table__sub">' + s.mode + ' · ' + esc(s.town) + '</span>', status(s.status),
-            '<a class="btn btn--ghost btn--icon-only btn--sm" href="profile.html" aria-label="Open ' + esc(s.name) + '">' + ic('chevron-right') + '</a>'] };
+            '<a class="btn btn--ghost btn--icon-only btn--sm" href="profile.html?id=' + s.id + '" aria-label="Open ' + esc(s.name) + '">' + ic('chevron-right') + '</a>'] };
         });
         html += '<div class="card--table">' + table(head, body, { fit: true, thCls: { 0: 'table__th--check', 6: 'table__th--action' }, tdCls: { 0: 'table__td--check', 2: 'table__td--wrap table__td--role', 3: 'table__td--wrap', 6: 'table__td--action' } }) + '</div>' + pager(st.page, PER, rows.length, 'data-page');
       }
@@ -338,20 +338,17 @@
   var MV_GROUP = function (m) { return { tl: 'line', centre: 'line', status: 'leave', mode: 'skills', secondary: 'skills', core: 'skills', join: 'joiners', exit: 'joiners' }[m.field] || 'other'; };
 
   function dashboard(el, preset, tab) {
-    var q = readQuery(), st = { open: !!preset.open, month: q.month || preset.month || MONTHS[0], tlPage: 1 };
+    var q = readQuery(), st = { open: !!preset.open, month: MONTHS[0], tlPage: 1 };
     DASH_KEYS.forEach(function (k) { st[k] = q[k] != null ? q[k] : (preset[k] || ''); });
 
     function render() {
       var all = population(st.month), P = all.filter(function (s) { return matches(s, st); });
       var n = DASH_MORE.filter(function (k) { return st[k]; }).length;
-      var qs = writeQuery(st, DASH_KEYS.concat(st.month !== MONTHS[0] ? ['month'] : []));
+      var qs = writeQuery(st, DASH_KEYS);
       var keep = qs ? '?' + qs : '';
       var bar = '<div class="card__bar"><div class="toolbar">' +
         '<div style="width:240px">' + selectHtml('family', st.family, optionsFor('family', all)) + '</div>' +
         '<div style="width:200px">' + selectHtml('centre', st.centre, optionsFor('centre', all)) + '</div>' +
-        '<div style="width:230px"><label class="input select select--native">' + ic('calendar') + '<span class="u-sr-only">Snapshot month</span><select class="select__control" data-month>' +
-        MONTHS.map(function (m, i) { return '<option value="' + m + '"' + (m === st.month ? ' selected' : '') + '>' + monthLabel(m) + (i ? '' : ' (today)') + '</option>'; }).join('') +
-        '</select>' + ic('chevron-down', 'icon select__chevron') + '</label></div>' +
         '<button class="btn btn--secondary" type="button" data-toggle aria-expanded="' + st.open + '">' + ic('filter-lines') + (st.open ? 'Hide filters' : 'More filters') + (n ? '<span class="btn__count">' + n + '</span>' : '') + '</button>' +
         '<span class="grow"></span><span class="toolbar__count"><strong>' + P.length + '</strong> of ' + all.length + ' staff</span></div>' + chips(st, DASH_KEYS) + '</div>';
       if (st.open) bar += '<div class="filter-panel">' + DASH_MORE.map(function (k) { return field(FILTERS[k].label, selectHtml(k, st[k], optionsFor(k, all))); }).join('') +
@@ -359,14 +356,13 @@
       var tabs = '<nav class="tabs" aria-label="Sections">' + DASH_TABS.map(function (t) {
         return '<a class="tabs__tab' + (t[0] === tab ? ' tabs__tab--active' : '') + '" href="' + t[2] + keep + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
       }).join('') + '</nav>';
-      el.innerHTML = '<section class="card" aria-label="Filters">' + bar + '</section>' + kpis(P, st, keep) + tabs + (P.length ? TAB[tab](P, st, all) : card('No staff in this selection', empty('filter-lines', 'No staff match these filters', 'Remove a filter or pick another month.', '<button class="btn btn--secondary" type="button" data-clear="*">Clear filters</button>'), { flush: true }));
+      el.innerHTML = '<section class="card" aria-label="Filters">' + bar + '</section>' + kpis(P, st, keep) + tabs + (P.length ? TAB[tab](P, st, all) : card('No staff in this selection', empty('filter-lines', 'No staff match these filters', 'Remove a filter to see more.', '<button class="btn btn--secondary" type="button" data-clear="*">Clear filters</button>'), { flush: true }));
       document.querySelectorAll('.page-header [data-keep-filters]').forEach(function (a) { a.href = a.getAttribute('data-keep-filters') + keep; });
     }
     el.addEventListener('change', function (e) {
       var t = e.target;
-      if (t.dataset.filter) st[t.dataset.filter] = t.value;
-      else if (t.hasAttribute('data-month')) st.month = t.value;
-      else return;
+      if (!t.dataset.filter) return;
+      st[t.dataset.filter] = t.value;
       st.tlPage = 1; render();
     });
     el.addEventListener('click', function (e) {
@@ -378,22 +374,26 @@
     render();
   }
   function inPeriod(m, ym) { var a = monthStart(ym), b = monthEnd(ym); return m.date >= a && m.date <= b; }
+  var since30 = new Date(Date.parse(D.today) - 30 * 864e5).toISOString().slice(0, 10);
   function kpis(P, st, keep) {
     var f = P.filter(function (s) { return s.gender === 'F'; }).length, avail = P.filter(function (s) { return s.status === 'Available'; }).length;
     var ids = {}; P.forEach(function (s) { ids[s.id] = 1; });
-    var mv = D.movements.filter(function (m) { return inPeriod(m, st.month) && (ids[m.id] || m.field === 'exit'); });
+    var mv = D.movements.filter(function (m) { return m.date > since30 && m.date <= D.today; });
     var joins = mv.filter(function (m) { return m.field === 'join' && ids[m.id]; }).length;
     var exits = mv.filter(function (m) { return m.field === 'exit' && matches(BYID[m.id], st); }).length;
+    var pip = P.filter(function (s) { return s.pip === 'Yes'; }).length;
+    var pipNew = mv.filter(function (m) { return m.field === 'pip' && m.to === 'Yes' && ids[m.id]; }).length;
+    var pipEnd = mv.filter(function (m) { return m.field === 'pip' && m.to === 'No' && ids[m.id]; }).length;
     var tls = P.filter(function (s) { return s.role === 'Team Leader'; }).length, agents = P.filter(function (s) { return s.generalRole === 'Agent'; }).length;
     var reasons = countBy(P.filter(function (s) { return s.status !== 'Available'; }), 'status'), top = Object.keys(reasons).sort(function (a, b) { return reasons[b] - reasons[a]; })[0];
-    var inv = function (extra) { var p = new URLSearchParams(keep.slice(1)); p.delete('month'); for (var k in extra) p.set(k, extra[k]); var s = p.toString(); return 'inventory.html' + (s ? '?' + s : ''); };
+    var inv = function (extra) { var p = new URLSearchParams(keep.slice(1)); for (var k in extra) p.set(k, extra[k]); var s = p.toString(); return 'inventory.html' + (s ? '?' + s : ''); };
     return '<div class="kpi-grid">' +
-      kpi('Total headcount', P.length, '<strong>' + f + '</strong> female · <strong>' + (P.length - f) + '</strong> male', inv({})) +
-      kpi('Available', avail, pct(avail, P.length) + '% of staff', inv({ status: 'Available' })) +
-      kpi('Unavailable', P.length - avail, top ? 'Most: ' + esc(top) + ' (' + reasons[top] + ')' : 'Everyone is available', inv({ status: 'unavailable' })) +
-      kpi('Joined in ' + monthLabel(st.month).split(' ')[0], joins, exits + ' left this month', 'dashboard--movements.html' + keep) +
-      kpi('On PIP', P.filter(function (s) { return s.pip === 'Yes'; }).length, P.filter(function (s) { return s.plwd; }).length + ' staff are PLWD', inv({ pip: 'Yes' })) +
-      kpi('Team leaders', tls, tls ? 'Average ' + Math.round(agents / tls) + ' agents each' : 'None in this selection', 'dashboard--team-leaders.html' + keep) +
+      kpi('Headcount', P.length, '<strong>' + f + '</strong> female · <strong>' + (P.length - f) + '</strong> male', inv({})) +
+      kpi('Available', avail, pct(avail, P.length) + '%', inv({ status: 'Available' })) +
+      kpi('Unavailable', P.length - avail, top ? esc(top) + ': ' + reasons[top] : 'None', inv({ status: 'unavailable' })) +
+      kpi('New joiners', joins, 'Last 30 days · ' + exits + ' left', 'dashboard--movements.html' + keep) +
+      kpi('On PIP', pip, pipNew + ' new · ' + pipEnd + ' closed in 30 days', inv({ pip: 'Yes' })) +
+      kpi('Team leaders', tls, tls ? Math.round(agents / tls) + ' agents each on average' : '', 'dashboard--team-leaders.html' + keep) +
       '</div>';
   }
   var TAB = {};
@@ -405,21 +405,23 @@
     var returning = D.movements.filter(function (m) { return ids[m.id] && m.field === 'status' && m.end && m.end > day && m.end <= soon && ids[m.id].status !== 'Available'; });
     var tlLoad = countBy(P.filter(function (s) { return s.generalRole === 'Agent'; }), 'tl'), over = Object.keys(tlLoad).filter(function (t) { return tlLoad[t] > 15; });
     var pip = P.filter(function (s) { return s.pip === 'Yes'; }).length;
-    var newNoSec = P.filter(function (s) { return s.start >= monthStart(st.month).slice(0, 8) + '01' && !s.secondary && s.comments.indexOf('New Joiner') >= 0; }).length;
+    var newNoSec = P.filter(function (s) { return s.start >= D.historyStart && !s.secondary; }).length;
+    var gaps = gapRows(P, st).filter(function (g) { return g.gap > 0; });
     var att = [
-      ['inbox', '3 changes waiting for approval', 'Oldest submitted yesterday at 16:30', 'requests.html', 'View'],
-      ['clock', returning.length + ' staff return to work in the next 14 days', returning.slice(0, 2).map(function (m) { return ids[m.id].name + ' (' + fmtDate(m.end) + ')'; }).join(', ') || 'Nobody is due back', 'movements.html', 'View'],
-      ['users', over.length + ' team leaders have more than 15 agents', over.slice(0, 2).join(', ') || 'Every team is within 15', 'dashboard--team-leaders.html', 'Review'],
-      ['alert-triangle', pip + ' staff on a performance improvement plan', 'Check progress with their team leaders', 'inventory.html?pip=Yes', 'Review'],
-      ['award', newNoSec + ' new joiners have no secondary skill', 'Plan cross-skilling once probation ends', 'inventory.html?secondary=none', 'Review']];
+      ['inbox', '3 changes waiting for approval', 'Oldest from yesterday, 16:30', 'requests.html', 'View'],
+      ['award', gaps.length + ' skills short of staff', gaps.slice(0, 3).map(function (g) { return g.skill + ' (' + g.gap + ')'; }).join(', ') || 'Every skill is covered', 'dashboard--skills.html', 'Review'],
+      ['clock', returning.length + ' staff back within 14 days', returning.slice(0, 2).map(function (m) { return ids[m.id].name + ' (' + fmtDate(m.end) + ')'; }).join(', ') || 'Nobody due back', 'movements.html?tab=leave', 'View'],
+      ['users', over.length + ' team leaders over 15 agents', over.slice(0, 2).join(', ') || 'Every team is within 15', 'dashboard--team-leaders.html', 'Review'],
+      ['alert-triangle', pip + ' staff on PIP', 'Check progress with team leaders', 'inventory.html?pip=Yes', 'Review'],
+      ['user', newNoSec + ' new joiners without a secondary skill', 'Joined since June', 'inventory.html?secondary=none', 'Review']];
     var list = '<ul class="list">' + att.map(function (a) {
       return '<li class="list-item"><div class="who"><span class="notif__icon notif__icon--slot" style="width:36px;height:36px">' + ic(a[0], 'icon icon--sm') + '</span><div class="list-item__main"><span class="list-item__title">' + esc(a[1]) + '</span><span class="list-item__meta">' + esc(a[2]) + '</span></div></div><span></span><a class="btn btn--secondary btn--sm list-item__action" href="' + a[3] + '">' + a[4] + '</a></li>';
     }).join('') + '</ul>';
     var mode = D.centres.map(function (c) { var r = P.filter(function (s) { return s.centre === c; }); return [c, r.filter(function (s) { return s.mode === 'WFO'; }).length, r.filter(function (s) { return s.mode === 'WFH'; }).length]; });
-    return '<div class="grid-dash">' + card('Availability by call centre', stacked(byC, ['Available', 'Unavailable']), { sub: 'Unavailable means on leave, secondment or suspension.', cls: 'span-7' }) +
-      card('Workforce status', bars(statusItems, P.length), { sub: 'Each person counts once, by status on ' + fmtDate(day) + '.', cls: 'span-5' }) +
-      card('Needs your attention', list, { sub: 'Things to act on this week.', flush: true, cls: 'span-7' }) +
-      card('Work mode by call centre', stacked(mode, ['Office (WFO)', 'Home (WFH)']), { sub: 'Where each centre\'s staff work from.', cls: 'span-5' }) + '</div>';
+    return '<div class="grid-dash">' + card('Availability by call centre', stacked(byC, ['Available', 'Unavailable']), { cls: 'span-7' }) +
+      card('Workforce status', bars(statusItems, P.length), { cls: 'span-5' }) +
+      card('Needs your attention', list, { flush: true, cls: 'span-7' }) +
+      card('Work mode by call centre', stacked(mode, ['Office (WFO)', 'Home (WFH)']), { cls: 'span-5' }) + '</div>';
   };
   function matrix(P, rowKey, rowVals, colKey, colVals, opts) {
     opts = opts || {};
@@ -447,13 +449,13 @@
     });
     var sum = function (i) { return famT.reduce(function (a, r) { return a + +r[i]; }, 0); };
     return '<div class="grid-dash">' +
-      card('Headcount by family', bars(Object.keys(fam).sort(function (a, b) { return fam[b] - fam[a]; }).map(function (k) { return [k, fam[k]]; }), P.length), { sub: 'Families and their unit leads.', cls: 'span-6' }) +
-      card('Headcount by functional area', bars(Object.keys(area).sort(function (a, b) { return area[b] - area[a]; }).map(function (k) { return [k, area[k]]; }), P.length), { sub: 'Voice, digital, back office, support and leadership.', cls: 'span-6' }) +
-      card('Staff in every role per call centre', '<div class="card--table">' + matrixTable(['Role'].concat(D.centres).concat(['Total']), matrix(P, 'role', roles, 'centre', D.centres)) + '</div>', { sub: 'From the Summaries sheet.', flush: true, cls: 'span-12' }) +
-      card('Headcount by general role', cols(['Agent', 'Team Leader', 'Support', 'Management'].map(function (k) { return [k, gr[k] || 0]; })), { sub: 'Agents, team leaders, support and management.', cls: 'span-4' }) +
+      card('Headcount by family', bars(Object.keys(fam).sort(function (a, b) { return fam[b] - fam[a]; }).map(function (k) { return [k, fam[k]]; }), P.length), { cls: 'span-6' }) +
+      card('Headcount by functional area', bars(Object.keys(area).sort(function (a, b) { return area[b] - area[a]; }).map(function (k) { return [k, area[k]]; }), P.length), { cls: 'span-6' }) +
+      card('Staff in every role per call centre', '<div class="card--table">' + matrixTable(['Role'].concat(D.centres).concat(['Total']), matrix(P, 'role', roles, 'centre', D.centres)) + '</div>', { flush: true, cls: 'span-12' }) +
+      card('Headcount by general role', cols(['Agent', 'Team Leader', 'Support', 'Management'].map(function (k) { return [k, gr[k] || 0]; })), { cls: 'span-4' }) +
       card('Gender', donut(f, P.length - f, 'staff', 'Female', 'Male'), { cls: 'span-4' }) +
       card('Contract type', donut(P.length - ftc, ftc, 'staff', 'FTE (full term)', 'FTC (fixed term)'), { cls: 'span-4' }) +
-      card('Family by gender and contract', '<div class="card--table">' + table(['Family', 'Female FTE', 'Female FTC', 'Male FTE', 'Male FTC', 'Total'], famT, { num: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }, fit: true, foot: ['Total', sum(1), sum(2), sum(3), sum(4), sum(5)].map(String) }) + '</div>', { sub: 'From the Summaries sheet.', flush: true, cls: 'span-12' }) +
+      card('Family by gender and contract', '<div class="card--table">' + table(['Family', 'Female FTE', 'Female FTC', 'Male FTE', 'Male FTC', 'Total'], famT, { num: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }, fit: true, foot: ['Total', sum(1), sum(2), sum(3), sum(4), sum(5)].map(String) }) + '</div>', { flush: true, cls: 'span-12' }) +
       '</div>';
   };
   function skillRows(P) {
@@ -463,21 +465,47 @@
       return { skill: k, total: r.length, avail: a, rows: r };
     }).sort(function (x, y) { return y.total - x.total; });
   }
-  TAB.skills = function (P) {
-    var sk = skillRows(P);
+  // Agents needed per core skill (D.required, per call centre) against agents available today.
+  // Other filters scale the requirement by the share of that skill's agents still in the selection.
+  function gapRows(P, st) {
+    var today = population(MONTHS[0]), out = [];
+    Object.keys(D.required).forEach(function (k) {
+      var need = 0;
+      D.centres.forEach(function (c) { if (!st.centre || st.centre === c) need += D.required[k][c] || 0; });
+      var scope = today.filter(function (s) { return s.core === k && s.role === 'Customer Experience Executive' && (!st.centre || s.centre === st.centre); });
+      var mine = P.filter(function (s) { return s.core === k && s.role === 'Customer Experience Executive'; });
+      if (!mine.length || !need) return;
+      if (mine.length < scope.length) need = Math.round(need * mine.length / scope.length);
+      var av = mine.filter(function (s) { return s.status === 'Available'; }).length;
+      out.push({ skill: k, need: need, total: mine.length, avail: av, gap: Math.max(0, need - av), family: uniq(mine.map(function (s) { return s.family; })).join(', ') });
+    });
+    return out.sort(function (a, b) { return b.gap - a.gap || b.need - a.need; });
+  }
+  function gapBadge(g) { return g.gap >= 3 ? badge('error', g.gap + ' short', 'alert-triangle') : g.gap ? badge('warning', g.gap + ' short', 'alert-circle') : badge('success', 'Covered', 'check'); }
+  TAB.skills = function (P, st) {
+    var gaps = gapRows(P, st), sk = skillRows(P);
+    var gapT = table(['Core skill', 'Required', 'Available', 'Coverage', 'Gap', '<span class="u-sr-only">Action</span>'], gaps.map(function (g) {
+      var href = 'dashboard--skills-find.html?skill=' + encodeURIComponent(g.skill) + (st.centre ? '&centre=' + st.centre : '');
+      return ['<span class="who__name">' + esc(g.skill) + '</span><span class="table__sub">' + esc(g.family) + '</span>', String(g.need), String(g.avail), meter(g.avail, g.need, 90), gapBadge(g),
+        g.gap ? '<a class="btn btn--link btn--sm" href="' + href + '">Find staff</a>' : ''];
+    }), { num: { 1: 1, 2: 1 }, fit: true, thCls: { 5: 'table__th--action' }, tdCls: { 3: 'table__td--meter', 5: 'table__td--action' } });
+    var short = gaps.filter(function (g) { return g.gap; });
     var avT = table(['Core skill', 'Headcount', 'Available', 'Unavailable', 'Availability'], sk.map(function (k) {
       return ['<span class="who__name">' + esc(k.skill) + '</span>', String(k.total), String(k.avail), String(k.total - k.avail), meter(k.avail, k.total, 85)];
-    }), { num: { 1: 1, 2: 1, 3: 1 }, fit: true });
+    }), { num: { 1: 1, 2: 1, 3: 1 }, fit: true, tdCls: { 4: 'table__td--meter' } });
     var reasons = UNAV.filter(function (r) { return P.some(function (s) { return s.status === r; }); });
     var un = matrix(P.filter(function (s) { return s.status !== 'Available'; }), 'core', sk.map(function (k) { return k.skill; }), 'status', reasons, { hideZero: true });
     var sec = countBy(P.filter(function (s) { return s.secondary; }), 'secondary');
     var withSec = P.filter(function (s) { return s.secondary; }).length;
     return '<div class="grid-dash">' +
-      card('Availability per core skill', '<div class="card--table">' + avT + '</div>', { sub: 'Below 85% available is highlighted.', flush: true, cls: 'span-12' }) +
-      card('Unavailable staff per core skill, by reason', un.rows.length ? '<div class="card--table">' + matrixTable(['Core skill'].concat(reasons).concat(['Total']), un) + '</div>' : empty('check-circle', 'Everyone is available', 'Nobody in this selection is away.'), { sub: 'Why people with each skill are away.', flush: true, cls: 'span-12' }) +
-      card('Staff by core skill', bars(sk.map(function (k) { return [k.skill, k.total]; }), P.length), { sub: 'Each person has one core skill.', cls: 'span-6' }) +
-      card('Secondary skills held', bars(Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; }).slice(0, 12).map(function (k) { return [k, sec[k]]; }), withSec) +
-        '<p class="note" style="margin-top:16px">' + ic('check-circle') + withSec + ' of ' + P.length + ' staff have a secondary skill.</p>', { sub: 'Cross-skilling coverage, top 12.', cls: 'span-6' }) +
+      card('Skill gaps', gaps.length ? '<div class="card--table">' + gapT + '</div>' : empty('award', 'No agent skills in this selection', 'Change the filters.'),
+        { sub: short.length ? short.length + ' skills short · ' + short.reduce(function (a, g) { return a + g.gap; }, 0) + ' agents needed' : 'Every skill is covered', flush: true, cls: 'span-12',
+          actions: '<a class="btn btn--secondary btn--sm" href="reports.html?r=availability">' + ic('download') + 'Export</a>' }) +
+      card('Availability per core skill', '<div class="card--table">' + avT + '</div>', { sub: 'Below 85% is highlighted', flush: true, cls: 'span-12' }) +
+      card('Unavailable by reason', un.rows.length ? '<div class="card--table">' + matrixTable(['Core skill'].concat(reasons).concat(['Total']), un) + '</div>' : empty('check-circle', 'Everyone is available', ''), { flush: true, cls: 'span-12' }) +
+      card('Staff by core skill', bars(sk.map(function (k) { return [k.skill, k.total]; }), P.length), { cls: 'span-6' }) +
+      '<div class="span-6 stack stack--6">' + card('Skill depth', donut(withSec, P.length - withSec, 'staff', 'Core and secondary skill', 'Core skill only')) +
+      card('Top secondary skills', bars(Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; }).slice(0, 8).map(function (k) { return [k, sec[k]]; }), withSec)) + '</div>' +
       '</div>';
   };
   function mvTable(list, link) {
@@ -487,38 +515,67 @@
       var change = m.field === 'join' ? '<span class="who__meta">Joined as ' + esc(m.to) + '</span>' : m.field === 'exit' ? '<span class="who__meta">' + esc(m.reason) + '</span>' :
         '<span class="diff"><span class="diff__before">' + esc(frm || 'None') + '</span>' + ic('arrow-right') + '<span class="diff__after">' + esc(to || 'None') + '</span></span>';
       var kind = m.field === 'status' && m.to !== 'Available' ? badge('warning', MV_TYPE(m), 'clock') : m.field === 'exit' ? badge('neutral', 'Exit', 'x') : m.field === 'join' ? badge('success', 'New joiner', 'users-plus') : badge('neutral', MV_TYPE(m));
-      return [who(s, s.id + ' · ' + s.centre, link === false ? false : 'profile.html'), kind, change, fmtDate(m.date), m.end ? fmtDate(m.end) : '—', esc(m.by)];
+      return [who(s, s.id + ' · ' + s.centre, link === false ? false : null), kind, change, fmtDate(m.date), m.end ? fmtDate(m.end) : '—', esc(m.by)];
     }), { fit: true, tdCls: { 2: 'table__td--wrap' } });
   }
+  function mvState(m) {
+    if (m.field === 'status' && m.to !== 'Available' && m.end) return m.end >= D.today ? (m.end <= daysAhead(30) ? 'Ending soon' : 'Active') : 'Ended';
+    return 'Applied';
+  }
+  function daysAhead(n) { return new Date(Date.parse(D.today) + n * 864e5).toISOString().slice(0, 10); }
   TAB.movements = function (P, st) {
     var ids = {}; P.forEach(function (s) { ids[s.id] = 1; });
-    var end = monthEnd(st.month), start = MONTHS[MONTHS.length - 1] + '-01';
-    var mv = D.movements.filter(function (m) { return m.date <= end && m.date >= start && (ids[m.id] || (m.field === 'exit' && matches(BYID[m.id], st))); });
-    var months = MONTHS.slice().reverse().filter(function (m) { return m <= st.month; });
-    var per = months.map(function (m) { return [monthLabel(m).split(' ')[0], mv.filter(function (x) { return inPeriod(x, m); }).length]; });
-    var types = countBy(mv, MV_TYPE), c = function (f) { return mv.filter(f).length; };
-    return '<div class="kpi-grid kpi-grid--4">' + kpi('Movements since Jun 2026', mv.length, 'Approved changes in this selection', 'movements.html') +
-      kpi('Team leader changes', c(function (m) { return m.field === 'tl'; }), 'Reporting-line moves and reshuffles') +
-      kpi('Joiners and exits', c(function (m) { return m.field === 'join'; }) + ' / ' + c(function (m) { return m.field === 'exit'; }), 'Joined / left in the period') +
-      kpi('Leave started', c(function (m) { return m.field === 'status' && m.to !== 'Available'; }), c(function (m) { return m.field === 'status' && m.to === 'Available'; }) + ' returned to work') + '</div>' +
-      '<div class="grid-dash">' + card('Movements per month', cols(per), { sub: 'Every approved change, by effective month.', cls: 'span-6' }) +
-      card('Movements by type', bars(Object.keys(types).sort(function (a, b) { return types[b] - types[a]; }).slice(0, 8).map(function (k) { return [k, types[k]]; }), mv.length), { sub: 'Top 8 types.', cls: 'span-6' }) +
-      card('Recent movements', '<div class="card--table">' + mvTable(mv.slice(0, 8)) + '</div>', { sub: 'Newest first.', flush: true, cls: 'span-12', actions: '<a class="btn btn--secondary btn--sm" href="movements.html">View all movements</a>' }) + '</div>';
+    var mv = D.movements.filter(function (m) { return ids[m.id] || (m.field === 'exit' && matches(BYID[m.id], st)); });
+    var away = mv.filter(function (m) { return m.field === 'status' && m.to !== 'Available' && m.end && m.end >= D.today && BYID[m.id].status === m.to; });
+    var ending = away.filter(function (m) { return m.end <= daysAhead(30); }).sort(function (a, b) { return a.end < b.end ? -1 : 1; });
+    var year = mv.filter(function (m) { return m.date >= '2026-01-01'; });
+    var rows = mv.slice(0, 10).map(function (m) {
+      var s = BYID[m.id], stt = mvState(m);
+      var to = m.field === 'pip' ? (m.to === 'Yes' ? 'On PIP' : 'Off PIP') : m.to, frm = m.field === 'pip' ? (m.frm === 'Yes' ? 'On PIP' : 'Off PIP') : m.frm;
+      var change = m.field === 'join' ? '<span class="who__meta">Joined as ' + esc(m.to) + '</span>' : m.field === 'exit' ? '<span class="who__meta">' + esc(m.reason) + '</span>' :
+        '<span class="diff"><span class="diff__before">' + esc(frm || 'None') + '</span>' + ic('arrow-right') + '<span class="diff__after">' + esc(to || 'None') + '</span></span>';
+      var kind = m.field === 'status' && m.to !== 'Available' ? badge('brand', MV_TYPE(m), 'swap') : badge('neutral', MV_TYPE(m));
+      return [who(s, s.id + ' · ' + esc(s.family)), kind, change, fmtDate(m.date), m.end ? fmtDate(m.end) : 'Permanent',
+        stt === 'Ending soon' ? badge('warning', stt, 'clock') : stt === 'Active' ? badge('brand', stt, 'swap') : stt === 'Ended' ? badge('neutral', stt) : badge('success', stt, 'check')];
+    });
+    return '<div class="kpi-grid kpi-grid--4">' +
+      kpi('Away now', away.length, 'On leave or secondment', 'movements.html?tab=leave') +
+      kpi('Ending in 30 days', ending.length, ending.length ? esc(BYID[ending[0].id].name.split(' ')[0]) + ' returns ' + fmtDate(ending[0].end).slice(0, 6) : 'Nobody due back', 'movements.html?tab=leave') +
+      kpi('Movements this year', year.length, 'Leave, team and skill changes', 'movements.html') +
+      kpi('Waiting for approval', 3, 'Submitted by WFM', 'requests.html') + '</div>' +
+      card('Recent movements', rows.length ? '<div class="card--table">' + table(['Staff', 'Type', 'Change', 'Effective', 'Ends', 'Status'], rows, { fit: true, tdCls: { 2: 'table__td--wrap' } }) + '</div>' : empty('swap', 'No movements', 'Change the filters.'),
+        { sub: 'Newest first', flush: true, actions: '<a class="btn btn--secondary btn--sm" href="movements.html">View all</a>' });
   };
   TAB.org = function (P) {
     var bps = sortStr(uniq(P.map(function (s) { return s.bpLead; })));
-    var nodes = D.families.filter(function (f) { return P.some(function (s) { return s.family === f; }); }).map(function (f) {
-      var r = P.filter(function (s) { return s.family === f; }), tl = r.filter(function (s) { return s.role === 'Team Leader'; }).length;
-      return '<div class="org__node"><div class="org__node-head"><span class="org__area">' + esc(f) + '</span>' + badge('neutral', r.length + ' staff') + '</div>' +
-        '<span class="who__meta">Unit lead: ' + esc(r[0].unitLead) + '</span><span class="who__meta">BP lead: ' + esc(r[0].bpLead) + '</span><span class="who__meta">' + tl + ' team leaders · ' + uniq(r.map(function (s) { return s.centre; })).join(', ') + '</span></div>';
+    var tlBy = {}; D.tls.forEach(function (t) { tlBy[t.name] = t; });
+    var branch = bps.map(function (bp) {
+      var fams = D.families.filter(function (f) { return P.some(function (s) { return s.family === f && s.bpLead === bp; }); });
+      var nodes = fams.map(function (f) {
+        var r = P.filter(function (s) { return s.family === f; }), tl = r.filter(function (s) { return s.role === 'Team Leader'; }).length;
+        var ag = r.filter(function (s) { return s.generalRole === 'Agent'; }).length;
+        return '<div class="org__node"><div class="org__node-head"><span class="org__area">' + esc(f) + '</span>' + badge('neutral', r.length + ' staff') + '</div>' +
+          '<span class="who__meta">Unit lead: ' + esc(r[0].unitLead) + '</span><span class="who__meta">' + (tl ? tl + ' team leaders · ' + ag + ' agents' : r.length + ' specialists, no agent teams') + '</span></div>';
+      }).join('');
+      var bpS = P.filter(function (s) { return s.bpLead === bp; }).length;
+      return '<div class="org__branch"><div class="org__bp"><span class="avatar avatar--sm">' + initials(bp) + '</span><div class="who__text"><span class="who__name">' + esc(bp) + '</span><span class="who__meta">BP lead · ' + bpS + ' staff</span></div></div><div class="org__grid">' + nodes + '</div></div>';
     }).join('');
-    var tree = '<div class="org"><div class="org__root"><span class="avatar">' + initials(D.head) + '</span><div class="who__text"><span class="who__name">' + esc(D.head) + '</span><span class="who__meta">Head of Department, Customer Experience · ' + P.length + ' staff · BP leads: ' + esc(bps.join(', ')) + '</span></div></div><div class="org__grid">' + nodes + '</div></div>';
+    var tree = '<div class="org"><div class="org__root"><span class="avatar">' + initials(D.head) + '</span><div class="who__text"><span class="who__name">' + esc(D.head) + '</span><span class="who__meta">Head of Department · ' + P.length + ' staff</span></div></div>' + branch + '</div>';
+    var centres = D.centres.filter(function (c) { return P.some(function (s) { return s.centre === c; }); }).map(function (c) {
+      var r = P.filter(function (s) { return s.centre === c; }), tls = D.tls.filter(function (t) { return t.station === c; });
+      var ops = uniq(tls.map(function (t) { return t.opsManager; }));
+      var wfh = r.filter(function (s) { return s.mode === 'WFH'; }).length;
+      return [c, String(r.length), String(r.filter(function (s) { return s.generalRole === 'Agent'; }).length), String(tls.length), esc(ops.join(', ')), String(r.length - wfh), String(wfh)];
+    });
+    var cT = table(['Call centre', 'Headcount', 'Agents', 'Team leaders', 'Ops managers', 'WFO', 'WFH'], centres.map(function (r) { r[0] = '<span class="who__name">' + r[0] + '</span>'; return r; }),
+      { num: { 1: 1, 2: 1, 3: 1, 5: 1, 6: 1 }, fit: true, tdCls: { 4: 'table__td--wrap' } });
     var loc = matrix(P, 'generalRole', ['Agent', 'Team Leader', 'Support', 'Management'], 'centre', D.centres);
     var reg = countBy(P, 'region'), town = countBy(P, 'town');
-    return card('Reporting structure', tree, { sub: 'Agent → Team leader → Ops manager → Unit lead → BP lead → Head of Department.' }) +
-      card('Staff by location', '<div class="card--table">' + matrixTable(['General role'].concat(D.centres).concat(['Total']), loc) + '</div>', { sub: 'Headcount per call centre.', flush: true }) +
-      '<div class="grid-dash">' + card('Headcount by region', bars(Object.keys(reg).sort(function (a, b) { return reg[b] - reg[a]; }).map(function (k) { return [k, reg[k]]; }), P.length), { sub: 'Where staff live.', cls: 'span-6' }) +
-      card('Top towns', bars(Object.keys(town).sort(function (a, b) { return town[b] - town[a]; }).slice(0, 8).map(function (k) { return [k, town[k]]; }), P.length), { sub: 'Eight largest.', cls: 'span-6' }) + '</div>';
+    return card('Reporting structure', tree, { sub: 'Head of Department → BP lead → Unit lead (family) → Team leader → Agent' }) +
+      card('Call centres', '<div class="card--table">' + cT + '</div>', { flush: true }) +
+      card('Staff by role group', '<div class="card--table">' + matrixTable(['Role group'].concat(D.centres).concat(['Total']), loc) + '</div>', { flush: true }) +
+      '<div class="grid-dash">' + card('Headcount by region', bars(Object.keys(reg).sort(function (a, b) { return reg[b] - reg[a]; }).map(function (k) { return [k, reg[k]]; }), P.length), { cls: 'span-6' }) +
+      card('Top towns', bars(Object.keys(town).sort(function (a, b) { return town[b] - town[a]; }).slice(0, 8).map(function (k) { return [k, town[k]]; }), P.length), { cls: 'span-6' }) + '</div>';
   };
   TAB.devices = function (P) {
     var H = P.filter(function (s) { return s.mode === 'WFH'; });
@@ -529,11 +586,11 @@
     var plT = table(['Staff', 'Call centre', 'Work mode', 'Accommodation and equipment'], pl.map(function (s) {
       return [who(s, s.id + ' · ' + esc(s.role)), s.centre, s.mode, esc(s.comments || 'None recorded')];
     }), { fit: true, tdCls: { 3: 'table__td--wrap' } });
-    return '<div class="grid-dash">' + card('Devices for WFH staff', donut(lap, H.length - lap, 'WFH staff', 'Laptop', 'VDI (virtual desktop)'), { sub: H.length + ' of ' + P.length + ' staff work from home.', cls: 'span-5' }) +
-      card('Internet connections for WFH staff', bars(net, H.length) + '<p class="note" style="margin-top:16px">' + ic('check-circle') + H.filter(function (s) { return s.conn; }).length + ' of ' + H.length + ' WFH staff have a connection recorded.</p>', { sub: 'Connection type per person.', cls: 'span-7' }) +
+    return '<div class="grid-dash">' + card('Devices for WFH staff', donut(lap, H.length - lap, 'WFH staff', 'Laptop', 'VDI (virtual desktop)'), { sub: H.length + ' of ' + P.length + ' staff', cls: 'span-5' }) +
+      card('Internet connections for WFH staff', bars(net, H.length) + '', { cls: 'span-7' }) +
       card('WFH devices by call centre', '<div class="card--table">' + matrixTable(['Device'].concat(D.centres).concat(['Total']), dev) + '</div>', { flush: true, cls: 'span-6' }) +
       card('WFH connections by call centre', '<div class="card--table">' + matrixTable(['Connection'].concat(D.centres).concat(['Total']), con) + '</div>', { flush: true, cls: 'span-6' }) +
-      card('Accessibility and special equipment', pl.length ? '<div class="card--table">' + plT + '</div>' : empty('accessibility', 'No PLWD staff in this selection', 'Change the filters to see accommodation records.'), { sub: pl.length + ' staff (PLWD). Visible to WFM and Admin only.', flush: true, cls: 'span-12' }) + '</div>';
+      card('Accessibility and special equipment', pl.length ? '<div class="card--table">' + plT + '</div>' : empty('accessibility', 'No PLWD staff in this selection', 'Change the filters to see accommodation records.'), { sub: pl.length + ' staff · WFM and Admin only', flush: true, cls: 'span-12' }) + '</div>';
   };
   function tlRows(P, st) {
     var agents = P.filter(function (s) { return s.generalRole === 'Agent'; });
@@ -558,12 +615,12 @@
       return [r.t.station, who(s, s.id + ' · ' + r.t.station), esc(r.t.segment), meter(r.agents, 15) + (r.agents > 15 ? ' ' + badge('warning', 'Over 15', 'alert-triangle') : ''), esc(r.t.opsManager), GENDER[r.t.gender]];
     }), { fit: true, tdCls: { 3: 'table__td--meter' } });
     return '<div class="kpi-grid kpi-grid--4">' + kpi('Team leaders', rows.length, f + ' female · ' + (rows.length - f) + ' male') +
-      kpi('Agents covered', total, 'Agents reporting to these team leaders') + kpi('Average team size', rows.length ? Math.round(total / rows.length) : 0, 'Agents per team leader') +
+      kpi('Agents', total, 'In these teams') + kpi('Average team size', rows.length ? Math.round(total / rows.length) : 0, 'Agents per team') +
       kpi('Above 15 agents', over, over ? 'Consider a reshuffle' : 'Every team is within 15', 'inventory.html') + '</div>' +
-      card("Team leaders (TL's Data)", rows.length ? '<div class="card--table">' + t + '</div>' + pager(st.tlPage, PER, rows.length, 'data-tlpage') : empty('users', 'No team leaders in this selection', 'Change the call centre or family filter.'),
-        { sub: 'Station, segment, agents and ops manager for every team leader. Number of agents counts current direct reports.', flush: true, actions: '<a class="btn btn--secondary btn--sm" href="reports.html?r=tls">' + ic('download') + 'Export</a>' }) +
+      card('Team leaders', rows.length ? '<div class="card--table">' + t + '</div>' + pager(st.tlPage, PER, rows.length, 'data-tlpage') : empty('users', 'No team leaders in this selection', 'Change the call centre or family filter.'),
+        { flush: true, actions: '<a class="btn btn--secondary btn--sm" href="reports.html?r=tls">' + ic('download') + 'Export</a>' }) +
       '<div class="grid-dash">' + card('Team leaders by segment', bars(Object.keys(seg).sort(function (a, b) { return seg[b] - seg[a]; }).map(function (k) { return [k, seg[k]]; }), rows.length), { cls: 'span-6' }) +
-      card('Agents per team leader', bars(rows.slice().sort(function (a, b) { return b.agents - a.agents; }).slice(0, 10).map(function (r) { return [r.t.name, r.agents]; })), { sub: 'Ten largest teams.', cls: 'span-6' }) +
+      card('Agents per team leader', bars(rows.slice().sort(function (a, b) { return b.agents - a.agents; }).slice(0, 10).map(function (r) { return [r.t.name, r.agents]; })), { sub: 'Ten largest', cls: 'span-6' }) +
       card('Team leaders by station', cols(sta), { cls: 'span-6' }) + card('Team leader gender', donut(f, rows.length - f, 'team leaders', 'Female', 'Male'), { cls: 'span-6' }) + '</div>';
   };
 
@@ -645,7 +702,7 @@
         '<button class="btn btn--secondary" type="button" data-export="csv">' + ic('download') + 'CSV</button><button class="btn btn--secondary" type="button" data-export="xls">' + ic('download') + 'Excel</button>' +
         '<button class="btn btn--primary" type="button" data-export="pdf">' + ic('download') + 'PDF</button></div></div>';
       var body;
-      if (!R.rows.length) body = empty('reports', 'Nothing to report', 'No records match this month and these filters. Pick another month or clear a filter.', '<button class="btn btn--secondary" type="button" data-clear="*">Clear filters</button>');
+      if (!R.rows.length) body = empty('reports', 'Nothing to report', 'Pick another month or clear a filter.', '<button class="btn btn--secondary" type="button" data-clear="*">Clear filters</button>');
       else {
         var pages = Math.max(1, Math.ceil(R.rows.length / PER)); if (st.page > pages) st.page = pages;
         var shown = R.list ? R.rows.slice((st.page - 1) * PER, st.page * PER) : R.rows, num = {};
@@ -715,7 +772,7 @@
         '<div style="width:200px">' + periodSel + '</div><div style="width:190px">' + selectHtml('centre', st.centre, optionsFor('centre', D.staff)) + '</div>' +
         '<span class="toolbar__count"><strong>' + rows.length + '</strong> movements</span></div>' + tabs + '</div>';
       var body = rows.length ? '<div class="card--table">' + mvTable(rows.slice((st.page - 1) * PER, st.page * PER)) + '</div>' + pager(st.page, PER, rows.length, 'data-page')
-        : empty('swap', st.q ? 'No movements match “' + st.q + '”' : 'No movements in this period', 'Try a longer period, another call centre or a different search.', '<button class="btn btn--secondary" type="button" data-reset>Show the last 6 months</button><a class="btn btn--primary" href="movements--log.html">Log movement</a>');
+        : empty('swap', st.q ? 'No movements match “' + st.q + '”' : 'No movements in this period', 'Try a longer period or another search.', '<button class="btn btn--secondary" type="button" data-reset>Show the last 6 months</button><a class="btn btn--primary" href="movements--log.html">Log movement</a>');
       el.innerHTML = '<div class="kpi-grid kpi-grid--4">' + kpi('Movements in period', all.length, 'Approved changes') + kpi('Team leader changes', c(function (m) { return m.field === 'tl'; }), 'Reporting-line moves') +
         kpi('Away now', away, soon + ' due back by 31 Dec', 'inventory.html?status=unavailable') + kpi('Joiners and exits', c(function (m) { return m.field === 'join'; }) + ' / ' + c(function (m) { return m.field === 'exit'; }), 'Joined / left in period') + '</div>' +
         '<section class="card">' + bar + body + '</section>';
@@ -741,6 +798,195 @@
     render();
   }
 
+  // ================================================================== Skills & gaps: Find staff
+  // Ranks available agents who hold the short skill as their secondary skill, lets the analyst pick
+  // some, recommends a team leader for each and sends the moves for approval (Admin applies them).
+  function alertBox(kind, icon, title, text) {
+    return '<div class="alert alert--' + kind + '" role="status">' + ic(icon) + '<div class="alert__body"><span class="alert__title">' + esc(title) + '</span>' + (text ? '<span class="alert__text">' + esc(text) + '</span>' : '') + '</div></div>';
+  }
+  function findStaff(el, preset) {
+    var q = readQuery(), admin = !!preset.admin, P = population(MONTHS[0]);
+    var st = { centre: q.centre != null ? q.centre : (preset.centre || ''), skill: q.skill || preset.skill || '', sel: {}, modal: false, done: {} };
+    var GAP = {};
+    D.centres.forEach(function (c) { GAP[c] = {}; gapRows(P.filter(function (s) { return s.centre === c; }), { centre: c }).forEach(function (g) { GAP[c][g.skill] = g.gap; }); });
+    function scopeGaps() { return gapRows(P.filter(function (s) { return !st.centre || s.centre === st.centre; }), st); }
+    function candidates() {
+      return P.filter(function (s) {
+        return s.status === 'Available' && s.role === 'Customer Experience Executive' && s.core !== st.skill && s.secondary === st.skill && (!st.centre || s.centre === st.centre);
+      }).sort(function (a, b) { return (GAP[a.centre][a.core] || 0) - (GAP[b.centre][b.core] || 0) || (a.start < b.start ? -1 : 1); });
+    }
+    function newTl(s) {
+      var load = {};
+      P.forEach(function (x) { if (x.centre === s.centre && x.core === st.skill && x.generalRole === 'Agent') load[x.tl] = (load[x.tl] || 0) + 1; });
+      var all = countBy(P.filter(function (x) { return x.generalRole === 'Agent'; }), 'tl');
+      var opts = Object.keys(load).sort(function (a, b) { return (all[a] || 0) - (all[b] || 0); });
+      return opts[0] ? { name: opts[0], load: all[opts[0]] || 0 } : { name: s.tl, load: all[s.tl] || 0 };
+    }
+    var g0 = scopeGaps().filter(function (g) { return g.gap; })[0];
+    if (!st.skill) st.skill = g0 ? g0.skill : (scopeGaps()[0] || {}).skill;
+    var pick = function () { var g = scopeGaps().filter(function (x) { return x.skill === st.skill; })[0] || { gap: 0 }; return candidates().filter(function (s) { return !(GAP[s.centre][s.core] > 0); }).slice(0, Math.max(1, Math.min(3, g.gap))); };
+    if (preset.selected) pick().forEach(function (s) { st.sel[s.id] = 1; });
+    if (preset.done) pick().forEach(function (s) { st.done[s.id] = 1; });
+    st.modal = !!preset.modal;
+
+    function render() {
+      var gaps = scopeGaps(), g = gaps.filter(function (x) { return x.skill === st.skill; })[0] || { need: 0, avail: 0, gap: 0, total: 0 };
+      var cands = candidates(), nDone = Object.keys(st.done).length, nSel = Object.keys(st.sel).length;
+      var left = Math.max(0, g.gap - nDone);
+      var skillSel = '<label class="input select select--native">' + ic('award') + '<span class="u-sr-only">Skill</span><select class="select__control" data-skill>' +
+        gaps.map(function (x) { return '<option value="' + esc(x.skill) + '"' + (x.skill === st.skill ? ' selected' : '') + '>' + esc(x.skill) + (x.gap ? ' · ' + x.gap + ' short' : ' · covered') + '</option>'; }).join('') + '</select>' + ic('chevron-down', 'icon select__chevron') + '</label>';
+      var head = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="dashboard--skills.html">Skills & gaps</a>' + ic('chevron-right') + '<span aria-current="page">Find staff</span></nav>' +
+        '<div class="page-header"><div class="page-header__titles"><h1 class="page-title">Fill the ' + esc(st.skill) + ' gap</h1><p class="page-subtitle">' + (st.centre || 'All call centres') + ' · available agents with ' + esc(st.skill) + ' as a secondary skill</p></div>' +
+        '<div class="page-header__actions"><a class="btn btn--secondary" href="dashboard--skills.html' + (st.centre ? '?centre=' + st.centre : '') + '">' + ic('chevron-left') + 'Back to skills</a></div></div>';
+      var bar = '<section class="card"><div class="card__bar"><div class="toolbar"><div style="width:300px">' + skillSel + '</div><div style="width:200px">' + selectHtml('centre', st.centre, optionsFor('centre', P)) + '</div></div></div></section>';
+      var kpis = '<div class="kpi-grid kpi-grid--4">' + kpi('Required', g.need, 'Agents planned') + kpi('Available', g.avail, g.total + ' with this core skill') +
+        kpi(nDone ? 'Gap after moves' : 'Gap', left, nDone ? nDone + (admin ? ' moved' : ' sent for approval') : (left ? 'Agents short' : 'Covered')) + kpi('Can cover', cands.length, 'Available now') + '</div>';
+      var rows = cands.map(function (s) {
+        var on = !!st.sel[s.id], dn = !!st.done[s.id], dg = GAP[s.centre][s.core] || 0;
+        return { cls: on ? 'table__row--selected' : '', cells: [
+          '<input class="cb" type="checkbox" data-id="' + s.id + '" aria-label="Select ' + esc(s.name) + '"' + (on ? ' checked' : '') + (dn ? ' disabled' : '') + '>',
+          who(s, s.id + ' · ' + s.centre),
+          '<span class="who__name">' + esc(s.core) + '</span><span class="table__sub">' + (dg ? dg + ' short in ' + s.centre : 'Covered in ' + s.centre) + '</span>',
+          '<span class="who__name">' + esc(s.tl) + '</span><span class="table__sub">' + esc(s.family) + '</span>',
+          s.mode + ' · ' + esc(s.town),
+          dn ? badge('success', admin ? 'Moved' : 'Requested', 'check') : dg ? badge('warning', 'Leaves a gap', 'alert-circle') : badge('success', 'Good fit', 'check')] };
+      });
+      var tableHtml = cands.length ? '<div class="card--table">' + table(['<span class="u-sr-only">Select</span>', 'Staff', 'Core skill', 'Team leader', 'Location', 'Fit'], rows,
+        { fit: true, thCls: { 0: 'table__th--check' }, tdCls: { 0: 'table__td--check', 2: 'table__td--wrap' } }) + '</div>'
+        : empty('search', 'Nobody can cover ' + st.skill + ' here', 'Try all call centres, or plan training for this skill.', '<a class="btn btn--secondary" href="reports.html?r=availability">Open skills report</a>');
+      var back = D.movements.filter(function (m) {
+        var s = BYID[m.id];
+        return m.field === 'status' && m.end && m.end >= D.today && m.end <= daysAhead(30) && s.core === st.skill && s.status === m.to && (!st.centre || s.centre === st.centre);
+      });
+      var backHtml = back.length ? '<ul class="list">' + back.map(function (m) { var s = BYID[m.id]; return '<li class="list-item">' + who(s, s.id + ' · ' + s.centre) + '<span class="list-item__meta">' + esc(m.to) + ' · back ' + fmtDate(m.end) + '</span><span></span></li>'; }).join('') + '</ul>' : '';
+      var bulk = nSel ? '<div class="bulk-bar" role="region" aria-label="Selection"><div class="bulk-bar__lead"><span class="bulk-bar__count">' + nSel + ' selected</span><button class="btn btn--ghost btn--sm" type="button" data-unsel>Clear</button></div>' +
+        '<div class="bulk-bar__actions"><button class="btn btn--primary btn--sm" type="button" data-move>' + ic('swap', 'icon icon--sm') + 'Move ' + nSel + ' to ' + esc(st.skill) + '</button></div></div>' : '';
+      el.innerHTML = head + bar + kpis + card('Can cover ' + esc(st.skill), tableHtml, { sub: cands.length ? 'Good fits first: their own skill is covered' : '', flush: true }) +
+        (backHtml ? card('Back within 30 days', backHtml, { sub: esc(st.skill) + ' agents returning from leave', flush: true }) : '') + bulk + (st.modal ? modalHtml() : '');
+      writeQuery(st, ['skill', 'centre']);
+    }
+    function modalHtml() {
+      var ids = Object.keys(st.sel), date = daysAhead(7);
+      var rows = ids.map(function (id) { var s = BYID[id], t = newTl(s); return [who(s, s.id + ' · ' + s.centre, false), esc(s.tl), '<span class="who__name">' + esc(t.name) + '</span><span class="table__sub">' + t.load + ' agents</span>']; });
+      var body = '<div class="card--table">' + table(['Staff', 'Team leader now', 'New team leader'], rows, { fit: true }) + '</div>' +
+        '<div class="form-grid form-grid--2"><div class="field"><span class="field__label">Core skill becomes <span class="field__required">*</span></span><label class="input input--readonly"><span class="input__value">' + esc(st.skill) + '</span></label></div>' +
+        '<div class="field"><span class="field__label">Effective date <span class="field__required">*</span></span><label class="input"><input class="input__control" type="date" value="' + date + '" min="' + D.today + '"></label></div></div>' +
+        '<div class="field"><span class="field__label">Reason</span><label class="input input--readonly"><span class="input__value">Skill gap cover</span></label></div>' +
+        (admin ? alertBox('info', 'info', 'Applies on the effective date', 'Logged in the audit log and each history.') : alertBox('info', 'shield', 'Goes to an approver first', 'Follow it in My change requests.'));
+      return '<div class="modal-overlay modal-overlay--top"><div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="fs-title"><div class="modal__header"><span class="modal__icon modal__icon--brand">' + ic('swap') + '</span>' +
+        '<div class="modal__titles"><h2 class="modal__title" id="fs-title">Move ' + ids.length + ' to ' + esc(st.skill) + '</h2><p class="modal__text">Team leaders are suggested by capacity.</p></div>' +
+        '<button class="btn btn--ghost btn--icon-only btn--sm modal__close" type="button" data-cancel aria-label="Close">' + ic('x') + '</button></div><div class="modal__body">' + body + '</div>' +
+        '<div class="modal__footer"><button class="btn btn--secondary" type="button" data-cancel>Cancel</button><button class="btn btn--primary" type="button" data-submit>' + (admin ? 'Apply ' + ids.length + ' moves' : 'Submit for approval') + '</button></div></div></div>';
+    }
+    el.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.hasAttribute('data-skill')) { st.skill = t.value; st.sel = {}; st.done = {}; render(); }
+      else if (t.dataset.filter === 'centre') { st.centre = t.value; st.sel = {}; render(); }
+      else if (t.dataset.id) { if (t.checked) st.sel[t.dataset.id] = 1; else delete st.sel[t.dataset.id]; render(); }
+    });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-unsel')) { st.sel = {}; render(); }
+      else if (b.hasAttribute('data-move')) { st.modal = true; render(); }
+      else if (b.hasAttribute('data-cancel')) { st.modal = false; render(); }
+      else if (b.hasAttribute('data-submit')) {
+        var n = Object.keys(st.sel).length;
+        Object.keys(st.sel).forEach(function (id) { st.done[id] = 1; }); st.sel = {}; st.modal = false; render();
+        toast(admin ? n + ' moves applied' : n + ' moves sent for approval', admin ? 'Logged in the audit log.' : 'Follow them in My change requests.');
+      }
+    });
+    render();
+  }
+
+  // ================================================================== Staff profile (any person in the data)
+  function dl(pairs) { return '<dl class="dl">' + pairs.map(function (p) { return '<div class="dl__item"><dt>' + p[0] + '</dt><dd>' + (p[1] === '' || p[1] == null ? '—' : p[1]) + '</dd></div>'; }).join('') + '</dl>'; }
+  function tenure(start) {
+    var a = new Date(start), b = new Date(D.today), m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+    if (b.getUTCDate() < a.getUTCDate()) m--;
+    var y = Math.floor(m / 12); m = m % 12;
+    return (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && m ? ' ' : '') + (m || !y ? m + (m === 1 ? ' month' : ' months') : '');
+  }
+  var PROFILE_TABS = [['overview', 'Overview', 'profile.html'], ['role', 'Role & reporting', 'profile--role.html'], ['skills', 'Skills & notes', 'profile--skills.html'], ['history', 'History', 'profile--history.html']];
+  function profile(el, preset, tab) {
+    var q = readQuery(), id = q.id || preset.id || 'EK10408', s = BYID[id];
+    if (!s) {
+      el.innerHTML = '<section class="card">' + empty('search', 'No staff record for ' + id, 'Search the inventory by name or staff ID.', '<a class="btn btn--primary" href="inventory.html">Workforce inventory</a>') + '</section>';
+      return;
+    }
+    var qs = '?id=' + s.id, first = s.name.split(' ')[0], t = TLS[s.tl] || {};
+    var st = s.exit ? badge('neutral', 'Exited ' + fmtDate(s.exit), 'x') : status(s.status);
+    var meta = [['id-card', s.id], ['briefcase', esc(s.role)], ['layers', esc(s.family)], ['map-pin', s.centre + ' · ' + s.mode], ['mail', esc(s.username) + '@safaricom.co.ke']]
+      .map(function (m) { return '<span>' + ic(m[0]) + m[1] + '</span>'; }).join('');
+    var facts = [['Contract', s.contract], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['Team leader', esc(s.tl)], ['PIP', s.pip]]
+      .map(function (f) { return '<div class="profile-facts__item"><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
+    var head = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">Workforce inventory</a>' + ic('chevron-right') + '<span aria-current="page">' + esc(s.name) + '</span></nav>' +
+      '<section class="card"><div class="profile-head"><span class="avatar avatar--xl">' + initials(s.name) + '</span><div class="profile-head__main"><h1 class="profile-head__name">' + esc(s.name) + st +
+      (s.plwd ? '<span class="badge badge--neutral">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') + (s.pip === 'Yes' ? badge('warning', 'PIP') : '') + '</h1><div class="profile-head__meta">' + meta + '</div></div>' +
+      '<div class="profile-head__actions"><a class="btn btn--secondary" href="movements--log.html">' + ic('swap') + 'Log movement</a><a class="btn btn--primary" href="profile--edit.html' + qs + '">' + ic('edit') + 'Edit</a></div></div>' +
+      '<dl class="profile-facts" style="margin:0">' + facts + '</dl></section>';
+    var tabs = '<nav class="tabs tabs--underline" aria-label="Profile">' + PROFILE_TABS.map(function (x) {
+      var n = x[0] === 'history' ? '<span class="tabs__count">' + s.history.length + '</span>' : '';
+      return '<a class="tabs__tab' + (x[0] === tab ? ' tabs__tab--active' : '') + '" href="' + x[2] + qs + '"' + (x[0] === tab ? ' aria-current="page"' : '') + '>' + x[1] + n + '</a>';
+    }).join('') + '</nav>';
+    var body;
+    if (tab === 'overview') {
+      body = '<div class="grid-dash">' + card('Employment', dl([['Staff ID', s.id], ['Gender', GENDER[s.gender]], ['Contract', s.contract], ['General role', s.generalRole], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['PIP', s.pip], ['RSO / CCD', s.rso]]), { cls: 'span-6' }) +
+        card('Location and equipment', dl([['Call centre', s.centre], ['Work mode', s.mode], ['Location', esc(s.location)], ['Town', esc(s.town) + ', ' + esc(s.region)], ['Device', s.device], ['Connection', s.conn]]), { cls: 'span-6' }) +
+        (s.plwd ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'WFM and Admin only. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
+    } else if (tab === 'role') {
+      var chain = [[D.head, 'Head of Department'], [s.bpLead, 'BP lead'], [s.unitLead, 'Unit lead · ' + s.family]];
+      if (t.opsManager) chain.push([t.opsManager, 'Ops manager · ' + t.station]);
+      if (s.tl && s.tl !== s.name) chain.push([s.tl, 'Team leader']);
+      chain = chain.filter(function (c, i) { return c[0] && c[0] !== s.name && chain.map(function (x) { return x[0]; }).indexOf(c[0]) === i; });
+      chain.push([s.name, 'This person']);
+      var ch = '<ol class="chain">' + chain.map(function (c, i) {
+        return '<li class="chain__item' + (i === chain.length - 1 ? ' chain__item--self' : '') + '"><span class="avatar">' + initials(c[0]) + '</span><div class="who__text"><span class="who__name">' + esc(c[0]) + '</span><span class="chain__role">' + esc(c[1]) + '</span></div></li>';
+      }).join('') + '</ol>';
+      body = '<div class="grid-dash">' + card('Current assignment', dl([['Family', esc(s.family)], ['Functional area', esc(s.area)], ['Segment', esc(s.segment)], ['Role', esc(s.role)], ['Core skill', esc(s.core)], ['Team leader', esc(s.tl)], ['Team lead for ranking', esc(s.tlRank)], ['Previous lead', esc(s.prevTl)]]),
+        { cls: 'span-7', actions: '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">Change team leader</a>' }) + card('Reporting line', ch, { cls: 'span-5' }) + '</div>';
+    } else if (tab === 'skills') {
+      var secEv = s.history.filter(function (e) { return e.field === 'secondary'; }).pop();
+      var rows = [['<span class="who__name">' + esc(s.core) + '</span>', badge('brand', 'Core'), fmtDate(s.start)]];
+      if (s.secondary) rows.push(['<span class="who__name">' + esc(s.secondary) + '</span>', badge('neutral', 'Secondary'), secEv ? fmtDate(secEv.date) : 'Before Jun 2026']);
+      var notes = (s.comments || '').split(/;\s*/).filter(Boolean);
+      body = '<div class="grid-dash">' + card('Skills', '<div class="card--table">' + table(['Skill', 'Type', 'Since'], rows, { fit: true }) + '</div>', { flush: true, cls: 'span-12', actions: '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">' + ic('plus') + 'Add skill</a>' }) +
+        card('Notes', notes.length ? '<ul class="list">' + notes.map(function (n) { return '<li class="list-item"><div class="list-item__main"><span class="list-item__title">' + esc(n) + '</span></div><span></span></li>'; }).join('') + '</ul>' : empty('file-text', 'No notes', ''),
+          { flush: true, cls: 'span-12', actions: '<button class="btn btn--secondary btn--sm" type="button">' + ic('plus') + 'Add note</button>' }) + '</div>';
+    } else {
+      var months = MONTHS.slice().reverse().map(function (m) { return [m, asOf(s, monthEnd(m))]; }).filter(function (x) { return x[1]; });
+      var lanesRows = [['Team leader', 'tl'], ['Core skill', 'core'], ['Secondary skill', 'secondary'], ['Status', 'status'], ['Work mode', 'mode'], ['Call centre', 'centre'], ['Contract', 'contract'], ['PIP', 'pip']];
+      var g = '<div class="lanes__h">Snapshot</div>' + months.map(function (m) { return '<div class="lanes__h">' + monthLabel(m[0]) + '</div>'; }).join('');
+      lanesRows.forEach(function (r) {
+        g += '<div class="lanes__k">' + r[0] + '</div>';
+        months.forEach(function (m, i) {
+          var v = m[1][r[1]], ch = i && months[i - 1][1][r[1]] !== v;
+          g += '<div class="lanes__c' + (ch ? ' lanes__c--changed' : '') + '">' + (r[1] === 'status' ? status(v) : esc(v || '—')) + '</div>';
+        });
+      });
+      var lanes = '<div style="overflow-x:auto"><div class="lanes" style="--cols:' + months.length + '" role="table" aria-label="Monthly snapshots">' + g + '</div></div>' +
+        '<div class="legend" style="margin-top:12px"><span class="legend__item"><span class="legend__swatch"></span>Changed that month</span></div>';
+      var ev = s.history.slice().reverse();
+      var tl = ev.length ? '<ol class="timeline">' + ev.map(function (e, i) {
+        var to = e.field === 'pip' ? (e.to === 'Yes' ? 'On PIP' : 'Off PIP') : e.to, frm = e.field === 'pip' ? (e.frm === 'Yes' ? 'On PIP' : 'Off PIP') : e.frm;
+        var d = e.field === 'join' || e.field === 'exit' ? '' : '<div class="row row--3"><span class="diff"><span class="diff__before">' + esc(frm || 'None') + '</span>' + ic('arrow-right') + '<span class="diff__after">' + esc(to || 'None') + '</span></span></div>';
+        return '<li class="timeline__item"><span class="timeline__dot' + (i ? '' : ' timeline__dot--current') + '">' + ic(e.field === 'join' ? 'user' : 'swap') + '</span><div class="timeline__body"><div class="timeline__head"><span class="timeline__title">' + esc(MV_TYPE(e)) + '</span>' +
+          (i ? '' : badge('success', 'Latest', 'check')) + '<span class="timeline__when">' + fmtDate(e.date) + (e.end ? ' to ' + fmtDate(e.end) : '') + '</span></div>' + d + '<p class="timeline__text">' + esc(e.reason) + ' · ' + esc(e.by) + ' · ' + e.ref + '</p></div></li>';
+      }).join('') + '</ol>' : empty('clock', 'No changes since June 2026', 'Joined ' + fmtDate(s.start) + '.');
+      body = card('Monthly snapshots', lanes, { actions: '<a class="btn btn--secondary btn--sm" href="reports.html?r=movements">' + ic('download') + 'Export</a>' }) + card('Movement log', tl, { sub: 'Newest first' });
+    }
+    el.innerHTML = head + tabs + body;
+    // Edit and confirmation overlays on these pages were drawn for the sample record: show this person instead.
+    if (s.id !== 'EK10408') {
+      var swap = [['Jane Amina Mutua', s.name], ["Jane's", first + "'s"], ['Jane ', first + ' '], ['Jane.', first + '.'], ['Peter Ndwiga Njeru', s.tl]];
+      document.querySelectorAll('.drawer-overlay, .toast-region').forEach(function (o) {
+        var w = document.createTreeWalker(o, NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) swap.forEach(function (p) { n.nodeValue = n.nodeValue.split(p[0]).join(p[1]); });
+      });
+    }
+    document.querySelectorAll('.drawer-overlay a[href^="profile"], .toast-region a[href^="profile"]').forEach(function (a) { if (a.getAttribute('href').indexOf('?') < 0) a.setAttribute('href', a.getAttribute('href') + qs); });
+    document.title = s.name + ' · Staff Segmentation · CX Intranet';
+  }
+
   // ------------------------------------------------------------------ boot
   function boot() {
     document.querySelectorAll('[data-view]').forEach(function (el) {
@@ -750,6 +996,8 @@
       else if (v === 'dashboard') dashboard(el, preset, el.getAttribute('data-tab') || 'overview');
       else if (v === 'reports') reports(el, preset);
       else if (v === 'movements') movements(el, preset);
+      else if (v === 'findstaff') findStaff(el, preset);
+      else if (v === 'profile') profile(el, preset, el.getAttribute('data-tab') || 'overview');
     });
   }
   window.SEG_VIEWS = { population: population, asOf: asOf, reportData: reportData, REPORTS: REPORTS };

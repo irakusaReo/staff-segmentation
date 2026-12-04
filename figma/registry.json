@@ -85,6 +85,30 @@
 },
 {
 "group": "WFM Analyst",
+"file": "wfm/dashboard--skills-find.html",
+"label": "Skills & gaps \u00b7 Find staff",
+"note": "Candidates for the largest gap"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--skills-find--selected.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 3 selected",
+"note": "Selection bar"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--skills-find--confirm.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 Confirm moves",
+"note": "Suggested team leaders"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--skills-find--done.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 Moves sent",
+"note": "Gap after moves"
+},
+{
+"group": "WFM Analyst",
 "file": "wfm/inventory.html",
 "label": "Inventory",
 "note": "Staff directory"
@@ -388,6 +412,30 @@
 "file": "admin/dashboard--loading.html",
 "label": "Dashboard \u00b7 Loading",
 "note": "Skeletons"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--skills-find.html",
+"label": "Skills & gaps \u00b7 Find staff",
+"note": "Candidates for the largest gap"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--skills-find--selected.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 3 selected",
+"note": "Selection bar"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--skills-find--confirm.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 Confirm moves",
+"note": "Suggested team leaders"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--skills-find--done.html",
+"label": "Skills & gaps \u00b7 Find staff \u00b7 Moves applied",
+"note": "Gap after moves"
 },
 {
 "group": "Admin",
