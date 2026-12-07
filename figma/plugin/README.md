@@ -1,6 +1,6 @@
 # Staff Segmentation screens → Figma (import plugin)
 
-Builds the whole Figma file from the HTML in this repo: 112 screens as components, the
+Builds the whole Figma file from the HTML in this repo: every screen (148 as of 07 Dec 2026) as components, the
 design system and the journey map on the cover, and every journey laid out with its frames
 named `W5.2 Profile / Edit`. WFM Analyst journeys (W1–W9) and Admin journeys (A1–A10) are on
 separate pages, each journey a section with its happy path and its branches, errors and states. Text is editable and icons are vectors.
