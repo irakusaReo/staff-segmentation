@@ -1,7 +1,7 @@
 /* Staff Segmentation: data-driven views.
    Pages built from window.SEG (js/data.js): Workforce inventory, Dashboard (7 tabs incl. Team leaders),
    Reports (ready-made report library) and Movements. A page opts in with
-   <div data-view="inventory|dashboard|reports|movements" data-tab="…" data-preset='{…}'>.
+   <div data-view="inventory|dashboard|reports|movements|findstaff|profile|register" data-tab="…" data-preset='{…}'>.
    Filters live in the URL query, so a filtered view can be shared, survives a reload and
    (on the dashboard) follows you from tab to tab. Inventory and dashboard filters are separate. */
 (function () {
@@ -21,6 +21,7 @@
   var countBy = function (rows, f) { var o = {}; rows.forEach(function (r) { var k = typeof f === 'function' ? f(r) : r[f]; o[k] = (o[k] || 0) + 1; }); return o; };
   var initials = function (n) { var p = n.split(' '); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); };
   var BYID = {}; D.staff.forEach(function (s) { BYID[s.id] = s; });
+  var REQ_PAGE = /\/admin\//.test(location.pathname) ? 'approvals.html' : 'requests.html';
   var TLS = {}; D.tls.forEach(function (t) { TLS[t.name] = t; });
   var GENDER = { F: 'Female', M: 'Male' };
   var UNAV = D.statuses.filter(function (s) { return s !== 'Available'; });
@@ -262,7 +263,7 @@
       if (!rows.length) {
         html += empty('search', st.q ? 'No staff match “' + st.q + '”' : 'No staff match these filters',
           st.q ? 'Check the spelling or search by staff ID.' : 'Remove a filter to see more.',
-          '<button class="btn btn--secondary" type="button" data-clear="*">Clear search and filters</button><a class="btn btn--primary" href="inventory--register.html">Register staff</a>');
+          '<button class="btn btn--secondary" type="button" data-clear="*">Clear search and filters</button><a class="btn btn--primary" href="register.html">Register staff</a>');
       } else {
         var allOn = shown.every(function (s) { return st.sel[s.id]; });
         var head = ['<input class="cb" type="checkbox" data-all aria-label="Select all on this page"' + (allOn ? ' checked' : '') + '>', 'Staff', 'Role and team', 'Core skill', 'Location', 'Status', '<span class="u-sr-only">Open</span>'];
@@ -330,7 +331,7 @@
   var DASH_TABS = [['overview', 'Overview', 'dashboard.html'], ['segmentation', 'Segmentation', 'dashboard--segmentation.html'],
     ['skills', 'Skills & gaps', 'dashboard--skills.html'], ['movements', 'Movements', 'dashboard--movements.html'],
     ['org', 'Org & locations', 'dashboard--org.html'], ['devices', 'Devices & connectivity', 'dashboard--devices.html'],
-    ['tls', 'Team leaders', 'dashboard--team-leaders.html']];
+    ['tls', 'Team leaders', 'dashboard--team-leaders.html'], ['uls', 'Unit leads', 'dashboard--unit-leads.html']];
   var MV_TYPE = function (m) {
     return { tl: 'Team leader change', mode: 'Work mode change', secondary: 'Secondary skill added', core: 'Core skill change', centre: 'Call centre transfer',
       contract: 'Contract conversion', join: 'New joiner', exit: 'Exit' }[m.field] || (m.field === 'pip' ? (m.to === 'Yes' ? 'PIP started' : 'PIP closed') : m.field === 'status' ? (m.to === 'Available' ? 'Returned to work' : m.to) : m.field);
@@ -384,7 +385,7 @@
     var pip = P.filter(function (s) { return s.pip === 'Yes'; }).length;
     var pipNew = mv.filter(function (m) { return m.field === 'pip' && m.to === 'Yes' && ids[m.id]; }).length;
     var pipEnd = mv.filter(function (m) { return m.field === 'pip' && m.to === 'No' && ids[m.id]; }).length;
-    var tls = P.filter(function (s) { return s.role === 'Team Leader'; }).length, agents = P.filter(function (s) { return s.generalRole === 'Agent'; }).length;
+    var tls = P.filter(function (s) { return s.generalRole === 'Team Leader'; }).length, agents = P.filter(function (s) { return s.generalRole === 'Agent'; }).length;
     var reasons = countBy(P.filter(function (s) { return s.status !== 'Available'; }), 'status'), top = Object.keys(reasons).sort(function (a, b) { return reasons[b] - reasons[a]; })[0];
     var inv = function (extra) { var p = new URLSearchParams(keep.slice(1)); for (var k in extra) p.set(k, extra[k]); var s = p.toString(); return 'inventory.html' + (s ? '?' + s : ''); };
     return '<div class="kpi-grid">' +
@@ -408,7 +409,7 @@
     var newNoSec = P.filter(function (s) { return s.start >= D.historyStart && !s.secondary; }).length;
     var gaps = gapRows(P, st).filter(function (g) { return g.gap > 0; });
     var att = [
-      ['inbox', '3 changes waiting for approval', 'Oldest from yesterday, 16:30', 'requests.html', 'View'],
+      ['inbox', '3 changes waiting for approval', 'Oldest from yesterday, 16:30', REQ_PAGE, 'View'],
       ['award', gaps.length + ' skills short of staff', gaps.slice(0, 3).map(function (g) { return g.skill + ' (' + g.gap + ')'; }).join(', ') || 'Every skill is covered', 'dashboard--skills.html', 'Review'],
       ['clock', returning.length + ' staff back within 14 days', returning.slice(0, 2).map(function (m) { return ids[m.id].name + ' (' + fmtDate(m.end) + ')'; }).join(', ') || 'Nobody due back', 'movements.html?tab=leave', 'View'],
       ['users', over.length + ' team leaders over 15 agents', over.slice(0, 2).join(', ') || 'Every team is within 15', 'dashboard--team-leaders.html', 'Review'],
@@ -542,36 +543,37 @@
       kpi('Away now', away.length, 'On leave or secondment', 'movements.html?tab=leave') +
       kpi('Ending in 30 days', ending.length, ending.length ? esc(BYID[ending[0].id].name.split(' ')[0]) + ' returns ' + fmtDate(ending[0].end).slice(0, 6) : 'Nobody due back', 'movements.html?tab=leave') +
       kpi('Movements this year', year.length, 'Leave, team and skill changes', 'movements.html') +
-      kpi('Waiting for approval', 3, 'Submitted by WFM', 'requests.html') + '</div>' +
+      kpi('Waiting for approval', 3, 'Submitted by WFM', REQ_PAGE) + '</div>' +
       card('Recent movements', rows.length ? '<div class="card--table">' + table(['Staff', 'Type', 'Change', 'Effective', 'Ends', 'Status'], rows, { fit: true, tdCls: { 2: 'table__td--wrap' } }) + '</div>' : empty('swap', 'No movements', 'Change the filters.'),
         { sub: 'Newest first', flush: true, actions: '<a class="btn btn--secondary btn--sm" href="movements.html">View all</a>' });
   };
   TAB.org = function (P) {
-    var bps = sortStr(uniq(P.map(function (s) { return s.bpLead; })));
+    var bps = D.bpLeads.map(function (b) { return b.name; });
     var tlBy = {}; D.tls.forEach(function (t) { tlBy[t.name] = t; });
     var branch = bps.map(function (bp) {
       var fams = D.families.filter(function (f) { return P.some(function (s) { return s.family === f && s.bpLead === bp; }); });
+      if (!fams.length) return '';
       var nodes = fams.map(function (f) {
-        var r = P.filter(function (s) { return s.family === f; }), tl = r.filter(function (s) { return s.role === 'Team Leader'; }).length;
+        var r = P.filter(function (s) { return s.family === f && s.bpLead === bp; }), tl = r.filter(function (s) { return s.generalRole === 'Team Leader'; }).length;
         var ag = r.filter(function (s) { return s.generalRole === 'Agent'; }).length;
         return '<div class="org__node"><div class="org__node-head"><span class="org__area">' + esc(f) + '</span>' + badge('neutral', r.length + ' staff') + '</div>' +
-          '<span class="who__meta">Unit lead: ' + esc(r[0].unitLead) + '</span><span class="who__meta">' + (tl ? tl + ' team leaders · ' + ag + ' agents' : r.length + ' specialists, no agent teams') + '</span></div>';
+          '<span class="who__meta">' + (function (L) { return (L.length > 1 ? 'Unit leads: ' : 'Unit lead: ') + esc(L.join(', ')); })(uniq(D.unitLeads.filter(function (u) { return u.unit === f && u.bp === bp; }).map(function (u) { return u.name; }))) + '</span><span class="who__meta">' + (tl ? tl + (tl === 1 ? ' team leader · ' : ' team leaders · ') + ag + ' agents' : r.length + ' specialists, no agent teams') + '</span></div>';
       }).join('');
-      var bpS = P.filter(function (s) { return s.bpLead === bp; }).length;
-      return '<div class="org__branch"><div class="org__bp"><span class="avatar avatar--sm">' + initials(bp) + '</span><div class="who__text"><span class="who__name">' + esc(bp) + '</span><span class="who__meta">BP lead · ' + bpS + ' staff</span></div></div><div class="org__grid">' + nodes + '</div></div>';
+      var bpS = P.filter(function (s) { return s.bpLead === bp; }).length, bpR = D.bpLeads.filter(function (b) { return b.name === bp; })[0].role;
+      return '<div class="org__branch"><div class="org__bp"><span class="avatar avatar--sm">' + initials(bp) + '</span><div class="who__text"><span class="who__name">' + esc(bp) + '</span><span class="who__meta">' + esc(bpR) + ' · ' + bpS + ' staff</span></div></div><div class="org__grid">' + nodes + '</div></div>';
     }).join('');
-    var tree = '<div class="org"><div class="org__root"><span class="avatar">' + initials(D.head) + '</span><div class="who__text"><span class="who__name">' + esc(D.head) + '</span><span class="who__meta">Head of Department · ' + P.length + ' staff</span></div></div>' + branch + '</div>';
+    var tree = '<div class="org"><div class="org__root"><span class="avatar">' + initials(D.head) + '</span><div class="who__text"><span class="who__name">' + esc(D.head) + '</span><span class="who__meta">Care Operations Lead · ' + P.length + ' staff</span></div></div>' + branch + '</div>';
     var centres = D.centres.filter(function (c) { return P.some(function (s) { return s.centre === c; }); }).map(function (c) {
       var r = P.filter(function (s) { return s.centre === c; }), tls = D.tls.filter(function (t) { return t.station === c; });
       var ops = uniq(tls.map(function (t) { return t.opsManager; }));
       var wfh = r.filter(function (s) { return s.mode === 'WFH'; }).length;
       return [c, String(r.length), String(r.filter(function (s) { return s.generalRole === 'Agent'; }).length), String(tls.length), esc(ops.join(', ')), String(r.length - wfh), String(wfh)];
     });
-    var cT = table(['Call centre', 'Headcount', 'Agents', 'Team leaders', 'Ops managers', 'WFO', 'WFH'], centres.map(function (r) { r[0] = '<span class="who__name">' + r[0] + '</span>'; return r; }),
+    var cT = table(['Call centre', 'Headcount', 'Agents', 'Team leaders', 'Unit leads', 'WFO', 'WFH'], centres.map(function (r) { r[0] = '<span class="who__name">' + r[0] + '</span>'; return r; }),
       { num: { 1: 1, 2: 1, 3: 1, 5: 1, 6: 1 }, fit: true, tdCls: { 4: 'table__td--wrap' } });
     var loc = matrix(P, 'generalRole', ['Agent', 'Team Leader', 'Support', 'Management'], 'centre', D.centres);
     var reg = countBy(P, 'region'), town = countBy(P, 'town');
-    return card('Reporting structure', tree, { sub: 'Head of Department → BP lead → Unit lead (family) → Team leader → Agent' }) +
+    return card('Reporting structure', tree, { sub: 'Care Operations Lead → BP lead → Unit lead → Team leader → Staff' }) +
       card('Call centres', '<div class="card--table">' + cT + '</div>', { flush: true }) +
       card('Staff by role group', '<div class="card--table">' + matrixTable(['Role group'].concat(D.centres).concat(['Total']), loc) + '</div>', { flush: true }) +
       '<div class="grid-dash">' + card('Headcount by region', bars(Object.keys(reg).sort(function (a, b) { return reg[b] - reg[a]; }).map(function (k) { return [k, reg[k]]; }), P.length), { cls: 'span-6' }) +
@@ -610,7 +612,7 @@
     var total = rows.reduce(function (a, r) { return a + r.agents; }, 0), over = rows.filter(function (r) { return r.agents > 15; }).length;
     var f = rows.filter(function (r) { return r.t.gender === 'F'; }).length;
     var seg = countBy(rows, function (r) { return r.t.segment; }), sta = D.centres.map(function (c) { return [c, rows.filter(function (r) { return r.t.station === c; }).length]; });
-    var t = table(['Station', 'Name', 'Segment', 'Number of agents', 'Ops manager', 'Gender'], rows.slice((st.tlPage - 1) * PER, st.tlPage * PER).map(function (r) {
+    var t = table(['Station', 'Name', 'Segment', 'Number of agents', 'Unit lead', 'Gender'], rows.slice((st.tlPage - 1) * PER, st.tlPage * PER).map(function (r) {
       var s = BYID[r.t.id] || { name: r.t.name, id: '' };
       return [r.t.station, who(s, s.id + ' · ' + r.t.station), esc(r.t.segment), meter(r.agents, 15) + (r.agents > 15 ? ' ' + badge('warning', 'Over 15', 'alert-triangle') : ''), esc(r.t.opsManager), GENDER[r.t.gender]];
     }), { fit: true, tdCls: { 3: 'table__td--meter' } });
@@ -622,6 +624,37 @@
       '<div class="grid-dash">' + card('Team leaders by segment', bars(Object.keys(seg).sort(function (a, b) { return seg[b] - seg[a]; }).map(function (k) { return [k, seg[k]]; }), rows.length), { cls: 'span-6' }) +
       card('Agents per team leader', bars(rows.slice().sort(function (a, b) { return b.agents - a.agents; }).slice(0, 10).map(function (r) { return [r.t.name, r.agents]; })), { sub: 'Ten largest', cls: 'span-6' }) +
       card('Team leaders by station', cols(sta), { cls: 'span-6' }) + card('Team leader gender', donut(f, rows.length - f, 'team leaders', 'Female', 'Male'), { cls: 'span-6' }) + '</div>';
+  };
+
+  TAB.uls = function (P, st) {
+    var rows = D.unitLeads.map(function (u) {
+      var r = P.filter(function (s) { return s.unitLead === u.name && s.name !== u.name; });
+      return { u: u, staff: r.length, tls: r.filter(function (s) { return s.generalRole === 'Team Leader'; }).length,
+        agents: r.filter(function (s) { return s.generalRole === 'Agent'; }).length, centres: uniq(r.map(function (s) { return s.centre; })) };
+    }).filter(function (x) {
+      if (st.family && x.u.unit !== st.family) return false;
+      if (st.unitLead && x.u.name !== st.unitLead) return false;
+      if (st.gender && x.u.gender !== st.gender) return false;
+      return x.staff > 0 || (!st.centre || x.u.centre === st.centre);
+    });
+    var units = uniq(rows.map(function (x) { return x.u.unit; }));
+    var total = rows.reduce(function (a, x) { return a + x.staff; }, 0), f = rows.filter(function (x) { return x.u.gender === 'F'; }).length;
+    var t = table(['Unit', 'Unit lead', 'BP lead', 'Team leaders', 'Agents', 'Staff', 'Call centres'], rows.map(function (x) {
+      var s = BYID[x.u.id];
+      return ['<span class="who__name">' + esc(x.u.unit) + '</span>' + (x.u.scope ? '<span class="table__sub">' + esc(x.u.scope) + '</span>' : ''),
+        who(s, esc(x.u.role)), esc(x.u.bp), String(x.tls), String(x.agents), String(x.staff), x.centres.join(', ') || '—'];
+    }), { num: { 3: 1, 4: 1, 5: 1 }, fit: true, tdCls: { 1: 'table__td--wrap' } });
+    var byUnit = D.units.map(function (n) { return [n, P.filter(function (s) { return s.family === n; }).length]; }).filter(function (x) { return x[1]; });
+    var byBp = countBy(rows, function (x) { return x.u.bp; });
+    return '<div class="kpi-grid kpi-grid--4">' + kpi('Unit leads', rows.length, f + ' female · ' + (rows.length - f) + ' male') +
+      kpi('Units covered', units.length + ' of ' + D.units.length, units.length === D.units.length ? 'Every unit has a lead' : 'Some units have no lead') +
+      kpi('Staff', total, 'Reporting to these unit leads') + kpi('Average per lead', rows.length ? Math.round(total / rows.length) : 0, 'Staff per unit lead') + '</div>' +
+      card('Unit leads', rows.length ? '<div class="card--table">' + t + '</div>' : empty('users', 'No unit leads in this selection', 'Change the filters.'),
+        { flush: true, actions: '<a class="btn btn--secondary btn--sm" href="reports.html?r=org">' + ic('download') + 'Export</a>' }) +
+      '<div class="grid-dash">' + card('Staff by unit', bars(byUnit.sort(function (a, b) { return b[1] - a[1]; }), P.length), { cls: 'span-6' }) +
+      card('Unit leads per BP lead', bars(Object.keys(byBp).sort(function (a, b) { return byBp[b] - byBp[a]; }).map(function (k) { return [k, byBp[k]]; })), { cls: 'span-6' }) +
+      card('Unit leads by call centre', cols(D.centres.map(function (c) { return [c, rows.filter(function (x) { return x.u.centre === c; }).length]; })), { cls: 'span-6' }) +
+      card('Unit lead gender', donut(f, rows.length - f, 'unit leads', 'Female', 'Male'), { cls: 'span-6' }) + '</div>';
   };
 
   // ================================================================== Reports
@@ -656,12 +689,12 @@
     if (key === 'family') return withTotal(['Family', 'Female FTE', 'Female FTC', 'Male FTE', 'Male FTC', 'Total'], D.families.map(function (f) {
       var r = P.filter(function (s) { return s.family === f; }); var c = function (g, k) { return r.filter(function (s) { return s.gender === g && s.contract === k; }).length; };
       return [f, c('F', 'FTE'), c('F', 'FTC'), c('M', 'FTE'), c('M', 'FTC'), r.length]; }).filter(function (r) { return r[5]; }));
-    if (key === 'tls') { var t = tlRows(P, st); return { head: ['Station', 'Name', 'Segment', 'Number of agents', 'Ops manager', 'Gender'], rows: t.map(function (r) { return [r.t.station, r.t.name, r.t.segment, r.agents, r.t.opsManager, GENDER[r.t.gender]]; }),
+    if (key === 'tls') { var t = tlRows(P, st); return { head: ['Station', 'Name', 'Segment', 'Number of agents', 'Unit lead', 'Gender'], rows: t.map(function (r) { return [r.t.station, r.t.name, r.t.segment, r.agents, r.t.opsManager, GENDER[r.t.gender]]; }),
       foot: ['Total', t.length + ' team leaders', '', sum(t.map(function (r) { return [0, 0, 0, r.agents]; }), 3), '', ''], num: [false, false, false, true, false, false] }; }
     if (key === 'org') { var fams = D.families.filter(function (f) { return P.some(function (s) { return s.family === f; }); });
       return withTotal(['Family', 'Unit lead', 'BP lead', 'Team leaders', 'Agents'].concat(D.centres).concat(['Total']), fams.map(function (f) {
         var r = P.filter(function (s) { return s.family === f; });
-        return [f, r[0].unitLead, r[0].bpLead, r.filter(function (s) { return s.role === 'Team Leader'; }).length, r.filter(function (s) { return s.generalRole === 'Agent'; }).length].concat(D.centres.map(function (c) { return r.filter(function (s) { return s.centre === c; }).length; })).concat([r.length]);
+        return [f, r[0].unitLead, r[0].bpLead, r.filter(function (s) { return s.generalRole === 'Team Leader'; }).length, r.filter(function (s) { return s.generalRole === 'Agent'; }).length].concat(D.centres.map(function (c) { return r.filter(function (s) { return s.centre === c; }).length; })).concat([r.length]);
       })); }
     var ids = {}; P.forEach(function (s) { ids[s.id] = 1; });
     var from = st.from || MONTHS[MONTHS.length - 1], to = st.month;
@@ -934,8 +967,7 @@
         card('Location and equipment', dl([['Call centre', s.centre], ['Work mode', s.mode], ['Location', esc(s.location)], ['Town', esc(s.town) + ', ' + esc(s.region)], ['Device', s.device], ['Connection', s.conn]]), { cls: 'span-6' }) +
         (s.plwd ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'WFM and Admin only. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
     } else if (tab === 'role') {
-      var chain = [[D.head, 'Head of Department'], [s.bpLead, 'BP lead'], [s.unitLead, 'Unit lead · ' + s.family]];
-      if (t.opsManager) chain.push([t.opsManager, 'Ops manager · ' + t.station]);
+      var chain = [[D.head, 'Care Operations Lead'], [s.bpLead, 'BP lead'], [s.unitLead, 'Unit lead · ' + s.family]];
       if (s.tl && s.tl !== s.name) chain.push([s.tl, 'Team leader']);
       chain = chain.filter(function (c, i) { return c[0] && c[0] !== s.name && chain.map(function (x) { return x[0]; }).indexOf(c[0]) === i; });
       chain.push([s.name, 'This person']);
@@ -987,6 +1019,402 @@
     document.title = s.name + ' · Staff Segmentation · CX Intranet';
   }
 
+
+  // ------------------------------------------------------------------ Register staff (individual in 3 steps, or bulk upload)
+  var BULK = D.bulkSample.cols, BULK_OPT = ['Initial Status'], BULK_COND = ['Region', 'Town', 'Location'];
+  var PLACES = {}; D.staff.forEach(function (s) { (PLACES[s.region] = PLACES[s.region] || {})[s.town] = 1; });
+  var REGIONS = sortStr(Object.keys(PLACES));
+  function townsOf(r) { return r && PLACES[r] ? sortStr(Object.keys(PLACES[r])) : []; }
+  var TL_BY = {}; D.tls.forEach(function (t) { TL_BY[t.name] = t; });
+  function mapTl(name) {
+    var t = TL_BY[name]; if (!t) return null;
+    var ul = D.unitLeads.filter(function (u) { return u.name === t.opsManager; })[0] || {}, s = BYID[t.id] || {};
+    return { tl: t, family: t.unit, unitLead: t.opsManager, bp: ul.bp || '', area: s.area || '', team: t.segment };
+  }
+  var DD = { gender: ['Male', 'Female'], plwd: ['Yes', 'No'], rso: ['Yes', 'No'], device: ['Laptop', 'VDI'], band: ['G', 'H', 'I'], contract: ['FTE', 'FTC'],
+    workMode: ['WFH', 'WFO'], status: D.statuses.filter(function (x) { return x !== 'Exited'; }) };
+  var DEMO = { name: 'Sila Muteti', id: 'EK15502', email: 'sila.muteti@safaricom.co.ke', gender: 'Male', plwd: 'No', rso: 'Yes', region: 'Nairobi', town: 'Nairobi',
+    loc: 'Kasarani', role: 'Customer Experience Executive', centre: 'JCC', tl: 'Peter Ndwiga Njeru' };
+  var DEMO3 = { device: 'Laptop', status: 'Available', band: 'G', contract: 'FTE', workMode: 'WFH', join: '2026-12-08' };
+  var BAD = { name: 'Sila Muteti', id: 'EK10408', email: 'sila.muteti@gmail.com', plwd: 'No', rso: 'Yes', role: 'Customer Experience Executive', centre: 'JCC' };
+  var RE_ID = /^EK\d{5}$/, RE_MAIL = /^[^@\s]+@safaricom\.co\.ke$/i;
+
+  function checkStep(f, step) {
+    var e = {};
+    if (step === 1) {
+      if (!f.name || !f.name.trim()) e.name = 'Enter the full name.';
+      else if (f.name.trim().split(/\s+/).length < 2) e.name = 'Enter first and last name.';
+      if (!f.id) e.id = 'Enter the staff number.';
+      else if (!RE_ID.test(f.id.toUpperCase())) e.id = 'Use EK and 5 digits, e.g. EK15502.';
+      else if (BYID[f.id.toUpperCase()]) e.id = f.id.toUpperCase() + ' belongs to ' + BYID[f.id.toUpperCase()].name + '.';
+      if (!f.email) e.email = 'Enter the email.';
+      else if (!RE_MAIL.test(f.email)) e.email = 'Use a @safaricom.co.ke address.';
+      ['gender', 'plwd', 'rso'].forEach(function (k) { if (!f[k]) e[k] = 'Choose one.'; });
+      if (f.rso === 'Yes') { if (!f.region) e.region = 'Choose a region.'; if (!f.town) e.town = 'Choose a town.'; if (!f.loc || !f.loc.trim()) e.loc = 'Enter the location.'; }
+      if (!f.role) e.role = 'Choose a role.';
+      if (!f.centre) e.centre = 'Choose a call centre.';
+      if (!f.tl) e.tl = f.centre ? 'Choose a team leader.' : 'Choose a call centre first.';
+    }
+    if (step === 3) {
+      ['device', 'status', 'band', 'contract', 'workMode'].forEach(function (k) { if (!f[k]) e[k] = 'Choose one.'; });
+      if (!f.join) e.join = 'Choose the join date.';
+    }
+    return e;
+  }
+
+  // ---- bulk parsing: .csv, or .xlsx read with the browser's own deflate (no library)
+  function parseCsv(text) {
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function unzip(buf) {
+    var v = new DataView(buf), u8 = new Uint8Array(buf), e = buf.byteLength - 22;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) return Promise.reject(new Error('zip'));
+    var n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true), files = {}, jobs = [];
+    for (var i = 0; i < n; i++) {
+      var method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+      var off = v.getUint32(p + 42, true), name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      var start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u8.slice(start, start + size);
+      jobs.push((function (name, method, data) {
+        if (method === 0) { files[name] = new TextDecoder().decode(data); return Promise.resolve(); }
+        return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function (t) { files[name] = t; });
+      })(name, method, data));
+      p += 46 + nl + xl + cl;
+    }
+    return Promise.all(jobs).then(function () { return files; });
+  }
+  function parseXlsx(buf) {
+    return unzip(buf).then(function (f) {
+      var X = function (s) { return new DOMParser().parseFromString(s, 'application/xml'); };
+      var shared = f['xl/sharedStrings.xml'] ? Array.prototype.map.call(X(f['xl/sharedStrings.xml']).getElementsByTagName('si'), function (si) { return si.textContent; }) : [];
+      var sheet = f['xl/worksheets/sheet1.xml'] || f[Object.keys(f).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort()[0]];
+      if (!sheet) throw new Error('sheet');
+      var rows = [];
+      Array.prototype.forEach.call(X(sheet).getElementsByTagName('row'), function (r) {
+        var out = [];
+        Array.prototype.forEach.call(r.getElementsByTagName('c'), function (c) {
+          var ref = c.getAttribute('r') || '', col = 0, m = ref.match(/^[A-Z]+/);
+          if (m) for (var i = 0; i < m[0].length; i++) col = col * 26 + m[0].charCodeAt(i) - 64;
+          var t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0], val = '';
+          if (t === 's') val = shared[+vEl.textContent] || '';
+          else if (t === 'inlineStr') val = c.textContent;
+          else if (vEl) val = vEl.textContent;
+          out[(col || out.length + 1) - 1] = val;
+        });
+        rows[(+r.getAttribute('r') || rows.length + 1) - 1] = out;
+      });
+      return rows.map(function (r) { return r || []; });
+    });
+  }
+  function normDate(v) {
+    v = String(v || '').trim();
+    if (/^\d{5}(\.\d+)?$/.test(v)) { var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+v) * 864e5); return d.toISOString().slice(0, 10); }
+    var m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (m) v = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) ? v : '';
+  }
+  function canon(list, v) { v = String(v || '').trim(); var hit = list.filter(function (x) { return x.toLowerCase() === v.toLowerCase(); })[0]; return hit || null; }
+  function tableFromRows(raw) {
+    var head = (raw[0] || []).map(function (h) { return String(h || '').trim(); });
+    var idx = {}; BULK.forEach(function (c) { var i = head.map(function (h) { return h.toLowerCase(); }).indexOf(c.toLowerCase()); if (i >= 0) idx[c] = i; });
+    var missing = BULK.filter(function (c) { return idx[c] == null && BULK_OPT.indexOf(c) < 0; });
+    if (missing.length) return { err: 'columns', missing: missing };
+    var rows = raw.slice(1).filter(function (r) { return r.some(function (x) { return String(x || '').trim(); }); }).map(function (r) {
+      var o = {}; BULK.forEach(function (c) { o[c] = idx[c] == null ? '' : String(r[idx[c]] == null ? '' : r[idx[c]]).trim(); }); return { v: o, excluded: false };
+    });
+    if (!rows.length) return { err: 'empty' };
+    if (rows.length > 500) return { err: 'size', n: rows.length };
+    return { rows: rows };
+  }
+  function validateBulk(rows) {
+    var live = rows.filter(function (r) { return !r.excluded; });
+    var cnt = function (k) { var o = {}; live.forEach(function (r) { var x = String(r.v[k] || '').toUpperCase(); if (x) (o[x] = o[x] || []).push(rows.indexOf(r) + 2); }); return o; };
+    var ids = cnt('Staff Number'), mails = cnt('Email');
+    rows.forEach(function (r) {
+      var v = r.v, e = [], add = function (c, m) { e.push({ c: c, m: m }); };
+      BULK.forEach(function (c) { if (BULK_OPT.indexOf(c) < 0 && BULK_COND.indexOf(c) < 0 && !v[c]) add(c, c + ' is missing'); });
+      var id = String(v['Staff Number'] || '').toUpperCase();
+      if (id && !RE_ID.test(id)) add('Staff Number', 'Staff Number must be EK and 5 digits');
+      else if (id && BYID[id]) add('Staff Number', id + ' is already registered (' + BYID[id].name + ')');
+      else if (id && ids[id] && ids[id].length > 1 && !r.excluded) add('Staff Number', 'Duplicate staff number (rows ' + ids[id].join(', ') + ')');
+      var em = String(v.Email || '').toUpperCase();
+      if (em && !RE_MAIL.test(em)) add('Email', 'Email must be @safaricom.co.ke');
+      else if (em && mails[em] && mails[em].length > 1 && !r.excluded) add('Email', 'Duplicate email (rows ' + mails[em].join(', ') + ')');
+      [['Gender', DD.gender], ['PLWD', DD.plwd], ['RSO/CCD', DD.rso], ['Device', DD.device], ['Band', DD.band], ['Contract', DD.contract], ['Work Mode', DD.workMode],
+        ['Role', D.roles], ['Call Centre', D.centres]].forEach(function (p) {
+        if (v[p[0]] && !canon(p[1], v[p[0]])) add(p[0], p[0] + ' "' + v[p[0]] + '" is not a valid option');
+        else if (v[p[0]]) v[p[0]] = canon(p[1], v[p[0]]);
+      });
+      if (v['Initial Status'] && !canon(DD.status, v['Initial Status'])) add('Initial Status', 'Initial Status "' + v['Initial Status'] + '" is not a valid option');
+      if (v['RSO/CCD'] === 'Yes') {
+        BULK_COND.forEach(function (c) { if (!v[c]) add(c, c + ' is required when RSO/CCD is Yes'); });
+        if (v.Region && !canon(REGIONS, v.Region)) add('Region', 'Region "' + v.Region + '" is not a valid option');
+      }
+      if (v['Join Date'] && !normDate(v['Join Date'])) add('Join Date', 'Join Date must be a date (YYYY-MM-DD)');
+      var t = TL_BY[v['Team Leader']];
+      if (v['Team Leader'] && !t) add('Team Leader', 'Team leader "' + v['Team Leader'] + '" not found');
+      else if (t && v['Call Centre'] && t.station !== v['Call Centre']) add('Team Leader', v['Team Leader'] + ' leads a team in ' + t.station + ', not ' + v['Call Centre']);
+      r.errs = e; r.map = t ? mapTl(t.name) : null;
+    });
+    return rows;
+  }
+  function batchRef(rows) {
+    var h = 0; rows.forEach(function (r) { String(r.v['Staff Number']).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 9000; }); });
+    return 'ONB-' + D.today.replace(/-/g, '') + '-' + (1000 + h);
+  }
+  function templateCsv() { return BULK.join(',') + '\n'; }
+
+  function register(el, preset) {
+    var admin = !!preset.admin;
+    var st = { mode: preset.mode || 'individual', step: preset.step || 1, f: {}, show: !!preset.showErr, draft: false,
+      bulk: { stage: 'upload', rows: null, file: null, err: null, view: preset.view || 'all', edit: null, batch: null } };
+    if (preset.fill === 'demo') st.f = Object.assign({}, DEMO, st.step === 3 || st.step === 'done' ? DEMO3 : {});
+    if (preset.fill === 'invalid') st.f = Object.assign({}, BAD);
+    if (!preset.fill && !preset.mode) { try { var dr = JSON.parse(localStorage.getItem('seg-register-draft') || 'null'); if (dr) { st.f = dr; st.draft = true; } } catch (e) { /* no storage */ } }
+    if (preset.sample) {
+      st.bulk.file = { name: 'sample-new-joiners.xlsx' };
+      st.bulk.rows = validateBulk(D.bulkSample.rows.map(function (r) { var o = {}; BULK.forEach(function (c, i) { o[c] = r[i]; }); return { v: o, excluded: false }; }));
+      st.bulk.stage = 'review';
+      if (preset.edit != null) st.bulk.edit = preset.edit;
+      if (preset.done) submitBulk();
+    }
+    if (preset.fileErr) { st.bulk.file = { name: 'new-joiners-december.xlsx' }; st.bulk.err = { err: 'columns', missing: ['Staff Number', 'RSO/CCD', 'Team Leader'] }; }
+
+    function submitBulk() {
+      var ok = st.bulk.rows.filter(function (r) { return !r.excluded && !r.errs.length; });
+      st.bulk.batch = { ref: batchRef(ok), rows: ok, left: st.bulk.rows.length - ok.length };
+      st.bulk.stage = 'done';
+    }
+
+    // ---- small form parts
+    function hint(k) { return st.show && st.err && st.err[k] ? '<span class="field__hint field__hint--error">' + ic('alert-circle', 'icon icon--sm') + esc(st.err[k]) + '</span>' : ''; }
+    function lab(label, k, req) { return '<label class="field__label" for="rg-' + k + '">' + esc(label) + (req === false ? '' : '<span class="field__required">*</span>') + '</label>'; }
+    function bad(k) { return st.show && st.err && st.err[k] ? ' input--error' : ''; }
+    function fText(label, k, ph, type) {
+      return '<div class="field">' + lab(label, k) + '<label class="input' + bad(k) + '"><input class="input__control" id="rg-' + k + '" data-f="' + k + '" type="' + (type || 'text') + '" value="' + esc(st.f[k] || '') + '" placeholder="' + esc(ph || '') + '"' +
+        (st.show && st.err && st.err[k] ? ' aria-invalid="true"' : '') + '></label>' + hint(k) + '</div>';
+    }
+    function fSel(label, k, opts, ph, dis) {
+      var o = '<option value="">' + esc(ph) + '</option>' + opts.map(function (p) { p = typeof p === 'string' ? [p, p] : p; return '<option value="' + esc(p[0]) + '"' + (p[0] === st.f[k] ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('');
+      return '<div class="field">' + lab(label, k) + '<label class="input select select--native' + (st.f[k] ? ' select--set' : '') + bad(k) + (dis ? ' input--disabled' : '') + '"><select class="select__control" id="rg-' + k + '" data-f="' + k + '"' + (dis ? ' disabled' : '') + '>' + o + '</select>' +
+        ic('chevron-down', 'icon select__chevron') + '</label>' + hint(k) + '</div>';
+    }
+    function fRadio(label, k, opts) {
+      return '<div class="field"><span class="field__label" id="rg-' + k + '">' + esc(label) + '<span class="field__required">*</span></span><div class="radio-row" role="radiogroup" aria-labelledby="rg-' + k + '">' + opts.map(function (o) {
+        var on = st.f[k] === o;
+        return '<label class="check"><input class="u-sr-only" type="radio" name="rg-' + k + '" data-f="' + k + '" value="' + esc(o) + '"' + (on ? ' checked' : '') + '><span class="check__box check__box--radio' + (on ? ' check__box--checked' : '') + '">' + (on ? '<span class="check__dot"></span>' : '') + '</span><span class="check__label">' + esc(o) + '</span></label>';
+      }).join('') + '</div>' + hint(k) + '</div>';
+    }
+    function steps(names, cur) {
+      return '<ol class="steps">' + names.map(function (n, i) {
+        var c = i + 1 < cur ? ' steps__item--done' : i + 1 === cur ? ' steps__item--current' : '';
+        return (i ? '<li class="steps__sep" aria-hidden="true"></li>' : '') + '<li class="steps__item' + c + '"' + (i + 1 === cur ? ' aria-current="step"' : '') + '><span class="steps__num">' + (i + 1 < cur ? ic('check', 'icon icon--xs') : i + 1) + '</span>' + n + '</li>';
+      }).join('') + '</ol>';
+    }
+    function summaryBox() {
+      var f = st.f, m = mapTl(f.tl) || {}, d = function (x) { return x ? esc(x) : '—'; };
+      var rows = [['Name', d(f.name)], ['Role', d(f.role)], ['Call centre', d(f.centre)], ['Team leader', d(f.tl)], ['Family', d(m.family)], ['Unit lead', d(m.unitLead)],
+        ['Device', d(f.device)], ['Band', d(f.band)], ['Contract', d(f.contract)], ['Work mode', d(f.workMode)], ['Join date', f.join ? fmtDate(f.join) : '—']];
+      return card('Profile summary', '<div class="summary">' + rows.map(function (r) { return '<div class="summary__row"><span class="summary__key">' + r[0] + '</span><span class="summary__val">' + r[1] + '</span></div>'; }).join('') + '</div>',
+        { cls: 'span-4', actions: f.id ? '<span class="badge badge--brand badge--no-icon mono">' + esc(f.id.toUpperCase()) + '</span>' : '' });
+    }
+
+    // ---- individual
+    function individual() {
+      var f = st.f, body, foot;
+      if (st.step === 'done') {
+        return card(admin ? 'Staff record saved' : 'Sent for approval', empty('check-circle', admin ? f.name + ' is now in the workforce inventory.' : f.name + ' is waiting for Admin approval.',
+          'Reference REG-' + String(f.id).toUpperCase() + '. ' + (admin ? 'Logged in the audit log.' : 'Admin has been notified.'),
+          '<a class="btn btn--secondary" href="inventory.html">Back to inventory</a><button class="btn btn--primary" type="button" data-again>' + ic('users-plus') + 'Register another</button>'), { flush: true });
+      }
+      if (st.step === 1) {
+        var tlOpts = f.centre ? D.tls.filter(function (t) { return t.station === f.centre; }).map(function (t) { return [t.name, t.name + ' · ' + t.segment]; }) : [];
+        body = '<div class="form-section"><h3 class="form-section__title">Personal details</h3><div class="form-grid form-grid--2">' +
+          fText('Full name', 'name', 'e.g. Sila Muteti') + fText('Staff number', 'id', 'e.g. EK15502') + fText('Email', 'email', 'name@safaricom.co.ke', 'email') + fRadio('Gender', 'gender', DD.gender) +
+          fRadio('PLWD', 'plwd', DD.plwd) + fRadio('RSO/CCD', 'rso', DD.rso) + '</div></div>' +
+          (f.rso === 'Yes' ? '<div class="form-section"><h3 class="form-section__title">RSO/CCD location</h3><div class="form-grid form-grid--2">' +
+            fSel('Region', 'region', REGIONS, 'Select region') + fSel('Town', 'town', townsOf(f.region), f.region ? 'Select town' : 'Choose a region first', !f.region) + fText('Location', 'loc', 'e.g. Kasarani') + '</div></div>' : '') +
+          '<div class="form-section"><h3 class="form-section__title">Role and team</h3><div class="form-grid form-grid--2">' +
+          fSel('Role', 'role', D.roles, 'Select role') + fSel('Call centre', 'centre', D.centres, 'Select call centre') +
+          fSel('Team leader', 'tl', tlOpts, f.centre ? 'Select team leader' : 'Choose a call centre first', !f.centre) + '</div></div>';
+        foot = '<a class="btn btn--secondary" href="inventory.html">Cancel</a><span class="filter-bar__spacer"></span><button class="btn btn--secondary" type="button" data-draft>Save draft</button><button class="btn btn--primary" type="button" data-next>Next' + ic('arrow-right') + '</button>';
+      } else if (st.step === 2) {
+        var m = mapTl(f.tl), t = m.tl;
+        var tile = function (k, v, s) { return '<div class="map-tile"><span class="map-tile__key">' + k + '</span><span class="map-tile__val">' + esc(v || '—') + '</span><span class="map-tile__sub">' + s + '</span></div>'; };
+        body = '<div class="map-tl"><span class="avatar">' + initials(t.name) + '</span><div class="who__text"><span class="who__meta">Designated team leader</span><span class="who__name">' + esc(t.name) + '</span>' +
+          '<span class="who__meta">' + t.station + ' · ' + esc(t.segment) + ' · ' + t.agents + ' agents</span></div><span class="filter-bar__spacer"></span>' + badge('success', 'Auto-mapped from TL', 'check') + '</div>' +
+          (t.agents >= 15 ? alertBox('warning', 'alert-triangle', esc(t.name) + ' already has ' + t.agents + ' agents', 'Teams above 15 show on the dashboard. Pick another team leader in step 1 if needed.') : '') +
+          '<div class="map-grid">' + tile('Family', m.family, 'From the team leader') + tile('Unit lead', m.unitLead, 'Reports to ' + esc(m.bp) + ' (BP lead)') +
+          tile('Functional area', m.area, 'From the team leader') + tile('Team', m.team, 'Team leader\'s queue') + '</div>' +
+          '<p class="text-sm text-muted">Wrong family? Go back and pick another team leader.</p>';
+        foot = '<button class="btn btn--secondary" type="button" data-back>' + ic('chevron-left') + 'Back</button><span class="filter-bar__spacer"></span><button class="btn btn--primary" type="button" data-next>Next' + ic('arrow-right') + '</button>';
+      } else {
+        body = '<div class="form-grid form-grid--2">' + fRadio('Device', 'device', DD.device) + fSel('Initial status', 'status', DD.status, 'Select status') +
+          fRadio('Band', 'band', DD.band) + fRadio('Contract', 'contract', DD.contract) + fRadio('Work mode', 'workMode', DD.workMode) + fText('Join date', 'join', '', 'date') + '</div>' +
+          (admin ? '' : '<p class="text-sm text-muted">Admin approves new staff records before they show in the inventory.</p>');
+        foot = '<button class="btn btn--secondary" type="button" data-back>' + ic('chevron-left') + 'Back</button><span class="filter-bar__spacer"></span><button class="btn btn--primary" type="button" data-save>' + ic('check') + (admin ? 'Save staff record' : 'Submit for approval') + '</button>';
+      }
+      var titles = { 1: ['Staff details', 'All fields are required.'], 2: ['Family mapping', 'Filled in from the team leader.'], 3: ['Device and contract', 'Last step.'] }[st.step];
+      var errs = st.show && st.err ? Object.keys(st.err).length : 0;
+      return '<div class="grid-dash"><section class="card span-8"><div class="card__header card__header--rule"><div class="card__titles">' + steps(['Details', 'Family mapping', 'Device and contract'], st.step) + '</div></div>' +
+        '<div class="card__body stack stack--6"><div class="card__titles"><h2 class="card__title">' + titles[0] + '</h2><p class="card__subtitle">' + titles[1] + '</p></div>' +
+        (errs ? alertBox('error', 'alert-circle', 'Fix ' + errs + (errs === 1 ? ' field' : ' fields') + ' to continue', 'They are marked below.') : '') +
+        (st.draft && st.step === 1 ? '<div class="alert alert--info" role="status">' + ic('info') + '<div class="alert__body"><span class="alert__title">Draft restored</span><div class="alert__actions"><button class="btn btn--link btn--sm" type="button" data-discard>Start over</button></div></div></div>' : '') +
+        body + '</div><div class="card__footer row row--3">' + foot + '</div></section>' + summaryBox() + '</div>';
+    }
+
+    // ---- bulk
+    function bulk() {
+      var b = st.bulk;
+      if (b.stage === 'done') {
+        var bt = b.batch;
+        var tb = table(['Record', 'Staff', 'Team leader', 'Family', 'Status'], bt.rows.map(function (r, i) {
+          return ['<span class="mono">' + bt.ref + '-' + ('0' + (i + 1)).slice(-2) + '</span>', '<span class="who__name">' + esc(r.v['Full Name']) + '</span><span class="table__sub">' + esc(r.v['Staff Number'].toUpperCase()) + '</span>',
+            esc(r.v['Team Leader']), esc(r.map.family), admin ? badge('success', 'Active', 'check') : badge('warning', 'Pending approval', 'clock')];
+        }), { fit: true });
+        return steps(['Upload', 'Review', 'Submit'], 4) +
+          alertBox('success', 'check-circle', 'Batch ' + bt.ref + (admin ? ' saved' : ' sent for approval'), bt.rows.length + ' records ' + (admin ? 'added to the inventory.' : 'are pending onboarding. Admin has been notified.') + (bt.left ? ' ' + bt.left + ' rows were left out.' : '')) +
+          card('Onboarding batch ' + bt.ref, '<div class="card--table">' + tb + '</div>', { flush: true, sub: bt.rows.length + ' records · submitted ' + fmtDate(D.today),
+            actions: '<button class="btn btn--secondary btn--sm" type="button" data-restart>' + ic('upload') + 'Upload another file</button><a class="btn btn--primary btn--sm" href="inventory.html">Back to inventory</a>' });
+      }
+      if (b.stage === 'upload') {
+        var e = b.err, msg = !e ? '' : e.err === 'format' ? ['Use an .xlsx or .csv file', b.file.name + ' is not a spreadsheet.'] : e.err === 'columns' ? ['Missing columns', b.file.name + ' has no ' + e.missing.join(', ') + '. Use the template.'] :
+          e.err === 'empty' ? ['No staff rows', b.file.name + ' has headings but no rows.'] : e.err === 'size' ? ['Too many rows', 'Upload up to 500 rows at a time. This file has ' + e.n + '.'] : ['Could not read the file', 'Save it again as .xlsx and retry.'];
+        return steps(['Upload', 'Review', 'Submit'], 1) + (msg ? alertBox('error', 'alert-circle', msg[0], msg[1]) : '') +
+          '<div class="grid-dash"><section class="card span-8"><div class="card__header"><div class="card__titles"><h2 class="card__title">Upload spreadsheet</h2><p class="card__subtitle">One row per person, with the template\'s columns.</p></div></div><div class="card__body">' +
+          '<label class="dropzone' + (b.busy ? ' dropzone--busy' : '') + '" data-drop><input class="u-sr-only" type="file" accept=".xlsx,.csv" data-file><span class="empty-state__icon">' + ic('upload') + '</span>' +
+          '<span class="dropzone__title">' + (b.busy ? 'Reading ' + esc(b.file.name) + '…' : 'Drop a file here or <span class="dropzone__link">browse</span>') + '</span><span class="dropzone__hint">.xlsx or .csv, up to 500 rows</span></label>' +
+          '<div class="row row--3 row--wrap" style="margin-top:16px"><a class="btn btn--secondary btn--sm" href="../../assets/templates/staff-register-template.xlsx" download>' + ic('download') + 'Template (.xlsx)</a>' +
+          '<a class="btn btn--ghost btn--sm" href="../../assets/templates/sample-new-joiners.xlsx" download>' + ic('file-text') + 'Sample file</a></div></div></section>' +
+          card('What we check', '<ul class="checks">' + ['File is .xlsx or .csv', 'Every required column is there', 'Values match the dropdowns', 'No duplicate staff numbers or emails', 'Team leader works in the call centre'].map(function (x) {
+            return '<li>' + ic('check', 'icon icon--sm') + x + '</li>'; }).join('') + '</ul><p class="text-sm text-muted" style="margin-top:12px">Family, team, unit lead and BP lead come from the team leader.</p>', { cls: 'span-4' }) + '</div>';
+      }
+      var rows = b.rows, ready = rows.filter(function (r) { return !r.excluded && !r.errs.length; }), bad = rows.filter(function (r) { return !r.excluded && r.errs.length; }), ex = rows.filter(function (r) { return r.excluded; });
+      var view = { all: rows, errors: bad, ready: ready, excluded: ex }[b.view];
+      var seg = '<div class="segmented" role="group" aria-label="Show rows">' + [['all', 'All', rows.length], ['errors', 'Errors', bad.length], ['ready', 'Ready', ready.length], ['excluded', 'Excluded', ex.length]].map(function (x) {
+        return '<button class="segmented__item' + (b.view === x[0] ? ' segmented__item--active' : '') + '" type="button" data-bview="' + x[0] + '"' + (b.view === x[0] ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + ' (' + x[2] + ')</button>'; }).join('') + '</div>';
+      var tb = table(['Row', 'Staff', 'Role and centre', 'Mapped from team leader', 'Check', ''], view.map(function (r) {
+        var i = rows.indexOf(r), v = r.v, m = r.map;
+        var chk = r.excluded ? badge('neutral', 'Excluded') : r.errs.length ? badge('error', r.errs.length + (r.errs.length === 1 ? ' error' : ' errors'), 'alert-circle') + '<ul class="row-errs">' + r.errs.map(function (e) { return '<li>' + esc(e.m) + '</li>'; }).join('') + '</ul>' : badge('success', 'Ready', 'check');
+        return { cls: r.excluded ? 'table__row--muted' : r.errs.length ? 'table__row--error' : '', cells: [String(i + 2),
+          '<span class="who__name">' + esc(v['Full Name'] || '—') + '</span><span class="table__sub">' + esc(v['Staff Number'] || 'No staff number') + '</span>',
+          '<span class="who__name">' + esc(v.Role || '—') + '</span><span class="table__sub">' + esc(v['Call Centre'] || '—') + ' · ' + esc(v['Work Mode'] || '—') + '</span>',
+          m ? '<span class="who__name">' + esc(v['Team Leader']) + '</span><span class="table__sub">' + esc(m.family) + ' · ' + esc(m.team) + ' · UL ' + esc(m.unitLead) + ' · BP ' + esc(m.bp) + '</span>' : '<span class="text-muted">' + esc(v['Team Leader'] || 'No team leader') + '</span>',
+          chk, '<div class="row row--2" style="justify-content:flex-end">' + (r.errs.length && !r.excluded ? '<button class="btn btn--secondary btn--sm" type="button" data-fix="' + i + '">Fix</button>' : '') +
+            '<button class="btn btn--ghost btn--sm" type="button" data-excl="' + i + '">' + (r.excluded ? 'Include' : 'Exclude') + '</button></div>'] };
+      }), { fit: true, tdCls: { 3: 'table__td--wrap', 4: 'table__td--wrap', 5: 'table__td--action' } });
+      return steps(['Upload', 'Review', 'Submit'], 2) +
+        '<div class="kpi-grid kpi-grid--4">' + kpi('Rows in file', rows.length, esc(b.file.name)) + kpi('Ready', ready.length, 'Will be submitted') + kpi('With errors', bad.length, bad.length ? 'Fix or exclude' : 'None') + kpi('Excluded', ex.length, 'Left out of the batch') + '</div>' +
+        card('Review rows', (view.length ? '<div class="card--table">' + tb + '</div>' : empty('check-circle', 'Nothing here', 'Choose another view.')),
+          { flush: true, sub: 'Rows with errors are not submitted.', actions: seg }) +
+        '<div class="row row--3 row--wrap"><button class="btn btn--secondary" type="button" data-restart>' + ic('upload') + 'Upload another file</button><span class="filter-bar__spacer"></span>' +
+        (bad.length ? '<span class="text-sm text-muted">' + bad.length + (bad.length === 1 ? ' row has' : ' rows have') + ' errors and will be left out.</span>' : '') +
+        '<button class="btn btn--primary" type="button" data-submit' + (ready.length ? '' : ' disabled') + '>' + (admin ? 'Save ' : 'Submit ') + ready.length + ' records</button></div>' + fixModal();
+    }
+    function fixModal() {
+      var b = st.bulk; if (b.edit == null) return '';
+      var r = b.rows[b.edit], ef = {}; r.errs.forEach(function (e) { ef[e.c] = e.m; });
+      var lists = { Gender: DD.gender, PLWD: DD.plwd, 'RSO/CCD': DD.rso, Region: REGIONS, Role: D.roles, 'Call Centre': D.centres, Device: DD.device, Band: DD.band, Contract: DD.contract, 'Work Mode': DD.workMode, 'Initial Status': DD.status,
+        'Team Leader': D.tls.filter(function (t) { return !r.v['Call Centre'] || t.station === r.v['Call Centre']; }).map(function (t) { return t.name; }) };
+      var flds = BULK.map(function (c) {
+        var v = r.v[c] || '', e = ef[c], id = 'fx-' + BULK.indexOf(c);
+        var ctl = lists[c] ? '<label class="input select select--native' + (v ? ' select--set' : '') + (e ? ' input--error' : '') + '"><select class="select__control" id="' + id + '" data-fx="' + esc(c) + '"><option value="">Select</option>' +
+          (lists[c].indexOf(v) < 0 && v ? '<option value="' + esc(v) + '" selected>' + esc(v) + '</option>' : '') + lists[c].map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + ic('chevron-down', 'icon select__chevron') + '</label>'
+          : '<label class="input' + (e ? ' input--error' : '') + '"><input class="input__control" id="' + id + '" data-fx="' + esc(c) + '" value="' + esc(v) + '"></label>';
+        return '<div class="field"><label class="field__label" for="' + id + '">' + esc(c) + '</label>' + ctl + (e ? '<span class="field__hint field__hint--error">' + ic('alert-circle', 'icon icon--sm') + esc(e) + '</span>' : '') + '</div>';
+      }).join('');
+      return '<div class="modal-overlay modal-overlay--top"><div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="fx-title"><div class="modal__header"><span class="modal__icon modal__icon--error">' + ic('alert-circle') + '</span>' +
+        '<div class="modal__titles"><h2 class="modal__title" id="fx-title">Fix row ' + (b.edit + 2) + '</h2><p class="modal__text">' + esc(r.v['Full Name'] || 'Unnamed') + ' · ' + r.errs.length + (r.errs.length === 1 ? ' error' : ' errors') + '</p></div>' +
+        '<button class="btn btn--ghost btn--icon-only btn--sm modal__close" type="button" data-fxcancel aria-label="Close">' + ic('x') + '</button></div><div class="modal__body"><div class="form-grid">' + flds + '</div></div>' +
+        '<div class="modal__footer"><button class="btn btn--secondary" type="button" data-fxcancel>Cancel</button><button class="btn btn--primary" type="button" data-fxsave>Save row</button></div></div></div>';
+    }
+
+    function render() {
+      var keep = document.activeElement && document.activeElement.id;
+      var tabs = '<div class="segmented" role="group" aria-label="Registration type"><button class="segmented__item' + (st.mode === 'individual' ? ' segmented__item--active' : '') + '" type="button" data-mode="individual" aria-pressed="' + (st.mode === 'individual') + '">' + ic('user') + 'Individual</button>' +
+        '<button class="segmented__item' + (st.mode === 'bulk' ? ' segmented__item--active' : '') + '" type="button" data-mode="bulk" aria-pressed="' + (st.mode === 'bulk') + '">' + ic('users') + 'Bulk upload</button></div>';
+      el.innerHTML = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">Workforce inventory</a>' + ic('chevron-right') + '<span aria-current="page">Register staff</span></nav>' +
+        '<div class="page-header"><div class="page-header__titles"><h1 class="page-title">Register staff</h1><p class="page-subtitle">' + (st.mode === 'bulk' ? 'Upload many new staff from a spreadsheet.' : 'Add one new staff member.') + '</p></div><div class="page-header__actions">' + tabs + '</div></div>' +
+        (st.mode === 'bulk' ? bulk() : individual());
+      if (keep && document.getElementById(keep)) document.getElementById(keep).focus();
+    }
+    function readFile(file) {
+      var b = st.bulk; b.file = { name: file.name }; b.err = null;
+      if (!/\.(xlsx|csv)$/i.test(file.name)) { b.err = { err: 'format' }; render(); return; }
+      b.busy = true; render();
+      var done = function (raw) {
+        b.busy = false; var t = tableFromRows(raw);
+        if (t.err) { b.err = t; render(); return; }
+        b.rows = validateBulk(t.rows); b.stage = 'review'; b.view = 'all'; render();
+      };
+      var fail = function () { b.busy = false; b.err = { err: 'read' }; render(); };
+      if (/\.csv$/i.test(file.name)) file.text().then(function (t) { done(parseCsv(t.replace(/^﻿/, ''))); }, fail);
+      else file.arrayBuffer().then(parseXlsx).then(done, fail);
+    }
+
+    el.addEventListener('input', function (e) {
+      var k = e.target.getAttribute('data-f'); if (!k || e.target.tagName !== 'INPUT' || e.target.type === 'radio') return;
+      st.f[k] = e.target.value;
+      if (st.show && st.err && st.err[k]) { var ne = checkStep(st.f, st.step); if (!ne[k]) { delete st.err[k]; var fl = e.target.closest('.field'); fl.querySelector('.input').classList.remove('input--error'); var h = fl.querySelector('.field__hint--error'); if (h) h.remove(); } }
+    });
+    el.addEventListener('change', function (e) {
+      var t = e.target, k = t.getAttribute('data-f');
+      if (t.hasAttribute('data-file')) { if (t.files[0]) readFile(t.files[0]); return; }
+      if (t.hasAttribute('data-fx')) { st.bulk.rows[st.bulk.edit].v[t.getAttribute('data-fx')] = t.value; return; }
+      if (!k) return;
+      st.f[k] = t.value;
+      if (k === 'centre') st.f.tl = '';
+      if (k === 'region') st.f.town = '';
+      if (k === 'rso' && t.value === 'No') { st.f.region = st.f.town = st.f.loc = ''; }
+      if (st.show) st.err = checkStep(st.f, st.step);
+      if (t.type !== 'text' && t.type !== 'email' && t.type !== 'date') render();
+      else document.querySelector('.card.span-4') && (document.querySelector('.card.span-4').outerHTML = summaryBox());
+    });
+    el.addEventListener('click', function (e) {
+      var a = e.target.closest('button'); if (!a || a.disabled) return;
+      if (a.hasAttribute('data-mode')) { st.mode = a.getAttribute('data-mode'); render(); return; }
+      if (a.hasAttribute('data-next') || a.hasAttribute('data-save')) {
+        st.err = checkStep(st.f, st.step);
+        if (Object.keys(st.err).length) { st.show = true; render(); var first = el.querySelector('[aria-invalid="true"], .input--error select, .field__hint--error'); if (first && first.focus) first.focus(); return; }
+        st.show = false; st.f.id = st.f.id && st.f.id.toUpperCase();
+        if (a.hasAttribute('data-save')) { st.step = 'done'; try { localStorage.removeItem('seg-register-draft'); } catch (x) { /* ignore */ } toast(admin ? 'Staff record saved' : 'Sent for approval', admin ? st.f.name + ' added.' : 'Admin has been notified.'); }
+        else st.step += 1;
+        render(); window.scrollTo(0, 0); return;
+      }
+      if (a.hasAttribute('data-back')) { st.step -= 1; st.show = false; render(); return; }
+      if (a.hasAttribute('data-draft')) { try { localStorage.setItem('seg-register-draft', JSON.stringify(st.f)); } catch (x) { /* ignore */ } toast('Draft saved', 'It reopens when you come back to this page.'); return; }
+      if (a.hasAttribute('data-discard')) { try { localStorage.removeItem('seg-register-draft'); } catch (x) { /* ignore */ } st.f = {}; st.draft = false; render(); return; }
+      if (a.hasAttribute('data-again')) { st.f = {}; st.step = 1; st.show = false; render(); return; }
+      if (a.hasAttribute('data-bview')) { st.bulk.view = a.getAttribute('data-bview'); render(); return; }
+      if (a.hasAttribute('data-excl')) { var r = st.bulk.rows[+a.getAttribute('data-excl')]; r.excluded = !r.excluded; validateBulk(st.bulk.rows); render(); return; }
+      if (a.hasAttribute('data-fix')) { st.bulk.edit = +a.getAttribute('data-fix'); st.bulk.snap = JSON.stringify(st.bulk.rows[st.bulk.edit].v); render(); var f1 = el.querySelector('.modal .input--error .input__control, .modal .input--error select'); if (f1) f1.focus(); return; }
+      if (a.hasAttribute('data-fxcancel')) { if (st.bulk.snap) st.bulk.rows[st.bulk.edit].v = JSON.parse(st.bulk.snap); st.bulk.edit = null; render(); return; }
+      if (a.hasAttribute('data-fxsave')) {
+        el.querySelectorAll('[data-fx]').forEach(function (x) { st.bulk.rows[st.bulk.edit].v[x.getAttribute('data-fx')] = x.value.trim(); });
+        var row = st.bulk.edit; validateBulk(st.bulk.rows); st.bulk.edit = null; render();
+        var rr = st.bulk.rows[row]; toast(rr.errs.length ? 'Row ' + (row + 2) + ' still has errors' : 'Row ' + (row + 2) + ' is ready', rr.errs.length ? rr.errs[0].m : rr.v['Full Name'] + ' will be submitted.'); return;
+      }
+      if (a.hasAttribute('data-restart')) { st.bulk = { stage: 'upload', rows: null, file: null, err: null, view: 'all', edit: null }; render(); return; }
+      if (a.hasAttribute('data-submit')) { submitBulk(); render(); window.scrollTo(0, 0); toast(admin ? 'Batch saved' : 'Batch sent for approval', st.bulk.batch.ref + ' · ' + (admin ? 'records added.' : 'Admin has been notified.')); return; }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.bulk.edit != null) { el.querySelector('[data-fxcancel]').click(); } });
+    el.addEventListener('dragover', function (e) { var d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('dropzone--over'); } });
+    el.addEventListener('dragleave', function (e) { var d = e.target.closest('[data-drop]'); if (d) d.classList.remove('dropzone--over'); });
+    el.addEventListener('drop', function (e) { var d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); } });
+    if (st.show) st.err = checkStep(st.f, st.step === 'done' ? 3 : st.step);
+    render();
+  }
+
   // ------------------------------------------------------------------ boot
   function boot() {
     document.querySelectorAll('[data-view]').forEach(function (el) {
@@ -998,6 +1426,7 @@
       else if (v === 'movements') movements(el, preset);
       else if (v === 'findstaff') findStaff(el, preset);
       else if (v === 'profile') profile(el, preset, el.getAttribute('data-tab') || 'overview');
+      else if (v === 'register') register(el, preset);
     });
   }
   window.SEG_VIEWS = { population: population, asOf: asOf, reportData: reportData, REPORTS: REPORTS };

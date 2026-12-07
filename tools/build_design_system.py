@@ -281,7 +281,7 @@ def build():
 
     # ---- Profile
     out.append(section("Profile header, facts & reporting line", f'<div class="stack stack--6">{sp.profile_head("wfm")}{sp.p_role("wfm")}</div>',
-                       "The profile header carries identity, status, key facts and the two main actions. The reporting line runs from Head of Department to the person."))
+                       "The profile header carries identity, status, key facts and the two main actions. The reporting line runs from the Care Operations Lead to the person."))
 
     # ---- History
     out.append(section("Snapshot swimlanes & movement timeline", f'<div class="stack stack--6">{sp.p_history("wfm")}</div>',
@@ -297,7 +297,7 @@ def build():
 
     # ---- Org + permission matrix
     out.append(section("Org structure", f'<div class="stack stack--6">{sd.org()}</div>',
-                       "Head of Department, then functional areas with their lead and teams. Below it, headcount by location."))
+                       "Care Operations Lead, then functional areas with their lead and teams. Below it, headcount by location."))
     matrix = re.search(r'<section class="card">.*</section>', so.access_page("roles"), re.S).group(0)
     out.append(section("Permission matrix", matrix,
                        "Capabilities by role. Planned roles are muted and labelled Planned, so the access rules can be agreed before their screens exist."))

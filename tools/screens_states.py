@@ -105,19 +105,6 @@ def shared(role, group):
     write(group, f"{role}/profile--submit-failed.html", "Profile · Edit · Save failed", "Server error, edits kept",
           in_body(edit, "drawer__body", fail))
 
-    # register staff: duplicate staff number, non-Safaricom email, missing gender
-    reg = read(f"{role}/inventory--register.html")
-    h = sub(reg, field("Full name", text_input("e.g. Samuel Kipchoge", True), req=True),
-            field("Full name", text_input("Samuel Kipchoge"), req=True))
-    h = sub(h, field("Staff number", text_input("e.g. EK14521", True), req=True),
-            bad_field("Staff number", text_input("EK10408"), "EK10408 already belongs to Jane Amina Mutua."))
-    h = sub(h, field("Email", text_input("name@safaricom.co.ke", True), req=True),
-            bad_field("Email", text_input("samuel.kipchoge@gmail.com"), "Use a Safaricom email address."))
-    h = sub(h, field("Gender", select("Select", placeholder=True), req=True),
-            bad_field("Gender", select("Select", placeholder=True), "Choose an option."))
-    write(group, f"{role}/inventory--register-invalid.html", "Inventory · Register staff · Fix errors", "Duplicate staff number",
-          in_body(h, "drawer__body", form_alert(3)))
-
     # bulk update where one person already has a change waiting
     partial = (toast("warning", "alert-triangle", "2 of 3 moves saved", "Arthur already has a change waiting (CR-1186). Decide that one first.")
                if role == "admin" else
