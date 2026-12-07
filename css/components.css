@@ -6,6 +6,8 @@
 /* ---------- Base --------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+/* Reserve the scrollbar space on every page, so short and long pages line up the same. */
+html { scrollbar-gutter: stable; }
 body {
   font-family: var(--font-family);
   font-size: var(--text-md-size);
