@@ -62,7 +62,13 @@
 {
 "group": "WFM Analyst",
 "file": "wfm/dashboard--team-leaders.html",
-"label": "Dashboard \u00b7 Team leaders (TL's Data)",
+"label": "Dashboard \u00b7 Team leaders",
+"note": "Tab"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/dashboard--unit-leads.html",
+"label": "Dashboard \u00b7 Unit leads",
 "note": "Tab"
 },
 {
@@ -75,7 +81,7 @@
 "group": "WFM Analyst",
 "file": "wfm/dashboard--filtered.html",
 "label": "Dashboard \u00b7 Filtered",
-"note": "Digital Care, Available"
+"note": "Social Media Care, Available"
 },
 {
 "group": "WFM Analyst",
@@ -123,7 +129,7 @@
 "group": "WFM Analyst",
 "file": "wfm/inventory--filtered.html",
 "label": "Inventory \u00b7 Filtered",
-"note": "Digital Care, Available"
+"note": "Social Media Care, Available"
 },
 {
 "group": "WFM Analyst",
@@ -157,9 +163,75 @@
 },
 {
 "group": "WFM Analyst",
-"file": "wfm/inventory--register.html",
-"label": "Inventory \u00b7 Register staff",
-"note": "Side drawer"
+"file": "wfm/register.html",
+"label": "Register staff \u00b7 Individual \u00b7 Details",
+"note": "Step 1 of 3, empty"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--rso.html",
+"label": "Register staff \u00b7 Individual \u00b7 RSO/CCD",
+"note": "RSO/CCD Yes shows region, town, location; TLs for JCC"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--invalid.html",
+"label": "Register staff \u00b7 Individual \u00b7 Fix errors",
+"note": "Duplicate staff number, wrong email, missing fields"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--step2.html",
+"label": "Register staff \u00b7 Individual \u00b7 Family mapping",
+"note": "Step 2 of 3, mapped from the team leader"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--step3.html",
+"label": "Register staff \u00b7 Individual \u00b7 Device and contract",
+"note": "Step 3 of 3 with summary"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--done.html",
+"label": "Register staff \u00b7 Individual \u00b7 Done",
+"note": "Saved or sent for approval"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Upload",
+"note": "Drop zone, template"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk-file-error.html",
+"label": "Register staff \u00b7 Bulk \u00b7 File rejected",
+"note": "Missing columns"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk-review.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Review rows",
+"note": "12 rows, 6 with errors"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk-errors.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Errors only",
+"note": "Filtered to rows with errors"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk-fix.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Fix a row",
+"note": "Edit row with an invalid gender"
+},
+{
+"group": "WFM Analyst",
+"file": "wfm/register--bulk-done.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Batch submitted",
+"note": "Batch reference, records pending"
 },
 {
 "group": "WFM Analyst",
@@ -301,12 +373,6 @@
 },
 {
 "group": "WFM Analyst",
-"file": "wfm/inventory--register-invalid.html",
-"label": "Inventory \u00b7 Register staff \u00b7 Fix errors",
-"note": "Duplicate staff number"
-},
-{
-"group": "WFM Analyst",
 "file": "wfm/inventory--bulk-partial.html",
 "label": "Inventory \u00b7 Bulk update \u00b7 Partly done",
 "note": "One person skipped"
@@ -392,7 +458,13 @@
 {
 "group": "Admin",
 "file": "admin/dashboard--team-leaders.html",
-"label": "Dashboard \u00b7 Team leaders (TL's Data)",
+"label": "Dashboard \u00b7 Team leaders",
+"note": "Tab"
+},
+{
+"group": "Admin",
+"file": "admin/dashboard--unit-leads.html",
+"label": "Dashboard \u00b7 Unit leads",
 "note": "Tab"
 },
 {
@@ -405,7 +477,7 @@
 "group": "Admin",
 "file": "admin/dashboard--filtered.html",
 "label": "Dashboard \u00b7 Filtered",
-"note": "Digital Care, Available"
+"note": "Social Media Care, Available"
 },
 {
 "group": "Admin",
@@ -453,7 +525,7 @@
 "group": "Admin",
 "file": "admin/inventory--filtered.html",
 "label": "Inventory \u00b7 Filtered",
-"note": "Digital Care, Available"
+"note": "Social Media Care, Available"
 },
 {
 "group": "Admin",
@@ -487,9 +559,75 @@
 },
 {
 "group": "Admin",
-"file": "admin/inventory--register.html",
-"label": "Inventory \u00b7 Register staff",
-"note": "Side drawer"
+"file": "admin/register.html",
+"label": "Register staff \u00b7 Individual \u00b7 Details",
+"note": "Step 1 of 3, empty"
+},
+{
+"group": "Admin",
+"file": "admin/register--rso.html",
+"label": "Register staff \u00b7 Individual \u00b7 RSO/CCD",
+"note": "RSO/CCD Yes shows region, town, location; TLs for JCC"
+},
+{
+"group": "Admin",
+"file": "admin/register--invalid.html",
+"label": "Register staff \u00b7 Individual \u00b7 Fix errors",
+"note": "Duplicate staff number, wrong email, missing fields"
+},
+{
+"group": "Admin",
+"file": "admin/register--step2.html",
+"label": "Register staff \u00b7 Individual \u00b7 Family mapping",
+"note": "Step 2 of 3, mapped from the team leader"
+},
+{
+"group": "Admin",
+"file": "admin/register--step3.html",
+"label": "Register staff \u00b7 Individual \u00b7 Device and contract",
+"note": "Step 3 of 3 with summary"
+},
+{
+"group": "Admin",
+"file": "admin/register--done.html",
+"label": "Register staff \u00b7 Individual \u00b7 Done",
+"note": "Saved or sent for approval"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Upload",
+"note": "Drop zone, template"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk-file-error.html",
+"label": "Register staff \u00b7 Bulk \u00b7 File rejected",
+"note": "Missing columns"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk-review.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Review rows",
+"note": "12 rows, 6 with errors"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk-errors.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Errors only",
+"note": "Filtered to rows with errors"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk-fix.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Fix a row",
+"note": "Edit row with an invalid gender"
+},
+{
+"group": "Admin",
+"file": "admin/register--bulk-done.html",
+"label": "Register staff \u00b7 Bulk \u00b7 Batch submitted",
+"note": "Batch reference, records pending"
 },
 {
 "group": "Admin",
@@ -658,12 +796,6 @@
 "file": "admin/profile--submit-failed.html",
 "label": "Profile \u00b7 Edit \u00b7 Save failed",
 "note": "Server error, edits kept"
-},
-{
-"group": "Admin",
-"file": "admin/inventory--register-invalid.html",
-"label": "Inventory \u00b7 Register staff \u00b7 Fix errors",
-"note": "Duplicate staff number"
 },
 {
 "group": "Admin",

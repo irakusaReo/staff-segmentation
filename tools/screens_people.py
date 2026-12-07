@@ -56,7 +56,7 @@ def inv_toolbar(filtered=False, count_=10, search=""):
            f'<span class="toolbar__count"><strong>{count_}</strong> of 10 staff</span></div>')
     if filtered:
         bar += (f'<div class="row row--2 row--wrap"><span class="chip-row__label">Filtered by</span>'
-                f'{chip("Functional area: Digital Care")}{chip("Status: Active")}'
+                f'{chip("Family: Social Media Care")}{chip("Status: Active")}'
                 f'<a class="btn btn--link btn--sm" href="inventory.html">Clear all</a></div>')
     return bar + '</div>'
 
@@ -92,7 +92,7 @@ def inv_table(rows, selected=(), all_checked=False):
 
 
 INV_PRESETS = {
-    "filtered": {"family": "Digital Care", "status": "Available"},
+    "filtered": {"family": "Social Media Care", "status": "Available"},
     "filters": {"open": True, "pip": "Yes"},
     "no-results": {"q": "Wanjiru"},
 }
@@ -112,7 +112,7 @@ def inv_view(state):
 def inv_page(role, state="default"):
     actions = (f'<a class="btn btn--secondary" href="#">{icon("upload")}Import CSV</a>'
                f'<a class="btn btn--secondary" href="#" data-export="inventory">{icon("download")}Export</a>'
-               f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}Register staff</a>')
+               f'<a class="btn btn--primary" href="register.html">{icon("users-plus")}Register staff</a>')
     ph = page_header("Workforce inventory", "Every CX staff record. Select people to reshuffle or update them.", actions)
     selected, overlay = SELECTED, ""
     body = ph
@@ -138,23 +138,6 @@ def inv_page(role, state="default"):
     if state == "bulk-done":
         overlay = (toast("success", "check-circle", "3 moves saved", "Applied on 01 Dec 2026 and logged in the audit log.") if is_admin(role)
                    else toast("success", "check-circle", "3 changes sent for approval", "You can follow them in My change requests."))
-    if state == "register":
-        b = ('<div class="form-section"><h3 class="form-section__title">Personal details</h3><div class="form-grid form-grid--2">'
-             + field("Full name", text_input("e.g. Samuel Kipchoge", True), req=True) + field("Staff number", text_input("e.g. EK14521", True), req=True)
-             + field("Email", text_input("name@safaricom.co.ke", True), req=True) + field("Gender", select("Select", placeholder=True), req=True)
-             + field("Residing town", text_input("e.g. Nairobi", True)) + field("Person living with disability", select("No"))
-             + '</div></div><div class="form-section"><h3 class="form-section__title">Role and placement</h3><div class="form-grid form-grid--2">'
-             + field("Functional area", select("Digital Care"), req=True) + field("Team", select("Social Media"), req=True)
-             + field("Role", select("Customer Experience Executive"), req=True) + field("Band", select("G"), req=True)
-             + field("Team leader", select("Peter Ndwiga Njeru"), req=True) + field("Contract", select("FTE"), req=True)
-             + field("Core skill", select("Social Media Sentiment Analysis"), req=True) + field("Start date", datefield("01 Dec 2026"), req=True)
-             + '</div></div><div class="form-section"><h3 class="form-section__title">Location and equipment</h3><div class="form-grid form-grid--2">'
-             + field("Call centre", select("JCC"), req=True) + field("Work mode", select("WFO"), req=True)
-             + field("Device", select("Laptop")) + field("Internet", select("FTTH"))
-             + '</div></div>' + governance_note(role))
-        f = (f'<a class="btn btn--secondary" href="inventory.html">Cancel</a>'
-             f'<a class="btn btn--primary" href="inventory.html">{"Register staff" if is_admin(role) else "Submit for approval"}</a>')
-        overlay = drawer("Register staff", "Add a new CX staff member. Fields marked * are required.", b, f)
     return app_page(role, "Workforce inventory", "inventory", body, overlay)
 
 
@@ -200,7 +183,7 @@ def p_role(role):
     s = JANE
     cur = dl([("Functional area (tribe)", s["area"]), ("Team", s["team"]), ("Role", s["role"]), ("Role level", LEVELS[0]),
               ("Family segment", "Strikers: Care Workforce"), ("Core skill", s["skill"])])
-    chain = [("HO", "Hellen Omwamba", "Head of Department"), ("DL", "David Kiprop Limo", "BP Lead"),
+    chain = [("HO", "Hellen Omwamba", "Care Operations Lead"), ("DL", "David Kiprop Limo", "BP Lead"),
              ("MK", "Mary Wambui Kimani", "Unit Lead (Chapter Lead)"), ("PN", "Peter Ndwiga Njeru", "Team Leader · substantive"),
              (s["initials"], s["name"], "This person")]
     ch = '<ol class="chain">' + "".join(
@@ -303,16 +286,40 @@ def profile_page(role, tab="overview", state=None):
     return app_page(role, JANE["name"], "inventory", body, overlay)
 
 
+# ------------------------------------------------------------------ register staff (its own page; js/views.js register())
+REGISTER_PAGES = [
+    ("register.html", "Individual · Details", "Step 1 of 3, empty", {}),
+    ("register--rso.html", "Individual · RSO/CCD", "RSO/CCD Yes shows region, town, location; TLs for JCC", {"fill": "demo"}),
+    ("register--invalid.html", "Individual · Fix errors", "Duplicate staff number, wrong email, missing fields", {"fill": "invalid", "showErr": True}),
+    ("register--step2.html", "Individual · Family mapping", "Step 2 of 3, mapped from the team leader", {"fill": "demo", "step": 2}),
+    ("register--step3.html", "Individual · Device and contract", "Step 3 of 3 with summary", {"fill": "demo", "step": 3}),
+    ("register--done.html", "Individual · Done", "Saved or sent for approval", {"fill": "demo", "step": "done"}),
+    ("register--bulk.html", "Bulk · Upload", "Drop zone, template", {"mode": "bulk"}),
+    ("register--bulk-file-error.html", "Bulk · File rejected", "Missing columns", {"mode": "bulk", "fileErr": True}),
+    ("register--bulk-review.html", "Bulk · Review rows", "12 rows, 6 with errors", {"mode": "bulk", "sample": True}),
+    ("register--bulk-errors.html", "Bulk · Errors only", "Filtered to rows with errors", {"mode": "bulk", "sample": True, "view": "errors"}),
+    ("register--bulk-fix.html", "Bulk · Fix a row", "Edit row with an invalid gender", {"mode": "bulk", "sample": True, "edit": 9}),
+    ("register--bulk-done.html", "Bulk · Batch submitted", "Batch reference, records pending", {"mode": "bulk", "sample": True, "done": True}),
+]
+
+
+def register_page(role, preset):
+    import json
+    p = json.dumps(dict(preset, admin=is_admin(role)))
+    return app_page(role, "Register staff", "inventory", f"<div data-view=\"register\" data-preset='{p}'></div>")
+
+
 def build(role, group):
     write(group, f"{role}/inventory.html", "Inventory", "Staff directory", inv_page(role))
     write(group, f"{role}/inventory--filters.html", "Inventory · Filters", "Inventory's own filter panel, PIP set", inv_page(role, "filters"))
-    write(group, f"{role}/inventory--filtered.html", "Inventory · Filtered", "Digital Care, Available", inv_page(role, "filtered"))
+    write(group, f"{role}/inventory--filtered.html", "Inventory · Filtered", "Social Media Care, Available", inv_page(role, "filtered"))
     write(group, f"{role}/inventory--no-results.html", "Inventory · No results", "Search finds nobody", inv_page(role, "no-results"))
     write(group, f"{role}/inventory--loading.html", "Inventory · Loading", "Skeleton rows", inv_page(role, "loading"))
     write(group, f"{role}/inventory--selected.html", "Inventory · 3 selected", "Bulk action bar", inv_page(role, "selected"))
     write(group, f"{role}/inventory--bulk.html", "Inventory · Bulk update", "Move 3 staff to Prepay", inv_page(role, "bulk"))
     write(group, f"{role}/inventory--bulk-done.html", "Inventory · Bulk update sent", "Toast", inv_page(role, "bulk-done"))
-    write(group, f"{role}/inventory--register.html", "Inventory · Register staff", "Side drawer", inv_page(role, "register"))
+    for f, label, note, pre in REGISTER_PAGES:
+        write(group, f"{role}/{f}", f"Register staff · {label}", note, register_page(role, pre))
     for k, label, f, _ in PROFILE_TABS:
         write(group, f"{role}/{f}", f"Profile · {label}", "Jane Amina Mutua", profile_page(role, k))
     write(group, f"{role}/profile--edit.html", "Profile · Edit", "Change team leader", profile_page(role, "role", "edit"))

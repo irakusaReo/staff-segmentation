@@ -16,13 +16,14 @@ DASH_TABS = [
     ("org",          "Org & locations",         "dashboard--org.html"),
     ("devices",      "Devices & connectivity",  "dashboard--devices.html"),
     ("tls",          "Team leaders",            "dashboard--team-leaders.html"),
+    ("uls",          "Unit leads",              "dashboard--unit-leads.html"),
 ]
 
 
 def header_actions(role):
     reg = "Register staff"
     return (f'<a class="btn btn--secondary" href="reports.html" data-keep-filters="reports.html">{icon("download")}Reports</a>'
-            f'<a class="btn btn--primary" href="inventory--register.html">{icon("users-plus")}{reg}</a>')
+            f'<a class="btn btn--primary" href="register.html">{icon("users-plus")}{reg}</a>')
 
 
 def filter_card(open_=False, applied=False):
@@ -37,7 +38,7 @@ def filter_card(open_=False, applied=False):
            f'{btn}<span class="grow"></span><span class="toolbar__count"><strong>{shown}</strong> of 10 staff</span></div>')
     if applied:
         bar += (f'<div class="row row--2 row--wrap"><span class="chip-row__label">Filtered by</span>'
-                f'{chip("Functional area: Digital Care")}{chip("Status: Active")}'
+                f'{chip("Family: Social Media Care")}{chip("Status: Active")}'
                 f'<a class="btn btn--link btn--sm" href="dashboard.html">Clear all</a></div>')
     bar += '</div>'
     if open_:
@@ -170,7 +171,7 @@ def org():
         nodes += (f'<div class="org__node"><div class="org__node-head"><span class="org__area">{a}</span>{badge("neutral", f"{len(rows)} staff")}</div>'
                   f'<span class="who__meta">Lead: {leads[a]}</span><span class="who__meta">{", ".join(teams)}</span></div>')
     tree = (f'<div class="org"><div class="org__root"><span class="avatar">HO</span><div class="who__text"><span class="who__name">Hellen Omwamba</span>'
-            f'<span class="who__meta">Head of Department, Customer Experience · 10 staff</span></div></div><div class="org__grid">{nodes}</div></div>')
+            f'<span class="who__meta">Care Operations Lead · 10 staff</span></div></div><div class="org__grid">{nodes}</div></div>')
     cats = [("CEEs and analysts", (0, 1)), ("Team leaders", (2,)), ("Unit and BP leads", (3, 4))]
     rows = ""
     for label, lv in cats:
@@ -179,7 +180,7 @@ def org():
     tot = [count("centre", c) for c in CENTRES]
     foot = '<tfoot class="table__foot">' + tr([("Total", "")] + [(str(v), "table__td--num") for v in tot] + [(str(sum(tot)), "table__td--num")]) + '</tfoot>'
     t = table(["Role group"] + CENTRES + ["Total"], rows, head_classes={i: "table__th--num" for i in range(1, 7)}, foot=foot)
-    return (card("Reporting structure", tree, "Agent → Team Leader → Unit Lead → BP Lead → Head of Department.")
+    return (card("Reporting structure", tree, "Care Operations Lead → BP lead → Unit lead → Team leader → Staff.")
             + card("Staff by location", f'<div class="card--table">{t}</div>', "Headcount per call centre. Support covers staff outside the centres.", flush=True))
 
 
@@ -203,7 +204,7 @@ TAB_BODY = {"overview": overview, "segmentation": segmentation, "skills": skills
             "movements": movements_tab, "org": org, "devices": devices}
 
 
-DASH_PRESETS = {"filters": {"open": True}, "filtered": {"family": "Digital Care", "status": "Available"}}
+DASH_PRESETS = {"filters": {"open": True}, "filtered": {"family": "Social Media Care", "status": "Available"}}
 
 
 def dash_page(role, tab="overview", state=None):
@@ -235,11 +236,11 @@ def loading(role):
 
 def build(role, group):
     names = {"overview": "Overview", "segmentation": "Segmentation", "skills": "Skills & gaps",
-             "movements": "Movements", "org": "Org & locations", "devices": "Devices & connectivity", "tls": "Team leaders (TL's Data)"}
+             "movements": "Movements", "org": "Org & locations", "devices": "Devices & connectivity", "tls": "Team leaders", "uls": "Unit leads"}
     for k, _, f in DASH_TABS:
         write(group, f"{role}/{f}", f"Dashboard · {names[k]}", "Tab", dash_page(role, k))
     write(group, f"{role}/dashboard--filters.html", "Dashboard · Filters open", "All filters shown", dash_page(role, "overview", "filters"))
-    write(group, f"{role}/dashboard--filtered.html", "Dashboard · Filtered", "Digital Care, Available", dash_page(role, "overview", "filtered"))
+    write(group, f"{role}/dashboard--filtered.html", "Dashboard · Filtered", "Social Media Care, Available", dash_page(role, "overview", "filtered"))
     write(group, f"{role}/dashboard--loading.html", "Dashboard · Loading", "Skeletons", loading(role))
     for key, label, note, extra in [("", "Find staff", "Candidates for the largest gap", {}),
                                     ("--selected", "Find staff · 3 selected", "Selection bar", {"selected": True}),

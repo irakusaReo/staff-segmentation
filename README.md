@@ -58,15 +58,17 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 6. **History** shows monthly snapshots as swimlanes (role, team, team leader, core skill, status), with changed cells highlighted, above the movement log. This answers the draft's Journey 6 requirement for role, team leader, skill and status history.
 7. **Reshuffle planner** opens from the bulk-action bar after staff are ticked in Workforce inventory (it is not in the sidebar). It suggests team leaders using capacity, previous reporting lines (avoids returning someone to a former team leader), skills and accessibility. The analyst picks; nothing is automatic.
 8. **Approvals** show the change as old → new, its impact on headcounts and team sizes, and any rule it breaks, before the Admin decides.
-9. **Forms open in a side drawer** (register staff, edit profile, review, invite) so the list stays in context; short confirmations use DIRA modals and toasts.
+9. **Forms open in a side drawer** (edit profile, review, invite) so the list stays in context; short confirmations use DIRA modals and toasts. **Register staff** is its own page: Individual (details → family mapping from the team leader → device and contract) or Bulk upload (.xlsx/.csv → batch validation → review and fix rows → pending onboarding batch).
 10. **States:** loading, no results, filtered, selected, submitted and approved states are drawn for the main flows.
 
 **Accessibility:** skip link, landmarks, `aria-current` on nav and tabs, labelled icon buttons, visible focus rings, status shown as icon + text, charts with text values and `role="img"` labels, layouts from 360px up. The DIRA primary green with white text is about 2.9:1, below WCAG AA for small text; this follows the design system, as noted in the Overtime tool.
 
 ## Test data and assumptions (please confirm)
 
-- **Dataset:** `tools/gen_data.py` writes 534 staff (518 current, 16 exits) across TCC, JCC, ECC and SCC, 100+ per centre, with every column of the *Customer Experience* sheet (Staff ID such as EK10408, current and ranking team lead, previous lead, gender, role, core and secondary skill, start date, FTE/FTC, call centre, WFO/WFH, device, connection, comments, status, Special/PLWD, username, family, unit lead, BP lead, functional area, PIP, RSO/CCD, general role, location, town, region). *TL's Data* has 33 team leaders with station, segment, number of agents, ops manager and gender. Roles, skills, segments, connections and devices use the lists from the current tool.
+- **Dataset:** `tools/gen_data.py` writes 549 staff (533 current, 16 exits) across TCC, JCC, ECC and SCC, 100+ per centre, with all 37 roles from the role list and every column of the *Customer Experience* sheet (Staff ID such as EK10408, current and ranking team lead, previous lead, gender, role, core and secondary skill, start date, FTE/FTC, call centre, WFO/WFH, device, connection, comments, status, Special/PLWD, username, family, unit lead, BP lead, functional area, PIP, RSO/CCD, general role, location, town, region). *TL's Data* has 33 team leaders with station, segment, number of agents, unit lead (was ops manager) and gender. Roles, skills, segments, connections and devices use the lists from the current tool.
 - **History:** about 300 movements from 01 Jun to 01 Dec 2026 (team leader changes, leave and returns, work mode, secondary skills, contract conversions, PIP, centre transfers, joiners and exits). The dashboard and reports rebuild any month from Jun to Dec 2026 by rolling each person's record back through its history.
+- **Hierarchy:** Care Operations Lead (Hellen Omwamba) → BP lead → Unit lead → Team leader → staff. Family = unit; the 8 units are Care Operations, Complex Resolution, Experience Assurance and Governance, Experience Excellence, Digital Care Case Management, Workforce Intelligence, Digital Care Enablement and Social Media Care. Assumptions: Care Operations has one unit lead per call centre, each under that centre's Care Operations & BP lead; Experience Assurance and Governance has six stream leads (CBO, EBPS & FTTx, FS, DC&E, S&D, Tech & Risk); Complex Resolution, EA&G and Workforce Intelligence sit under the Workforce Intelligence, Resolution & BP Lead; DCCM, Digital Care Enablement and Social Media Care under the Digital Touchpoints & BP Lead; Experience Excellence under the Experience Excellence Lead.
+- **Bulk registration:** `assets/templates/staff-register-template.xlsx` (dropdowns on a Lists sheet) and `sample-new-joiners.xlsx` (12 rows, 6 with errors) are written by `tools/build_templates.py`. Bulk batches from WFM go to Admin as pending onboarding; Admin's batches apply directly (same rule as other Admin changes).
 - **"Today"** in the data is 01 Dec 2026, the sprint start.
 - Towns and regions per centre are assumptions: TCC and JCC Nairobi area, ECC Eldoret area, SCC Kisumu area.
 - Every staff member has a profile: `profile.html?id=EK…` (all four tabs). Without an id it shows Jane Amina Mutua (EK10408).
@@ -81,26 +83,44 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Group | Screen | File | Notes |
 |---|---|---|---|
 | Shared | Sign in | `pages/login.html` | Safaricom SSO |
+| Shared | Sign in · SSO error | `pages/login--error.html` | Error state |
+| Shared | Sign in · No access | `pages/login--no-access.html` | No role assigned |
+| Shared | Sign in · Session expired | `pages/login--expired.html` | Signed out after inactivity |
 | WFM Analyst | Dashboard · Overview | `pages/wfm/dashboard.html` | Tab |
 | WFM Analyst | Dashboard · Segmentation | `pages/wfm/dashboard--segmentation.html` | Tab |
 | WFM Analyst | Dashboard · Skills & gaps | `pages/wfm/dashboard--skills.html` | Tab |
-| WFM Analyst | Skills & gaps · Find staff | `pages/wfm/dashboard--skills-find.html` | Also `--selected`, `--confirm`, `--done` |
 | WFM Analyst | Dashboard · Movements | `pages/wfm/dashboard--movements.html` | Tab |
 | WFM Analyst | Dashboard · Org & locations | `pages/wfm/dashboard--org.html` | Tab |
 | WFM Analyst | Dashboard · Devices & connectivity | `pages/wfm/dashboard--devices.html` | Tab |
-| WFM Analyst | Dashboard · Team leaders (TL's Data) | `pages/wfm/dashboard--team-leaders.html` | Tab |
+| WFM Analyst | Dashboard · Team leaders | `pages/wfm/dashboard--team-leaders.html` | Tab |
+| WFM Analyst | Dashboard · Unit leads | `pages/wfm/dashboard--unit-leads.html` | Tab |
 | WFM Analyst | Dashboard · Filters open | `pages/wfm/dashboard--filters.html` | All filters shown |
-| WFM Analyst | Dashboard · Filtered | `pages/wfm/dashboard--filtered.html` | Digital Care, Active |
+| WFM Analyst | Dashboard · Filtered | `pages/wfm/dashboard--filtered.html` | Social Media Care, Available |
 | WFM Analyst | Dashboard · Loading | `pages/wfm/dashboard--loading.html` | Skeletons |
+| WFM Analyst | Skills & gaps · Find staff | `pages/wfm/dashboard--skills-find.html` | Candidates for the largest gap |
+| WFM Analyst | Skills & gaps · Find staff · 3 selected | `pages/wfm/dashboard--skills-find--selected.html` | Selection bar |
+| WFM Analyst | Skills & gaps · Find staff · Confirm moves | `pages/wfm/dashboard--skills-find--confirm.html` | Suggested team leaders |
+| WFM Analyst | Skills & gaps · Find staff · Moves sent | `pages/wfm/dashboard--skills-find--done.html` | Gap after moves |
 | WFM Analyst | Inventory | `pages/wfm/inventory.html` | Staff directory |
 | WFM Analyst | Inventory · Filters | `pages/wfm/inventory--filters.html` | Inventory's own filter panel, PIP set |
-| WFM Analyst | Inventory · Filtered | `pages/wfm/inventory--filtered.html` | Digital Care, Available |
+| WFM Analyst | Inventory · Filtered | `pages/wfm/inventory--filtered.html` | Social Media Care, Available |
 | WFM Analyst | Inventory · No results | `pages/wfm/inventory--no-results.html` | Search finds nobody |
 | WFM Analyst | Inventory · Loading | `pages/wfm/inventory--loading.html` | Skeleton rows |
 | WFM Analyst | Inventory · 3 selected | `pages/wfm/inventory--selected.html` | Bulk action bar |
 | WFM Analyst | Inventory · Bulk update | `pages/wfm/inventory--bulk.html` | Move 3 staff to Prepay |
 | WFM Analyst | Inventory · Bulk update sent | `pages/wfm/inventory--bulk-done.html` | Toast |
-| WFM Analyst | Inventory · Register staff | `pages/wfm/inventory--register.html` | Side drawer |
+| WFM Analyst | Register staff · Individual · Details | `pages/wfm/register.html` | Step 1 of 3, empty |
+| WFM Analyst | Register staff · Individual · RSO/CCD | `pages/wfm/register--rso.html` | RSO/CCD Yes shows region, town, location; TLs for JCC |
+| WFM Analyst | Register staff · Individual · Fix errors | `pages/wfm/register--invalid.html` | Duplicate staff number, wrong email, missing fields |
+| WFM Analyst | Register staff · Individual · Family mapping | `pages/wfm/register--step2.html` | Step 2 of 3, mapped from the team leader |
+| WFM Analyst | Register staff · Individual · Device and contract | `pages/wfm/register--step3.html` | Step 3 of 3 with summary |
+| WFM Analyst | Register staff · Individual · Done | `pages/wfm/register--done.html` | Saved or sent for approval |
+| WFM Analyst | Register staff · Bulk · Upload | `pages/wfm/register--bulk.html` | Drop zone, template |
+| WFM Analyst | Register staff · Bulk · File rejected | `pages/wfm/register--bulk-file-error.html` | Missing columns |
+| WFM Analyst | Register staff · Bulk · Review rows | `pages/wfm/register--bulk-review.html` | 12 rows, 6 with errors |
+| WFM Analyst | Register staff · Bulk · Errors only | `pages/wfm/register--bulk-errors.html` | Filtered to rows with errors |
+| WFM Analyst | Register staff · Bulk · Fix a row | `pages/wfm/register--bulk-fix.html` | Edit row with an invalid gender |
+| WFM Analyst | Register staff · Bulk · Batch submitted | `pages/wfm/register--bulk-done.html` | Batch reference, records pending |
 | WFM Analyst | Profile · Overview | `pages/wfm/profile.html` | Jane Amina Mutua |
 | WFM Analyst | Profile · Role & reporting | `pages/wfm/profile--role.html` | Jane Amina Mutua |
 | WFM Analyst | Profile · Skills & notes | `pages/wfm/profile--skills.html` | Jane Amina Mutua |
@@ -115,26 +135,58 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | WFM Analyst | My change requests · Approved | `pages/wfm/requests--approved.html` |  |
 | WFM Analyst | My change requests · Returned | `pages/wfm/requests--rejected.html` | With the approver's reason |
 | WFM Analyst | My change requests · All | `pages/wfm/requests--all.html` |  |
+| WFM Analyst | Dashboard · Couldn't load | `pages/wfm/dashboard--error.html` | Error state |
+| WFM Analyst | Inventory · Couldn't load | `pages/wfm/inventory--error.html` | Error state |
+| WFM Analyst | Movements · Couldn't load | `pages/wfm/movements--error.html` | Error state |
+| WFM Analyst | Reshuffle planner · Couldn't load | `pages/wfm/reshuffle--error.html` | Error state |
+| WFM Analyst | Reports · Couldn't load | `pages/wfm/reports--error.html` | Error state |
+| WFM Analyst | Profile · Couldn't load | `pages/wfm/profile--error.html` | Error state |
+| WFM Analyst | Profile · Not found | `pages/wfm/profile--not-found.html` | Staff number doesn't exist |
+| WFM Analyst | Profile · Edit · Fix errors | `pages/wfm/profile--edit-invalid.html` | Required fields and a backdated date |
+| WFM Analyst | Profile · Edit · Save failed | `pages/wfm/profile--submit-failed.html` | Server error, edits kept |
+| WFM Analyst | Inventory · Bulk update · Partly done | `pages/wfm/inventory--bulk-partial.html` | One person skipped |
+| WFM Analyst | Movements · Log movement · Fix errors | `pages/wfm/movements--log-invalid.html` | End date before start date |
+| WFM Analyst | Movements · No results | `pages/wfm/movements--empty.html` | Search and period match nothing |
+| WFM Analyst | Reshuffle planner · No capacity | `pages/wfm/reshuffle--no-capacity.html` | Every team leader is full |
+| WFM Analyst | Reports · Export failed | `pages/wfm/reports--export-failed.html` | Toast |
+| WFM Analyst | My change requests · Couldn't load | `pages/wfm/requests--error.html` | Error state |
+| WFM Analyst | My change requests · Empty | `pages/wfm/requests--empty.html` | Nothing waiting |
+| WFM Analyst | Access denied | `pages/wfm/access-denied.html` | Opened an Admin-only page |
 | Admin | Dashboard · Overview | `pages/admin/dashboard.html` | Tab |
 | Admin | Dashboard · Segmentation | `pages/admin/dashboard--segmentation.html` | Tab |
 | Admin | Dashboard · Skills & gaps | `pages/admin/dashboard--skills.html` | Tab |
-| Admin | Skills & gaps · Find staff | `pages/admin/dashboard--skills-find.html` | Also `--selected`, `--confirm`, `--done` |
 | Admin | Dashboard · Movements | `pages/admin/dashboard--movements.html` | Tab |
 | Admin | Dashboard · Org & locations | `pages/admin/dashboard--org.html` | Tab |
 | Admin | Dashboard · Devices & connectivity | `pages/admin/dashboard--devices.html` | Tab |
-| Admin | Dashboard · Team leaders (TL's Data) | `pages/admin/dashboard--team-leaders.html` | Tab |
+| Admin | Dashboard · Team leaders | `pages/admin/dashboard--team-leaders.html` | Tab |
+| Admin | Dashboard · Unit leads | `pages/admin/dashboard--unit-leads.html` | Tab |
 | Admin | Dashboard · Filters open | `pages/admin/dashboard--filters.html` | All filters shown |
-| Admin | Dashboard · Filtered | `pages/admin/dashboard--filtered.html` | Digital Care, Active |
+| Admin | Dashboard · Filtered | `pages/admin/dashboard--filtered.html` | Social Media Care, Available |
 | Admin | Dashboard · Loading | `pages/admin/dashboard--loading.html` | Skeletons |
+| Admin | Skills & gaps · Find staff | `pages/admin/dashboard--skills-find.html` | Candidates for the largest gap |
+| Admin | Skills & gaps · Find staff · 3 selected | `pages/admin/dashboard--skills-find--selected.html` | Selection bar |
+| Admin | Skills & gaps · Find staff · Confirm moves | `pages/admin/dashboard--skills-find--confirm.html` | Suggested team leaders |
+| Admin | Skills & gaps · Find staff · Moves applied | `pages/admin/dashboard--skills-find--done.html` | Gap after moves |
 | Admin | Inventory | `pages/admin/inventory.html` | Staff directory |
 | Admin | Inventory · Filters | `pages/admin/inventory--filters.html` | Inventory's own filter panel, PIP set |
-| Admin | Inventory · Filtered | `pages/admin/inventory--filtered.html` | Digital Care, Available |
+| Admin | Inventory · Filtered | `pages/admin/inventory--filtered.html` | Social Media Care, Available |
 | Admin | Inventory · No results | `pages/admin/inventory--no-results.html` | Search finds nobody |
 | Admin | Inventory · Loading | `pages/admin/inventory--loading.html` | Skeleton rows |
 | Admin | Inventory · 3 selected | `pages/admin/inventory--selected.html` | Bulk action bar |
 | Admin | Inventory · Bulk update | `pages/admin/inventory--bulk.html` | Move 3 staff to Prepay |
 | Admin | Inventory · Bulk update sent | `pages/admin/inventory--bulk-done.html` | Toast |
-| Admin | Inventory · Register staff | `pages/admin/inventory--register.html` | Side drawer |
+| Admin | Register staff · Individual · Details | `pages/admin/register.html` | Step 1 of 3, empty |
+| Admin | Register staff · Individual · RSO/CCD | `pages/admin/register--rso.html` | RSO/CCD Yes shows region, town, location; TLs for JCC |
+| Admin | Register staff · Individual · Fix errors | `pages/admin/register--invalid.html` | Duplicate staff number, wrong email, missing fields |
+| Admin | Register staff · Individual · Family mapping | `pages/admin/register--step2.html` | Step 2 of 3, mapped from the team leader |
+| Admin | Register staff · Individual · Device and contract | `pages/admin/register--step3.html` | Step 3 of 3 with summary |
+| Admin | Register staff · Individual · Done | `pages/admin/register--done.html` | Saved or sent for approval |
+| Admin | Register staff · Bulk · Upload | `pages/admin/register--bulk.html` | Drop zone, template |
+| Admin | Register staff · Bulk · File rejected | `pages/admin/register--bulk-file-error.html` | Missing columns |
+| Admin | Register staff · Bulk · Review rows | `pages/admin/register--bulk-review.html` | 12 rows, 6 with errors |
+| Admin | Register staff · Bulk · Errors only | `pages/admin/register--bulk-errors.html` | Filtered to rows with errors |
+| Admin | Register staff · Bulk · Fix a row | `pages/admin/register--bulk-fix.html` | Edit row with an invalid gender |
+| Admin | Register staff · Bulk · Batch submitted | `pages/admin/register--bulk-done.html` | Batch reference, records pending |
 | Admin | Profile · Overview | `pages/admin/profile.html` | Jane Amina Mutua |
 | Admin | Profile · Role & reporting | `pages/admin/profile--role.html` | Jane Amina Mutua |
 | Admin | Profile · Skills & notes | `pages/admin/profile--skills.html` | Jane Amina Mutua |
@@ -154,3 +206,25 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Admin | Users & access · Invite | `pages/admin/access--invite.html` | Side drawer |
 | Admin | Reference data | `pages/admin/reference-data.html` | Skills catalogue |
 | Admin | Audit log | `pages/admin/audit-log.html` |  |
+| Admin | Dashboard · Couldn't load | `pages/admin/dashboard--error.html` | Error state |
+| Admin | Inventory · Couldn't load | `pages/admin/inventory--error.html` | Error state |
+| Admin | Movements · Couldn't load | `pages/admin/movements--error.html` | Error state |
+| Admin | Reshuffle planner · Couldn't load | `pages/admin/reshuffle--error.html` | Error state |
+| Admin | Reports · Couldn't load | `pages/admin/reports--error.html` | Error state |
+| Admin | Profile · Couldn't load | `pages/admin/profile--error.html` | Error state |
+| Admin | Profile · Not found | `pages/admin/profile--not-found.html` | Staff number doesn't exist |
+| Admin | Profile · Edit · Fix errors | `pages/admin/profile--edit-invalid.html` | Required fields and a backdated date |
+| Admin | Profile · Edit · Save failed | `pages/admin/profile--submit-failed.html` | Server error, edits kept |
+| Admin | Inventory · Bulk update · Partly done | `pages/admin/inventory--bulk-partial.html` | One person skipped |
+| Admin | Movements · Log movement · Fix errors | `pages/admin/movements--log-invalid.html` | End date before start date |
+| Admin | Movements · No results | `pages/admin/movements--empty.html` | Search and period match nothing |
+| Admin | Reshuffle planner · No capacity | `pages/admin/reshuffle--no-capacity.html` | Every team leader is full |
+| Admin | Reports · Export failed | `pages/admin/reports--export-failed.html` | Toast |
+| Admin | Approvals · Couldn't load | `pages/admin/approvals--error.html` | Error state |
+| Admin | Users & access · Couldn't load | `pages/admin/access--error.html` | Error state |
+| Admin | Reference data · Couldn't load | `pages/admin/reference-data--error.html` | Error state |
+| Admin | Audit log · Couldn't load | `pages/admin/audit-log--error.html` | Error state |
+| Admin | Approvals · All caught up | `pages/admin/approvals--empty.html` | Empty queue |
+| Admin | Approvals · Return · Comment missing | `pages/admin/approvals--return-invalid.html` | Return needs a reason |
+| Admin | Users & access · Invite · Already a user | `pages/admin/access--invite-invalid.html` | Duplicate user |
+| Admin | Audit log · No results | `pages/admin/audit-log--no-results.html` | Search finds nothing |

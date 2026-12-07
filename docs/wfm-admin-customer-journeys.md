@@ -108,7 +108,8 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | W2.4 | Opens **Movements** | Active rotations, ending soon, recent movements | `dashboard--movements.html` |
 | W2.5 | Opens **Org & locations** | Reporting structure and headcount by centre | `dashboard--org.html` |
 | W2.6 | Opens **Devices & connectivity** | Device and internet mix for WFH planning | `dashboard--devices.html` |
-| W2.7 | Opens **Team leaders** | TL's Data: station, segment, agents against 15, ops manager, gender | `dashboard--team-leaders.html` |
+| W2.7 | Opens **Team leaders** | Station, segment, agents against 15, unit lead, gender | `dashboard--team-leaders.html` |
+| W2.8 | Opens **Unit leads** | Each unit's lead, BP lead, team leaders, agents and centres | `dashboard--unit-leads.html` |
 
 **Branches and states**
 
@@ -206,8 +207,17 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Register staff | W3.1 | Drawer for a new record, validated against reference data | `inventory--register.html` |
-| Error: Duplicate staff number | W3.1 | Inline errors in the drawer | `inventory--register-invalid.html` |
+| Register staff | W3.1 | **Register staff** opens its own page: Individual (3 steps) or Bulk upload | `register.html` |
+| Individual · RSO/CCD Yes | W3.1 | Region, Town, Location appear and are required; team leaders listed for the chosen centre | `register--rso.html` |
+| Error: Duplicate staff number | W3.1 | Inline errors, Next blocked | `register--invalid.html` |
+| Individual · Family mapping | W3.1 | Family, unit lead (and BP), functional area, team from the team leader | `register--step2.html` |
+| Individual · Device and contract | W3.1 | Device, status, band G/H/I, FTE/FTC, WFH/WFO, join date, summary | `register--step3.html` |
+| Individual · Sent for approval | W3.1 | Reference REG-<staff number>; Admin notified | `register--done.html` |
+| Bulk · Upload | W3.1 | .xlsx or .csv; template and sample file | `register--bulk.html` |
+| Error: File rejected | W3.1 | Wrong format, missing columns, no rows or over 500 rows | `register--bulk-file-error.html` |
+| Bulk · Review | W3.1 | Rows checked for required fields, dropdown values, duplicates, TL in centre; hierarchy filled from the TL | `register--bulk-review.html`, `register--bulk-errors.html` |
+| Bulk · Fix a row | W3.1 | Edit the row; it is checked again | `register--bulk-fix.html` |
+| Bulk · Batch submitted | W3.1 | Valid rows become onboarding batch ONB-…, pending approval; Admin notified | `register--bulk-done.html` |
 | State: One person skipped | W6.3 | 2 of 3 sent; Arthur has a change waiting | `inventory--bulk-partial.html` |
 
 ### W7 · Plan a reshuffle
@@ -360,7 +370,7 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | A5.1 | Edits a profile | Same drawer as W5.1, button reads **Save change** | `profile--edit.html` |
 | A5.2 | Saves | Toast: change saved and audited | `profile--submitted.html` |
 | A5.3 | Bulk updates | Same as W6.2, applies directly | `inventory--bulk.html`, `inventory--bulk-done.html` |
-| A5.4 | Registers or logs a movement | Same as W6 and W5.4 | `inventory--register.html`, `movements--log.html` |
+| A5.4 | Registers or logs a movement | Same as W6 and W5.4 | `register.html`, `register--bulk.html`, `movements--log.html` |
 
 **Branches and states**
 
@@ -368,7 +378,7 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 |---|---|---|---|
 | Error: Leaves required fields empty | A5.1 | Inline errors; nothing saved | `profile--edit-invalid.html` |
 | Error: Save fails | A5.2 | Edits kept, Try again | `profile--submit-failed.html` |
-| Error: Duplicate staff number | A5.1 | Inline errors in the drawer | `inventory--register-invalid.html` |
+| Error: Duplicate staff number | A5.1 | Inline errors on the Register staff page | `register--invalid.html` |
 | State: One person skipped | A5.4 | 2 of 3 saved | `inventory--bulk-partial.html` |
 | Error: End date before start date | A5.1 | Inline error in the modal | `movements--log-invalid.html` |
 | Alternate: Opens Movements | A5.1 | All movements | `movements.html` |
@@ -409,7 +419,8 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | A7.4 | Opens Movements | Rotations, ending soon, recent movements | `dashboard--movements.html` |
 | A7.5 | Opens Org & locations | Centres, work mode, team leaders | `dashboard--org.html` |
 | A7.6 | Opens Devices & connectivity | Devices and internet | `dashboard--devices.html` |
-| A7.7 | Opens Team leaders | TL's Data | `dashboard--team-leaders.html` |
+| A7.7 | Opens Team leaders | Agents per team leader | `dashboard--team-leaders.html` |
+| A7.8 | Opens Unit leads | Leads per unit and BP lead | `dashboard--unit-leads.html` |
 
 **Branches and states**
 
