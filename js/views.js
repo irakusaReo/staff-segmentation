@@ -1206,14 +1206,8 @@
     }
     function fSel(label, k, opts, ph, dis) {
       var o = '<option value="">' + esc(ph) + '</option>' + opts.map(function (p) { p = typeof p === 'string' ? [p, p] : p; return '<option value="' + esc(p[0]) + '"' + (p[0] === st.f[k] ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('');
-      return '<div class="field">' + lab(label, k) + '<label class="input select select--native' + (st.f[k] ? ' select--set' : '') + bad(k) + (dis ? ' input--disabled' : '') + '"><select class="select__control" id="rg-' + k + '" data-f="' + k + '"' + (dis ? ' disabled' : '') + '>' + o + '</select>' +
+      return '<div class="field">' + lab(label, k) + '<label class="input select select--native' + bad(k) + (dis ? ' input--disabled' : '') + '"><select class="select__control" id="rg-' + k + '" data-f="' + k + '"' + (dis ? ' disabled' : '') + '>' + o + '</select>' +
         ic('chevron-down', 'icon select__chevron') + '</label>' + hint(k) + '</div>';
-    }
-    function fRadio(label, k, opts) {
-      return '<div class="field"><span class="field__label" id="rg-' + k + '">' + esc(label) + '<span class="field__required">*</span></span><div class="radio-row" role="radiogroup" aria-labelledby="rg-' + k + '">' + opts.map(function (o) {
-        var on = st.f[k] === o;
-        return '<label class="check"><input class="u-sr-only" type="radio" name="rg-' + k + '" data-f="' + k + '" value="' + esc(o) + '"' + (on ? ' checked' : '') + '><span class="check__box check__box--radio' + (on ? ' check__box--checked' : '') + '">' + (on ? '<span class="check__dot"></span>' : '') + '</span><span class="check__label">' + esc(o) + '</span></label>';
-      }).join('') + '</div>' + hint(k) + '</div>';
     }
     function steps(names, cur) {
       return '<ol class="steps">' + names.map(function (n, i) {
@@ -1238,36 +1232,40 @@
           '<a class="btn btn--secondary" href="inventory.html">Back to inventory</a><button class="btn btn--primary" type="button" data-again>' + ic('users-plus') + 'Register another</button>'), { flush: true });
       }
       if (st.step === 1) {
-        var tlOpts = f.centre ? D.tls.filter(function (t) { return t.station === f.centre; }).map(function (t) { return [t.name, t.name + ' · ' + t.segment]; }) : [];
+        var tlOpts = f.centre ? D.tls.filter(function (t) { return t.station === f.centre; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (t) { return [t.name, t.name + ' · ' + t.segment]; }) : [];
         body = '<div class="form-section"><h3 class="form-section__title">Personal details</h3><div class="form-grid form-grid--2">' +
-          fText('Full name', 'name', 'e.g. Sila Muteti') + fText('Staff number', 'id', 'e.g. EK15502') + fText('Email', 'email', 'name@safaricom.co.ke', 'email') + fRadio('Gender', 'gender', DD.gender) +
-          fRadio('PLWD', 'plwd', DD.plwd) + fRadio('RSO/CCD', 'rso', DD.rso) + '</div></div>' +
+          fText('Full name', 'name', 'e.g. Sila Muteti') + fText('Staff number', 'id', 'e.g. EK15502') + fText('Email', 'email', 'name@safaricom.co.ke', 'email') + fSel('Gender', 'gender', DD.gender, 'Select gender') +
+          fSel('PLWD', 'plwd', DD.plwd, 'Select') + fSel('RSO/CCD', 'rso', DD.rso, 'Select') + '</div></div>' +
           (f.rso === 'Yes' ? '<div class="form-section"><h3 class="form-section__title">RSO/CCD location</h3><div class="form-grid form-grid--2">' +
             fSel('Region', 'region', REGIONS, 'Select region') + fSel('Town', 'town', townsOf(f.region), f.region ? 'Select town' : 'Choose a region first', !f.region) + fText('Location', 'loc', 'e.g. Kasarani') + '</div></div>' : '') +
           '<div class="form-section"><h3 class="form-section__title">Role and team</h3><div class="form-grid form-grid--2">' +
-          fSel('Role', 'role', D.roles, 'Select role') + fSel('Call centre', 'centre', D.centres, 'Select call centre') +
+          fSel('Role', 'role', sortStr(D.roles), 'Select role') + fSel('Call centre', 'centre', sortStr(D.centres), 'Select call centre') +
           fSel('Team leader', 'tl', tlOpts, f.centre ? 'Select team leader' : 'Choose a call centre first', !f.centre) + '</div></div>';
         foot = '<a class="btn btn--secondary" href="inventory.html">Cancel</a><span class="filter-bar__spacer"></span><button class="btn btn--secondary" type="button" data-draft>Save draft</button><button class="btn btn--primary" type="button" data-next>Next' + ic('arrow-right') + '</button>';
       } else if (st.step === 2) {
         var m = mapTl(f.tl), t = m.tl;
-        var tile = function (k, v, s) { return '<div class="map-tile"><span class="map-tile__key">' + k + '</span><span class="map-tile__val">' + esc(v || '—') + '</span><span class="map-tile__sub">' + s + '</span></div>'; };
-        body = '<div class="map-tl"><span class="avatar">' + initials(t.name) + '</span><div class="who__text"><span class="who__meta">Designated team leader</span><span class="who__name">' + esc(t.name) + '</span>' +
-          '<span class="who__meta">' + t.station + ' · ' + esc(t.segment) + ' · ' + t.agents + ' agents</span></div><span class="filter-bar__spacer"></span>' + badge('success', 'Auto-mapped from TL', 'check') + '</div>' +
-          (t.agents >= 15 ? alertBox('warning', 'alert-triangle', esc(t.name) + ' already has ' + t.agents + ' agents', 'Teams above 15 show on the dashboard. Pick another team leader in step 1 if needed.') : '') +
-          '<div class="map-grid">' + tile('Family', m.family, 'From the team leader') + tile('Unit lead', m.unitLead, 'Reports to ' + esc(m.bp) + ' (BP lead)') +
-          tile('Functional area', m.area, 'From the team leader') + tile('Team', m.team, 'Team leader\'s queue') + '</div>' +
-          '<p class="text-sm text-muted">Wrong family? Go back and pick another team leader.</p>';
+        var ro = function (label, v, hintTxt) {
+          return '<div class="field"><span class="field__label">' + label + '</span><div class="input input--readonly"><span class="input__value">' + esc(v || '—') + '</span><span class="badge badge--neutral badge--no-icon">Auto</span></div><span class="field__hint">' + hintTxt + '</span></div>';
+        };
+        body = '<div class="form-section"><h3 class="form-section__title">Designated team leader</h3><div class="summary"><div class="summary__row" style="align-items:center">' +
+          '<div class="who"><span class="avatar">' + initials(t.name) + '</span><div class="who__text"><span class="who__name">' + esc(t.name) + '</span><span class="who__meta">' + esc(t.id) + ' · ' + t.station + ' · ' + t.agents + ' agents</span></div></div>' +
+          badge('success', 'Auto-mapped from TL', 'check') + '</div></div>' +
+          (t.agents >= 15 ? alertBox('warning', 'alert-triangle', esc(t.name) + ' already has ' + t.agents + ' agents', 'Above 15 shows on the dashboard. Go back to pick another team leader.') : '') + '</div>' +
+          '<div class="form-section"><h3 class="form-section__title">Family mapping</h3><div class="form-grid form-grid--2">' +
+          ro('Family (unit)', m.family, 'Inherited from the team leader') + ro('Team', m.team, 'Team leader\'s queue') +
+          ro('Unit lead', m.unitLead, 'Heads the family') + ro('BP lead', m.bp, 'Unit lead reports to') +
+          ro('Functional area', m.area, 'Inherited from the team leader') + '</div></div>';
         foot = '<button class="btn btn--secondary" type="button" data-back>' + ic('chevron-left') + 'Back</button><span class="filter-bar__spacer"></span><button class="btn btn--primary" type="button" data-next>Next' + ic('arrow-right') + '</button>';
       } else {
-        body = '<div class="form-grid form-grid--2">' + fRadio('Device', 'device', DD.device) + fSel('Initial status', 'status', DD.status, 'Select status') +
-          fRadio('Band', 'band', DD.band) + fRadio('Contract', 'contract', DD.contract) + fRadio('Work mode', 'workMode', DD.workMode) + fText('Join date', 'join', '', 'date') + '</div>' +
+        body = '<div class="form-grid form-grid--2">' + fSel('Device', 'device', DD.device, 'Select device') + fSel('Initial status', 'status', DD.status, 'Select status') +
+          fSel('Band', 'band', DD.band, 'Select band') + fSel('Contract', 'contract', [['FTE', 'FTE (permanent)'], ['FTC', 'FTC (fixed term)']], 'Select contract') + fSel('Work mode', 'workMode', [['WFH', 'WFH (work from home)'], ['WFO', 'WFO (work from office)']], 'Select work mode') + fText('Join date', 'join', '', 'date') + '</div>' +
           (admin ? '' : '<p class="text-sm text-muted">Admin approves new staff records before they show in the inventory.</p>');
         foot = '<button class="btn btn--secondary" type="button" data-back>' + ic('chevron-left') + 'Back</button><span class="filter-bar__spacer"></span><button class="btn btn--primary" type="button" data-save>' + ic('check') + (admin ? 'Save staff record' : 'Submit for approval') + '</button>';
       }
-      var titles = { 1: ['Staff details', 'All fields are required.'], 2: ['Family mapping', 'Filled in from the team leader.'], 3: ['Device and contract', 'Last step.'] }[st.step];
+      var titles = { 1: ['Staff details', 'All fields are required.'], 2: ['Hierarchy and family mapping', 'Filled in from the team leader. Go back to change it.'], 3: ['Device and contract', 'Equipment, band, contract and start.'] }[st.step];
       var errs = st.show && st.err ? Object.keys(st.err).length : 0;
-      return '<div class="grid-dash"><section class="card span-8"><div class="card__header card__header--rule"><div class="card__titles">' + steps(['Details', 'Family mapping', 'Device and contract'], st.step) + '</div></div>' +
-        '<div class="card__body stack stack--6"><div class="card__titles"><h2 class="card__title">' + titles[0] + '</h2><p class="card__subtitle">' + titles[1] + '</p></div>' +
+      return steps(['Details', 'Family mapping', 'Device and contract'], st.step) + '<div class="grid-dash"><section class="card span-8"><div class="card__header card__header--rule"><div class="card__titles"><h2 class="card__title">' + titles[0] + '</h2><p class="card__subtitle">' + titles[1] + '</p></div></div>' +
+        '<div class="card__body card__body--pad stack stack--8">' +
         (errs ? alertBox('error', 'alert-circle', 'Fix ' + errs + (errs === 1 ? ' field' : ' fields') + ' to continue', 'They are marked below.') : '') +
         (st.draft && st.step === 1 ? '<div class="alert alert--info" role="status">' + ic('info') + '<div class="alert__body"><span class="alert__title">Draft restored</span><div class="alert__actions"><button class="btn btn--link btn--sm" type="button" data-discard>Start over</button></div></div></div>' : '') +
         body + '</div><div class="card__footer row row--3">' + foot + '</div></section>' + summaryBox() + '</div>';
@@ -1328,7 +1326,7 @@
         'Team Leader': D.tls.filter(function (t) { return !r.v['Call Centre'] || t.station === r.v['Call Centre']; }).map(function (t) { return t.name; }) };
       var flds = BULK.map(function (c) {
         var v = r.v[c] || '', e = ef[c], id = 'fx-' + BULK.indexOf(c);
-        var ctl = lists[c] ? '<label class="input select select--native' + (v ? ' select--set' : '') + (e ? ' input--error' : '') + '"><select class="select__control" id="' + id + '" data-fx="' + esc(c) + '"><option value="">Select</option>' +
+        var ctl = lists[c] ? '<label class="input select select--native' + (e ? ' input--error' : '') + '"><select class="select__control" id="' + id + '" data-fx="' + esc(c) + '"><option value="">Select</option>' +
           (lists[c].indexOf(v) < 0 && v ? '<option value="' + esc(v) + '" selected>' + esc(v) + '</option>' : '') + lists[c].map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + ic('chevron-down', 'icon select__chevron') + '</label>'
           : '<label class="input' + (e ? ' input--error' : '') + '"><input class="input__control" id="' + id + '" data-fx="' + esc(c) + '" value="' + esc(v) + '"></label>';
         return '<div class="field"><label class="field__label" for="' + id + '">' + esc(c) + '</label>' + ctl + (e ? '<span class="field__hint field__hint--error">' + ic('alert-circle', 'icon icon--sm') + esc(e) + '</span>' : '') + '</div>';
@@ -1341,10 +1339,12 @@
 
     function render() {
       var keep = document.activeElement && document.activeElement.id;
-      var tabs = '<div class="segmented" role="group" aria-label="Registration type"><button class="segmented__item' + (st.mode === 'individual' ? ' segmented__item--active' : '') + '" type="button" data-mode="individual" aria-pressed="' + (st.mode === 'individual') + '">' + ic('user') + 'Individual</button>' +
-        '<button class="segmented__item' + (st.mode === 'bulk' ? ' segmented__item--active' : '') + '" type="button" data-mode="bulk" aria-pressed="' + (st.mode === 'bulk') + '">' + ic('users') + 'Bulk upload</button></div>';
+      var tabs = '<nav class="tabs" aria-label="Registration type">' + [['individual', 'Individual', 'register.html'], ['bulk', 'Bulk upload', 'register--bulk.html']].map(function (x) {
+        var on = st.mode === x[0];
+        return '<a class="tabs__tab' + (on ? ' tabs__tab--active' : '') + '" href="' + x[2] + '" data-mode="' + x[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + x[1] + '</a>';
+      }).join('') + '</nav>';
       el.innerHTML = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">Workforce inventory</a>' + ic('chevron-right') + '<span aria-current="page">Register staff</span></nav>' +
-        '<div class="page-header"><div class="page-header__titles"><h1 class="page-title">Register staff</h1><p class="page-subtitle">' + (st.mode === 'bulk' ? 'Upload many new staff from a spreadsheet.' : 'Add one new staff member.') + '</p></div><div class="page-header__actions">' + tabs + '</div></div>' +
+        '<div class="page-header"><div class="page-header__titles"><h1 class="page-title">Register staff</h1><p class="page-subtitle">' + (st.mode === 'bulk' ? 'Upload many new staff from a spreadsheet.' : 'Add one new staff member.') + '</p></div></div>' + tabs +
         (st.mode === 'bulk' ? bulk() : individual());
       if (keep && document.getElementById(keep)) document.getElementById(keep).focus();
     }
@@ -1381,8 +1381,9 @@
       else document.querySelector('.card.span-4') && (document.querySelector('.card.span-4').outerHTML = summaryBox());
     });
     el.addEventListener('click', function (e) {
+      var tab = e.target.closest('a[data-mode]');
+      if (tab) { e.preventDefault(); st.mode = tab.getAttribute('data-mode'); try { history.replaceState(null, '', tab.getAttribute('href')); } catch (x) { /* file:// */ } render(); return; }
       var a = e.target.closest('button'); if (!a || a.disabled) return;
-      if (a.hasAttribute('data-mode')) { st.mode = a.getAttribute('data-mode'); render(); return; }
       if (a.hasAttribute('data-next') || a.hasAttribute('data-save')) {
         st.err = checkStep(st.f, st.step);
         if (Object.keys(st.err).length) { st.show = true; render(); var first = el.querySelector('[aria-invalid="true"], .input--error select, .field__hint--error'); if (first && first.focus) first.focus(); return; }
