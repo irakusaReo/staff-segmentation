@@ -684,6 +684,17 @@ async function run() {
     sec.x = 0; sec.y = sy; sy += sec.height + 400;
   }
 
+  // ---- Cover frames (journey map, design system) are built now, while the staging frame
+  // still exists: any DIRA PRO part they add (e.g. the persona Avatar) must land in it,
+  // never on the page root.
+  const COVER = [];
+  for (const key of ['journey-map', 'design-system']) {
+    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
+    let f;
+    try { f = build(s.tree, IMG); fitPass(f); f.name = s.label; COVER.push(f); }
+    catch (e) { FAILED.push(`${key}: ${e && e.message ? e.message : e}`); if (f && !f.removed) f.remove(); }
+  }
+
   // ---- Components: variant sets per DIRA PRO part, then the icons
   for (const c of staging.children.slice()) fitPass(c);
   const board = figma.createFrame(); board.name = 'DIRA PRO parts'; board.fills = [];
@@ -700,6 +711,7 @@ async function run() {
   board.appendChild(iconBox);
   for (const c of [...ICONS.values()].sort((a, b) => a.name.localeCompare(b.name))) iconBox.appendChild(c);
   staging.remove();
+  COMP_HOME = board; // anything built after this point still goes to the parts board
   compSec.resizeWithoutConstraints(board.width, board.height);
   compSec.x = -(board.width + 600); compSec.y = 0;
 
@@ -753,10 +765,7 @@ async function run() {
   const sub = text(`CX Intranet on DIRA PRO. ${n} screens generated from irakusaReo/staff-segmentation, including loading, empty, error and validation states. WFM Analyst journeys are on this page, Admin journeys on "Admin journeys", and every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.`, 24, 'Regular', '#535862', 1800);
   wfmPage.appendChild(title); wfmPage.appendChild(sub); title.x = 0; title.y = -260; sub.x = 0; sub.y = -170;
   let cx = 0, coverH = 0;
-  for (const key of ['journey-map', 'design-system']) {
-    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
-    const f = build(s.tree, IMG); fitPass(f); f.name = s.label; wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height);
-  }
+  for (const f of COVER) { wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height); }
   journeySections(wfmPage, DATA.journeys.filter(j => j.role !== 'Admin'), coverH + 600);
 
   // Admin page

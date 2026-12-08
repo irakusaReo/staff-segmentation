@@ -8,7 +8,7 @@ separate pages, each journey a section with its happy path and its branches, err
 **Auto layout everywhere.** Every frame in every screen uses auto layout (no free-positioned
 layers apart from a few overlays such as notification dots). Where the HTML relies on absolute
 positions, the plugin adds small `Row`, `Column`, `Spacer` or `Offset` frames so the result matches
-the browser layout; `node figma/test.js` checks every layer against the browser positions (all within 2px).
+the browser layout; `node figma/test.js` checks every layer against the browser positions (all within 2px). `node figma/smoke.js` runs the whole plugin against a mock Figma API and checks every journey section, screen and page root.
 
 **Local DIRA PRO components.** Repeated parts are built once as local components, grouped into
 variant sets on a **DIRA PRO parts** board on the Screen library page, and every screen uses
