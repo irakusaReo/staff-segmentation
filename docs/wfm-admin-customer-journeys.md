@@ -12,8 +12,8 @@ A visual version of this document is in [`docs/journey-map.html`](journey-map.ht
 
 | Figma page | Contents |
 |---|---|
-| `WFM Analyst journeys` | Cover, journey map and design system, then one section per journey W1 to W9: happy path left to right, branches and states below |
-| `Admin journeys` | One section per journey A1 to A10: approvals, access, reference data, audit, direct changes, and the screens Admin shares with the WFM Analyst |
+| `WFM Analyst journeys` | Cover, journey map and design system, then one section per journey W1 to W11: happy path left to right, branches and states below |
+| `Admin journeys` | One section per journey A1 to A12: approvals, access, reference data, audit, direct changes, registration, and the screens Admin shares with the WFM Analyst |
 | `Screen library` | Every screen as a component, grouped WFM Analyst, Admin and Shared. The journey frames are instances of these |
 
 The Figma Starter plan allows three pages, so the journeys are sections on two pages rather than one page each. Every loading, empty, error and validation frame sits in the journey where it happens.
@@ -24,8 +24,8 @@ The Figma Starter plan allows three pages, so the journeys are sections on two p
 
 - **WFM Analyst:** Fatma Omar Alwi, Workforce Planning Analyst. Her changes go to approval.
 - **Admin:** Kevin Mutai (placeholder name). Approves changes, manages access and reference data. His own changes apply directly and are audited.
-- **Sample record:** Jane Amina Mutua, EK10408, Customer Experience Executive, Social Media, JCC, reports to Peter Ndwiga Njeru.
-- **"Now"** is Mon 30 Nov 2026; the snapshot month is November 2026. Sample data is the MVP's 10 staff until the "Segmentation & Headcount DB" workbook is shared.
+- **Sample record:** Jane Amina Mutua, EK10408, Customer Experience Executive, Social Media Care, JCC, reports to Peter Ndwiga Njeru.
+- **"Now"** in the test data is Tue 01 Dec 2026; the dashboard is live. Test data is 549 generated staff (`tools/gen_data.py`) until the "Segmentation & Headcount DB" workbook is shared.
 
 ---
 
@@ -33,7 +33,7 @@ The Figma Starter plan allows three pages, so the journeys are sections on two p
 
 ```
 W1 Access ─▶ W2 Understand ─▶ W3 Find ─▶ W4 Review profile ─▶ W5 Update a record ──┐
-                 │                 └──────▶ W6 Bulk update / register ─────────────┤
+                 │                 └──────▶ W6 Bulk update / W10–11 register ────────────┤
                  └─────────────────────────▶ W7 Plan a reshuffle ───────────────────┤
                                                                                     ▼
                                          [Change request] ─▶ A1 Admin approves or returns
@@ -52,7 +52,9 @@ A5: Admin can make W5 and W6 changes directly. They skip A1 but still land in A4
 | W3 | Find staff | WFM, Admin | Stage 3 | Searching spreadsheets, duplicate records |
 | W4 | Review a profile and its history | WFM, Admin | Stages 5 and 6 | Data spread across files; history hard to rebuild |
 | W5 | Update a record | WFM | Stage 4 | Manual, duplicated segmentation updates |
-| W6 | Bulk update and register staff | WFM | Stage 4 | One-by-one edits after a restructure |
+| W6 | Bulk update | WFM | Stage 4 | One-by-one edits after a restructure |
+| W10 | Register one new staff member | WFM, Admin (A11) | Stage 4 | New joiners typed into spreadsheets |
+| W11 | Register staff in bulk | WFM, Admin (A12) | Stage 4 | Long intakes entered one by one |
 | W7 | Plan a reshuffle | WFM, Admin | Stage 7 | Fully manual spreadsheet analysis |
 | W8 | Report | WFM, Admin | Stage 8 | Report compilation is manual |
 | W9 | Track change requests | WFM | Stage 9 | Limited traceability |
@@ -61,6 +63,8 @@ A5: Admin can make W5 and W6 changes directly. They skip A1 but still land in A4
 | A3 | Maintain reference data | Admin | Stage 4 (validation) | Free-text values that don't match |
 | A4 | Audit | Admin | Stage 9 | Limited auditability |
 | A5 | Change records directly | Admin | Stages 4 and 9 | Urgent fixes waiting on a queue |
+| A11 | Register one new staff member | Admin | Stage 4 | Applies directly |
+| A12 | Register staff in bulk | Admin | Stage 4 | Applies directly |
 
 ---
 
@@ -191,7 +195,7 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 | State: No movements in the period | W5.3 | Empty state, widen the range | `movements--empty.html` |
 | Error: Movements fail to load | W5.3 | Error with Try again | `movements--error.html` |
 
-### W6 · Bulk update and register staff
+### W6 · Bulk update
 
 - **Goal:** apply one change to many people, or add a new joiner.
 - **Trigger:** a restructure, a new intake.
@@ -207,17 +211,6 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 | Branch | From | What happens | Frame |
 |---|---|---|---|
-| Register staff | W3.1 | **Register staff** opens its own page: Individual (3 steps) or Bulk upload | `register.html` |
-| Individual · RSO/CCD Yes | W3.1 | Region, Town, Location appear and are required; team leaders listed for the chosen centre | `register--rso.html` |
-| Error: Duplicate staff number | W3.1 | Inline errors, Next blocked | `register--invalid.html` |
-| Individual · Family mapping | W3.1 | Family, unit lead (and BP), functional area, team from the team leader | `register--step2.html` |
-| Individual · Device and contract | W3.1 | Device, status, band G/H/I, FTE/FTC, WFH/WFO, join date, summary | `register--step3.html` |
-| Individual · Sent for approval | W3.1 | Reference REG-<staff number>; Admin notified | `register--done.html` |
-| Bulk · Upload | W3.1 | .xlsx or .csv; template and sample file | `register--bulk.html` |
-| Error: File rejected | W3.1 | Wrong format, missing columns, no rows or over 500 rows | `register--bulk-file-error.html` |
-| Bulk · Review | W3.1 | Rows checked for required fields, dropdown values, duplicates, TL in centre; hierarchy filled from the TL | `register--bulk-review.html`, `register--bulk-errors.html` |
-| Bulk · Fix a row | W3.1 | Edit the row; it is checked again | `register--bulk-fix.html` |
-| Bulk · Batch submitted | W3.1 | Valid rows become onboarding batch ONB-…, pending approval; Admin notified | `register--bulk-done.html` |
 | State: One person skipped | W6.3 | 2 of 3 sent; Arthur has a change waiting | `inventory--bulk-partial.html` |
 
 ### W7 · Plan a reshuffle
@@ -278,6 +271,48 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 |---|---|---|---|
 | State: Nothing waiting | W9.1 | Empty state | `requests--empty.html` |
 | Error: Requests fail to load | W9.1 | Error with Try again | `requests--error.html` |
+
+### W10 · Register one new staff member
+
+- **Goal:** Add a new joiner with the right family, team leader and contract.
+- **Trigger:** A new joiner from HR or a new intake
+- **Rule:** Family, unit lead and BP lead always come from the team leader. Admin approves new records.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| W10.1 | Selects Register staff | Own page, Individual tab, step 1 of 3 | `register.html` |
+| W10.2 | Fills in details | RSO/CCD Yes adds region, town, location; team leaders for the chosen centre | `register--rso.html` |
+| W10.3 | Selects Next | Family, unit lead, BP lead, area and team from the team leader | `register--step2.html` |
+| W10.4 | Selects Next | Device, status, band, contract, work mode, join date | `register--step3.html` |
+| W10.5 | Submits for approval | Reference REG-EK…; Admin notified | `register--done.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Duplicate staff number or wrong email | W10.2 | Inline errors, Next blocked | `register--invalid.html` |
+
+---
+
+### W11 · Register staff in bulk
+
+- **Goal:** Add a whole intake from one spreadsheet.
+- **Trigger:** A new intake of agents
+- **Rule:** Rows with errors are left out unless fixed. The batch goes to Admin as one request.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| W11.1 | Opens Bulk upload | Drop zone, template and sample file | `register--bulk.html` |
+| W11.2 | Uploads the spreadsheet | Rows checked; hierarchy filled from each team leader | `register--bulk-review.html` |
+| W11.3 | Shows errors only | Duplicates, missing fields, invalid values | `register--bulk-errors.html` |
+| W11.4 | Fixes a row | Edits the row; it is checked again | `register--bulk-fix.html` |
+| W11.5 | Submits the valid rows | Onboarding batch ONB-…, pending approval; Admin notified | `register--bulk-done.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Wrong file or missing columns | W11.2 | File rejected, nothing uploaded | `register--bulk-file-error.html` |
 
 ---
 
@@ -370,7 +405,7 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | A5.1 | Edits a profile | Same drawer as W5.1, button reads **Save change** | `profile--edit.html` |
 | A5.2 | Saves | Toast: change saved and audited | `profile--submitted.html` |
 | A5.3 | Bulk updates | Same as W6.2, applies directly | `inventory--bulk.html`, `inventory--bulk-done.html` |
-| A5.4 | Registers or logs a movement | Same as W6 and W5.4 | `register.html`, `register--bulk.html`, `movements--log.html` |
+| A5.4 | Logs a movement | Same as W5.4 | `movements--log.html` |
 
 **Branches and states**
 
@@ -378,7 +413,6 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 |---|---|---|---|
 | Error: Leaves required fields empty | A5.1 | Inline errors; nothing saved | `profile--edit-invalid.html` |
 | Error: Save fails | A5.2 | Edits kept, Try again | `profile--submit-failed.html` |
-| Error: Duplicate staff number | A5.1 | Inline errors on the Register staff page | `register--invalid.html` |
 | State: One person skipped | A5.4 | 2 of 3 saved | `inventory--bulk-partial.html` |
 | Error: End date before start date | A5.1 | Inline error in the modal | `movements--log-invalid.html` |
 | Alternate: Opens Movements | A5.1 | All movements | `movements.html` |
@@ -415,7 +449,10 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 | A7.1 | Reads the overview | KPI tiles, headcount charts, Needs your attention | `dashboard.html` |
 | A7.2 | Opens Segmentation | Staff by area, team, level and family | `dashboard--segmentation.html` |
 | A7.3 | Opens Skills & gaps | Required against available | `dashboard--skills.html` |
-| A7.3a | Find staff, select, confirm | Moves apply directly | `dashboard--skills-find--done.html` |
+| A7.3a | Selects Find staff | Agents who can cover the gap | `dashboard--skills-find.html` |
+| A7.3b | Ticks three staff | Selection bar | `dashboard--skills-find--selected.html` |
+| A7.3c | Selects Move | Suggested team leaders | `dashboard--skills-find--confirm.html` |
+| A7.3d | Applies the moves | Gap after moves; applied directly | `dashboard--skills-find--done.html` |
 | A7.4 | Opens Movements | Rotations, ending soon, recent movements | `dashboard--movements.html` |
 | A7.5 | Opens Org & locations | Centres, work mode, team leaders | `dashboard--org.html` |
 | A7.6 | Opens Devices & connectivity | Devices and internet | `dashboard--devices.html` |
@@ -496,18 +533,64 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 
 ---
 
+### A11 · Register one new staff member
+
+- **Goal:** Add a new joiner directly.
+- **Trigger:** A new joiner from HR
+- **Rule:** Admin records apply directly and are written to the audit log.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| A11.1 | Selects Register staff | Own page, Individual tab, step 1 of 3 | `register.html` |
+| A11.2 | Fills in details | RSO/CCD Yes adds region, town, location | `register--rso.html` |
+| A11.3 | Selects Next | Mapped from the team leader | `register--step2.html` |
+| A11.4 | Selects Next | Device and contract | `register--step3.html` |
+| A11.5 | Saves the staff record | Added to the inventory and audited | `register--done.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Duplicate staff number or wrong email | A11.2 | Inline errors, Next blocked | `register--invalid.html` |
+
+---
+
+### A12 · Register staff in bulk
+
+- **Goal:** Add a whole intake from one spreadsheet.
+- **Trigger:** A new intake of agents
+- **Rule:** Rows with errors are left out unless fixed. Saved records are audited.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| A12.1 | Opens Bulk upload | Drop zone, template and sample file | `register--bulk.html` |
+| A12.2 | Uploads the spreadsheet | Rows checked; hierarchy filled from each team leader | `register--bulk-review.html` |
+| A12.3 | Shows errors only | Duplicates, missing fields, invalid values | `register--bulk-errors.html` |
+| A12.4 | Fixes a row | Edits the row; it is checked again | `register--bulk-fix.html` |
+| A12.5 | Saves the valid rows | Batch ONB-… added to the inventory | `register--bulk-done.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Wrong file or missing columns | A12.2 | File rejected, nothing uploaded | `register--bulk-file-error.html` |
+
+---
+
 ## 5. Coverage check
 
-All 112 pages belong to a journey. A screen used by two journeys is counted once, in the first: the sign-in states sit in W1 and are reused in A6.
+All 146 pages belong to a journey. A screen used by two journeys is counted once, in the first: the sign-in states sit in W1 and are reused in A6.
 
 | Journey | Frames | Happy path | Alternate | Error | State |
 |---|---|---|---|---|---|
 | W1 Access the portal | 5 | 1 | 0 | 3 | 1 |
-| W2 Understand the workforce | 10 | 6 | 2 | 1 | 1 |
-| W3 Find staff | 5 | 2 | 1 | 1 | 1 |
+| W2 Understand the workforce | 16 | 12 | 2 | 1 | 1 |
+| W3 Find staff | 6 | 3 | 1 | 1 | 1 |
 | W4 Review a profile and its history | 6 | 4 | 0 | 2 | 0 |
 | W5 Update a record | 9 | 4 | 0 | 4 | 1 |
-| W6 Bulk update and register staff | 6 | 3 | 1 | 1 | 1 |
+| W6 Bulk update | 4 | 3 | 0 | 0 | 1 |
+| W10 Register one new staff member | 6 | 5 | 0 | 1 | 0 |
+| W11 Register staff in bulk | 6 | 5 | 0 | 1 | 0 |
 | W7 Plan a reshuffle | 3 | 1 | 0 | 2 | 0 |
 | W8 Report | 3 | 1 | 0 | 2 | 0 |
 | W9 Track change requests | 6 | 3 | 0 | 2 | 1 |
@@ -515,13 +598,15 @@ All 112 pages belong to a journey. A screen used by two journeys is counted once
 | A2 Manage access | 5 | 3 | 0 | 2 | 0 |
 | A3 Maintain reference data | 2 | 1 | 0 | 1 | 0 |
 | A4 Audit | 3 | 1 | 0 | 1 | 1 |
-| A5 Change records directly | 14 | 4 | 3 | 5 | 2 |
+| A5 Change records directly | 12 | 4 | 2 | 4 | 2 |
 | A6 Access the portal | 0 | 0 | 0 | 0 | 0 |
-| A7 Understand the workforce | 10 | 6 | 2 | 1 | 1 |
-| A8 Find staff and review a profile | 12 | 6 | 2 | 3 | 1 |
+| A7 Understand the workforce | 16 | 12 | 2 | 1 | 1 |
+| A8 Find staff and review a profile | 13 | 7 | 2 | 3 | 1 |
 | A9 Plan a reshuffle | 3 | 1 | 0 | 2 | 0 |
 | A10 Report | 3 | 1 | 0 | 2 | 0 |
-| **Total** | **112** | | | | |
+| A11 Register one new staff member | 6 | 5 | 0 | 1 | 0 |
+| A12 Register staff in bulk | 6 | 5 | 0 | 1 | 0 |
+| **Total** | **146** | | | | |
 
 ## 6. Open points to flag in Figma
 

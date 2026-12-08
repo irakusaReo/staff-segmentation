@@ -50,11 +50,12 @@ a{color:var(--brand-ink)}
 .band__sep{width:1px;height:18px;background:rgba(255,255,255,.45)}
 .band__sub{font-size:13px;opacity:.92}
 
-.intro{padding-block:40px 24px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+.intro{padding-block:40px 24px;display:flex;flex-direction:column;gap:24px}
+.personas{display:flex;flex-wrap:wrap;gap:12px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink);margin-bottom:10px}
 .intro h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
 .intro p{color:var(--ink-2);max-width:62ch;margin:14px 0 0}
-.persona{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.persona{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1 1 240px;min-width:0}
 .persona__top{display:flex;gap:12px;align-items:center}
 .avatar{width:40px;height:40px;border-radius:50%;background:#DCFAE6;color:#079455;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .persona__name{font-weight:600}
@@ -173,17 +174,14 @@ footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
   <div>
     <div class="eyebrow">Customer journey map · for the Figma file</div>
     <h1>How a WFM Analyst keeps the workforce record right, and how Admin governs it</h1>
-    <p>Nine WFM Analyst journeys follow the persona's nine stages, from sign-in to approval. Ten Admin journeys cover approvals, access, reference data, audit and direct changes, plus the shared screens with the Admin navigation. Every step names the screen file in <span class="code">pages/</span> to import with html.to.design, so each card is a Figma frame. All 112 screens, including error, empty and validation states, are placed.</p>
+    <p>Eleven WFM Analyst journeys run from sign-in to approval, including registering one new staff member or a whole intake. Twelve Admin journeys cover approvals, access, reference data, audit, direct changes and registration, plus the screens Admin shares with the WFM Analyst. Every step names its screen file in <span class="code">pages/</span>. All 146 screens, including error, empty and validation states, are placed in a journey.</p>
   </div>
-  <aside class="persona" aria-label="Prototype personas">
-    <div class="persona__top"><div class="avatar">FA</div><div><div class="persona__name">Fatma Omar Alwi</div><div class="persona__meta">WFM Analyst · changes go to approval</div></div></div>
-    <div class="persona__top" style="margin-top:12px"><div class="avatar">KM</div><div><div class="persona__name">Kevin Mutai</div><div class="persona__meta">Admin · approves, applies directly</div></div></div>
-    <dl>
-      <dt>Sample record</dt><dd>Jane Amina Mutua, EK10408, Social Media, JCC</dd>
-      <dt>Now</dt><dd>Mon 30 Nov 2026 · snapshot Nov 2026</dd>
-      <dt>Requests</dt><dd>5 (3 waiting, 1 approved, 1 returned)</dd>
-    </dl>
-  </aside>
+  <div class="personas" aria-label="Prototype personas">
+    <div class="persona"><div class="persona__top"><div class="avatar">FA</div><div><div class="persona__name">Fatma Omar Alwi</div><div class="persona__meta">WFM Analyst · changes go to approval</div></div></div></div>
+    <div class="persona"><div class="persona__top"><div class="avatar">KM</div><div><div class="persona__name">Kevin Mutai</div><div class="persona__meta">Admin · approves, applies directly</div></div></div></div>
+    <div class="persona"><div class="persona__name">Sample record</div><div class="persona__meta">Jane Amina Mutua · EK10408 · Social Media Care · JCC</div></div>
+    <div class="persona"><div class="persona__name">Today in the data</div><div class="persona__meta">Tue 01 Dec 2026 · dashboard is live</div></div>
+  </div>
 </div>
 
 <section class="wrap" id="lifecycle">
@@ -215,8 +213,8 @@ footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
     <div class="panel">
       <h3>Figma pages</h3>
       <dl class="pages">
-        <dt>WFM</dt><dd>"WFM Analyst journeys": the cover, this map and the design system, then a Section for each journey W1–W9, happy path on top and branches and states below</dd>
-        <dt>Admin</dt><dd>"Admin journeys": a Section for each journey A1–A10, including the screens Admin shares with the WFM Analyst (A6–A10)</dd>
+        <dt>WFM</dt><dd>"WFM Analyst journeys": the cover, this map and the design system, then a Section for each journey W1–W11, happy path on top and branches and states below</dd>
+        <dt>Admin</dt><dd>"Admin journeys": a Section for each journey A1–A12, including the screens Admin shares with the WFM Analyst (A6–A10)</dd>
         <dt>Library</dt><dd>"Screen library": every screen as a component. Journey frames are instances, so a fix in the library shows everywhere</dd>
         <dt>Note</dt><dd>The Figma Starter plan allows three pages, so journeys are Sections rather than pages</dd>
       </dl>
@@ -245,7 +243,7 @@ const J = [
   steps:[["Selects Sign in with Safaricom SSO","Authenticates and reads the role","login.html"],["Arrives","Dashboard with the WFM navigation (counted in W2)","wfm/dashboard.html"]],
   branches:[["stop","W1.1","SSO doesn't respond","Error with Try again","login--error.html"],["stop","W1.1","No role assigned yet","Ask an Admin for an invite","login--no-access.html"],["state","W1.1","Session expired","Signed out after 30 minutes","login--expired.html"],["stop","W1.2","Opens an Admin-only page","Access denied, links back","wfm/access-denied.html"]], rule:"What each person sees depends on their role."},
  {id:"W2",role:"WFM",name:"Understand the workforce",short:"Understand",stage:"Stage 2",goal:"See headcount, segmentation, skills, movements and locations at a glance.",trigger:"Start of the day, or a question from leadership",channels:["Dashboard","Filters"],pain:"Reports compiled by hand and often outdated",next:"W3",
-  steps:[["Reads the overview","KPI tiles, headcount charts, Needs your attention","wfm/dashboard.html"],["Opens Segmentation","Staff by area, team, level and family","wfm/dashboard--segmentation.html"],["Opens Skills & gaps","Required against available, largest gap first","wfm/dashboard--skills.html"],["Selects Find staff","Agents who can cover the gap","wfm/dashboard--skills-find.html"],["Ticks staff and selects Move","Suggested team leaders","wfm/dashboard--skills-find--confirm.html"],["Submits for approval","Gap after moves","wfm/dashboard--skills-find--done.html"],["Opens Movements","Rotations, ending soon, recent movements","wfm/dashboard--movements.html"],["Opens Org & locations","Reporting structure, headcount by centre","wfm/dashboard--org.html"],["Opens Devices & connectivity","Device and internet mix for WFH planning","wfm/dashboard--devices.html"],["Opens Team leaders","Station, segment, agents, unit lead","wfm/dashboard--team-leaders.html"],["Opens Unit leads","Leads per unit and BP lead","wfm/dashboard--unit-leads.html"]],
+  steps:[["Reads the overview","KPI tiles, headcount charts, Needs your attention","wfm/dashboard.html"],["Opens Segmentation","Staff by area, team, level and family","wfm/dashboard--segmentation.html"],["Opens Skills & gaps","Required against available, largest gap first","wfm/dashboard--skills.html"],["Selects Find staff","Agents who can cover the gap","wfm/dashboard--skills-find.html"],["Ticks three staff","Selection bar: Move 3 to the skill","wfm/dashboard--skills-find--selected.html"],["Selects Move","Suggested team leaders","wfm/dashboard--skills-find--confirm.html"],["Submits for approval","Gap after moves","wfm/dashboard--skills-find--done.html"],["Opens Movements","Rotations, ending soon, recent movements","wfm/dashboard--movements.html"],["Opens Org & locations","Reporting structure, headcount by centre","wfm/dashboard--org.html"],["Opens Devices & connectivity","Device and internet mix for WFH planning","wfm/dashboard--devices.html"],["Opens Team leaders","Station, segment, agents, unit lead","wfm/dashboard--team-leaders.html"],["Opens Unit leads","Leads per unit and BP lead","wfm/dashboard--unit-leads.html"]],
   branches:[["alt","W2.1","Opens all filters","Fourteen more filters in a panel","wfm/dashboard--filters.html"],["alt","W2.1","Applies filters","KPIs and charts recalculate, chips shown","wfm/dashboard--filtered.html"],["state","W2.1","Dashboard loading","Skeletons","wfm/dashboard--loading.html"],["stop","W2.1","Dashboard fails to load","Error with Try again","wfm/dashboard--error.html"]],
   rule:"Every number links to the list behind it. Filters apply to every tab."},
  {id:"W3",role:"WFM",name:"Find staff",short:"Find",stage:"Stage 3",goal:"Locate a person or a group quickly.",trigger:"A question about someone, or a group to update",channels:["Search","Filters"],pain:"Searching spreadsheets, duplicate records",next:"W4, W6",
@@ -259,10 +257,18 @@ const J = [
   steps:[["Edits the profile: changes the team leader","Drawer with old and new values and a reason","wfm/profile--edit.html"],["Selects Submit for approval","Toast; pending banner on the profile","wfm/profile--submitted.html"],["Opens Movements","All movements with type, change, dates and status","wfm/movements.html"],["Selects Log movement","Modal; warns about returning to a previous team leader","wfm/movements--log.html"]],
   branches:[["stop","W5.1","Leaves required fields empty","Inline errors; nothing sent","wfm/profile--edit-invalid.html"],["stop","W5.2","Submit fails","Edits kept, Try again","wfm/profile--submit-failed.html"],["stop","W5.4","End date before start date","Inline error in the modal","wfm/movements--log-invalid.html"],["state","W5.3","No movements in the period","Empty state, widen the range","wfm/movements--empty.html"],["stop","W5.3","Movements fail to load","Error with Try again","wfm/movements--error.html"]], handoff:"The request appears in My change requests (W9) and in the Admin queue (A1).",
   rule:"WFM Analyst changes go to approval. The record doesn't change until Admin approves."},
- {id:"W6",role:"WFM",name:"Bulk update and register staff",short:"Bulk & register",stage:"Stage 4",goal:"Apply one change to many people, or add a new joiner.",trigger:"A restructure or a new intake",channels:["Bulk bar","Drawer","Toast"],pain:"One-by-one edits after a restructure",next:"Admin approval, W9",
+ {id:"W6",role:"WFM",name:"Bulk update",short:"Bulk update",stage:"Stage 4",goal:"Apply one change to many people.",trigger:"A restructure",channels:["Bulk bar","Drawer","Toast"],pain:"One-by-one edits after a restructure",next:"Admin approval, W9",
   steps:[["Selects three rows","Bulk action bar with the count","wfm/inventory--selected.html"],["Selects Move team","Drawer: move 3 staff to Prepay, with impact","wfm/inventory--bulk.html"],["Submits","Toast: sent for approval","wfm/inventory--bulk-done.html"]],
-  branches:[["alt","W3.1","Registers a new joiner","Own page: individual in 3 steps","wfm/register.html"],["stop","W3.1","Duplicate staff number","Inline errors, Next blocked","wfm/register--invalid.html"],["alt","W3.1","Uploads a spreadsheet","Rows checked, sent as a batch","wfm/register--bulk-review.html"],["stop","W3.1","Wrong file","Missing columns","wfm/register--bulk-file-error.html"],["state","W6.3","One person skipped","2 of 3 sent; Arthur has a change waiting","wfm/inventory--bulk-partial.html"]],
+  branches:[["state","W6.3","One person skipped","2 of 3 sent; Arthur has a change waiting","wfm/inventory--bulk-partial.html"]],
   rule:"Same approval rule as a single update. One request covers the whole group."},
+ {id:"W10",role:"WFM",name:"Register one new staff member",short:"Register",stage:"Stage 4",goal:"Add a new joiner with the right family, team leader and contract.",trigger:"A new joiner from HR or a new intake",channels:["Register staff page","Steps"],pain:"New joiners typed into spreadsheets, families and team leaders mismatched",next:"Admin approval, W9",
+  steps:[["Selects Register staff","Own page, Individual tab, step 1 of 3","wfm/register.html"],["Fills in details","RSO/CCD Yes adds region, town, location; team leaders for the chosen centre","wfm/register--rso.html"],["Selects Next","Family, unit lead, BP lead, area and team from the team leader","wfm/register--step2.html"],["Selects Next","Device, status, band, contract, work mode, join date","wfm/register--step3.html"],["Submits for approval","Reference REG-EK…; Admin notified","wfm/register--done.html"]],
+  branches:[["stop","W10.2","Duplicate staff number or wrong email","Inline errors, Next blocked","wfm/register--invalid.html"]],
+  rule:"Family, unit lead and BP lead always come from the team leader. Admin approves new records."},
+ {id:"W11",role:"WFM",name:"Register staff in bulk",short:"Bulk register",stage:"Stage 4",goal:"Add a whole intake from one spreadsheet.",trigger:"A new intake of agents",channels:["Bulk upload tab","Template","Review table"],pain:"Long intakes entered one by one",next:"Admin approval, W9",
+  steps:[["Opens Bulk upload","Drop zone, template and sample file","wfm/register--bulk.html"],["Uploads the spreadsheet","Rows checked; hierarchy filled from each team leader","wfm/register--bulk-review.html"],["Shows errors only","Duplicates, missing fields, invalid values","wfm/register--bulk-errors.html"],["Fixes a row","Edits the row; it is checked again","wfm/register--bulk-fix.html"],["Submits the valid rows","Onboarding batch ONB-…, pending approval; Admin notified","wfm/register--bulk-done.html"]],
+  branches:[["stop","W11.2","Wrong file or missing columns","File rejected, nothing uploaded","wfm/register--bulk-file-error.html"]],
+  rule:"Rows with errors are left out unless fixed. The batch goes to Admin as one request."},
  {id:"W7",role:"WFM",name:"Plan a reshuffle",short:"Reshuffle",stage:"Stage 7",goal:"Place people with the right team leader and balance teams.",trigger:"A restructure or a team leader at capacity",channels:["Workforce inventory","Planner"],pain:"Fully manual spreadsheet analysis",next:"Admin approval, W9",
   steps:[["Ticks the staff to move in Workforce inventory","Bulk-action bar docks at the bottom with the count","wfm/inventory--selected.html"],["Chooses Reshuffle in the bar","Planner opens with suggestions per person, capacity and reasons","wfm/reshuffle.html"],["Chooses a team leader for each","Selected suggestion highlighted","wfm/reshuffle.html"],["Submits","One change request per move","wfm/requests.html"]],
   branches:[["stop","W7.3","No team leader has room","Choose another team","wfm/reshuffle--no-capacity.html"],["stop","W7.2","Suggestions fail to load","Error with Try again","wfm/reshuffle--error.html"]], rule:"The planner suggests; the analyst decides. The balancing rules shown are examples."},
@@ -288,7 +294,7 @@ const J = [
   branches:[["state","A4.1","Search finds nothing","No entries match","admin/audit-log--no-results.html"],["stop","A4.1","Log fails to load","Error with Try again","admin/audit-log--error.html"]], rule:"Entries can't be edited or deleted."},
  {id:"A5",role:"Admin",name:"Change records directly",short:"Direct changes",stage:"Stages 4, 9",goal:"Make an urgent or corrective change without waiting.",trigger:"A correction or an instruction from leadership",channels:["Drawer","Modal","Toast"],pain:"Urgent fixes waiting on a queue",next:"A4",
   steps:[["Edits a profile","Same drawer; the button reads Save change","admin/profile--edit.html"],["Saves","Toast: change saved and audited","admin/profile--submitted.html"],["Bulk updates","Applies directly","admin/inventory--bulk.html"],["Confirms","Toast: records updated","admin/inventory--bulk-done.html"]],
-  branches:[["alt","A5.1","Registers a new joiner","Applies directly","admin/register.html"],["alt","A5.1","Logs a movement","Applies directly","admin/movements--log.html"],["stop","A5.1","Leaves required fields empty","Inline errors; nothing saved","admin/profile--edit-invalid.html"],["stop","A5.2","Save fails","Edits kept, Try again","admin/profile--submit-failed.html"],["stop","A5.1","Duplicate staff number","Inline errors","admin/register--invalid.html"],["state","A5.4","One person skipped","2 of 3 saved","admin/inventory--bulk-partial.html"],["stop","A5.1","End date before start date","Inline error in the modal","admin/movements--log-invalid.html"],["alt","A5.1","Opens Movements","All movements","admin/movements.html"],["state","A5.1","No movements in the period","Empty state","admin/movements--empty.html"],["stop","A5.1","Movements fail to load","Error with Try again","admin/movements--error.html"]],
+  branches:[["alt","A5.1","Logs a movement","Applies directly","admin/movements--log.html"],["stop","A5.1","Leaves required fields empty","Inline errors; nothing saved","admin/profile--edit-invalid.html"],["stop","A5.2","Save fails","Edits kept, Try again","admin/profile--submit-failed.html"],["state","A5.4","One person skipped","2 of 3 saved","admin/inventory--bulk-partial.html"],["stop","A5.1","End date before start date","Inline error in the modal","admin/movements--log-invalid.html"],["alt","A5.1","Opens Movements","All movements","admin/movements.html"],["state","A5.1","No movements in the period","Empty state","admin/movements--empty.html"],["stop","A5.1","Movements fail to load","Error with Try again","admin/movements--error.html"]],
   handoff:"Admin also uses the WFM screens with the Admin navigation: see A6 to A10.",
   rule:"Admin changes skip approval but are written to the audit log."},
  {id:"A6",role:"Admin",name:"Access the portal",short:"Access",stage:"Stage 1",goal:"Get to the workforce data and the Admin tools.",trigger:"Opens Staff Segmentation from the CX Intranet",channels:["SSO"],pain:"Workforce files in many places",next:"A1, A7",
@@ -296,7 +302,7 @@ const J = [
   branches:[["stop","A6.1","SSO doesn't respond","Error with Try again","login--error.html"],["stop","A6.1","No role assigned yet","Ask an Admin for an invite","login--no-access.html"],["state","A6.1","Session expired","Signed out after 30 minutes","login--expired.html"]],
   rule:"Same sign-in as the WFM Analyst. The role decides the navigation."},
  {id:"A7",role:"Admin",name:"Understand the workforce",short:"Understand",stage:"Stage 2",goal:"See headcount, segmentation, skills, movements and locations at a glance.",trigger:"Start of the day, or a question from leadership",channels:["Dashboard","Filters"],pain:"Reports compiled by hand",next:"A8",
-  steps:[["Reads the overview","KPI tiles, headcount charts, Needs your attention","admin/dashboard.html"],["Opens Segmentation","Staff by area, team, level and family","admin/dashboard--segmentation.html"],["Opens Skills & gaps","Required against available","admin/dashboard--skills.html"],["Fills a gap with Find staff","Moves apply directly","admin/dashboard--skills-find--done.html"],["Opens Movements","Rotations, ending soon, recent movements","admin/dashboard--movements.html"],["Opens Org & locations","Centres, work mode, team leaders","admin/dashboard--org.html"],["Opens Devices & connectivity","Devices and internet","admin/dashboard--devices.html"],["Opens Team leaders","Station, segment, agents","admin/dashboard--team-leaders.html"],["Opens Unit leads","Leads per unit and BP lead","admin/dashboard--unit-leads.html"]],
+  steps:[["Reads the overview","KPI tiles, headcount charts, Needs your attention","admin/dashboard.html"],["Opens Segmentation","Staff by area, team, level and family","admin/dashboard--segmentation.html"],["Opens Skills & gaps","Required against available","admin/dashboard--skills.html"],["Selects Find staff","Agents who can cover the gap","admin/dashboard--skills-find.html"],["Ticks three staff","Selection bar: Move 3 to the skill","admin/dashboard--skills-find--selected.html"],["Selects Move","Suggested team leaders","admin/dashboard--skills-find--confirm.html"],["Applies the moves","Gap after moves; applied directly","admin/dashboard--skills-find--done.html"],["Opens Movements","Rotations, ending soon, recent movements","admin/dashboard--movements.html"],["Opens Org & locations","Centres, work mode, team leaders","admin/dashboard--org.html"],["Opens Devices & connectivity","Devices and internet","admin/dashboard--devices.html"],["Opens Team leaders","Station, segment, agents","admin/dashboard--team-leaders.html"],["Opens Unit leads","Leads per unit and BP lead","admin/dashboard--unit-leads.html"]],
   branches:[["alt","A7.1","Opens all filters","Fourteen more filters in a panel","admin/dashboard--filters.html"],["alt","A7.1","Applies filters","KPIs and charts recalculate","admin/dashboard--filtered.html"],["state","A7.1","Dashboard loading","Skeletons","admin/dashboard--loading.html"],["stop","A7.1","Dashboard fails to load","Error with Try again","admin/dashboard--error.html"]],
   rule:"Same dashboard as the WFM Analyst, with the Admin navigation."},
  {id:"A8",role:"Admin",name:"Find staff and review a profile",short:"Find & profile",stage:"Stages 3, 5–6",goal:"Locate a person and see their full record and history.",trigger:"A question, a request to approve, or an audit query",channels:["Search","Profile tabs"],pain:"Data spread across files",next:"A5",
@@ -310,7 +316,15 @@ const J = [
  {id:"A10",role:"Admin",name:"Report",short:"Report",stage:"Stage 8",goal:"Produce standard reports without compiling them by hand.",trigger:"A weekly or monthly report",channels:["Report library","Export"],pain:"Report compilation is manual",next:"Leadership",
   steps:[["Picks a report, sets the month and exports","CSV, Excel or PDF","admin/reports.html"]],
   branches:[["stop","A10.1","Reports fail to load","Error with Try again","admin/reports--error.html"],["stop","A10.1","Export fails","Toast; filters kept","admin/reports--export-failed.html"]],
-  rule:"Reports use the same filters and snapshot month as the dashboard."}
+  rule:"Reports use the same filters and snapshot month as the dashboard."},
+ {id:"A11",role:"Admin",name:"Register one new staff member",short:"Register",stage:"Stage 4",goal:"Add a new joiner directly.",trigger:"A new joiner from HR",channels:["Register staff page","Steps"],pain:"New joiners typed into spreadsheets",next:"A4",
+  steps:[["Selects Register staff","Own page, Individual tab, step 1 of 3","admin/register.html"],["Fills in details","RSO/CCD Yes adds region, town, location","admin/register--rso.html"],["Selects Next","Mapped from the team leader","admin/register--step2.html"],["Selects Next","Device and contract","admin/register--step3.html"],["Saves the staff record","Added to the inventory and audited","admin/register--done.html"]],
+  branches:[["stop","A11.2","Duplicate staff number or wrong email","Inline errors, Next blocked","admin/register--invalid.html"]],
+  rule:"Admin records apply directly and are written to the audit log."},
+ {id:"A12",role:"Admin",name:"Register staff in bulk",short:"Bulk register",stage:"Stage 4",goal:"Add a whole intake from one spreadsheet.",trigger:"A new intake of agents",channels:["Bulk upload tab","Template","Review table"],pain:"Long intakes entered one by one",next:"A4",
+  steps:[["Opens Bulk upload","Drop zone, template and sample file","admin/register--bulk.html"],["Uploads the spreadsheet","Rows checked; hierarchy filled from each team leader","admin/register--bulk-review.html"],["Shows errors only","Duplicates, missing fields, invalid values","admin/register--bulk-errors.html"],["Fixes a row","Edits the row; it is checked again","admin/register--bulk-fix.html"],["Saves the valid rows","Batch ONB-… added to the inventory","admin/register--bulk-done.html"]],
+  branches:[["stop","A12.2","Wrong file or missing columns","File rejected, nothing uploaded","admin/register--bulk-file-error.html"]],
+  rule:"Rows with errors are left out unless fixed. Saved records are audited."}
 ];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -337,7 +351,7 @@ const node = (id, name, wf) => `<a class="life__node${wf?" life__node--wf":""}" 
 const arrow = '<span class="life__arrow" aria-hidden="true">→</span>';
 document.getElementById("life").innerHTML = [
   node("W1","Access"), arrow, node("W2","Understand"), arrow, node("W3","Find staff"), arrow, node("W4","Review profile"), arrow,
-  `<div class="life__fork">${node("W5","Update a record")}${node("W6","Bulk update")}${node("W7","Reshuffle")}</div>`, arrow,
+  `<div class="life__fork">${node("W5","Update a record")}${node("W6","Bulk update")}${node("W7","Reshuffle")}${node("W10","Register staff")}${node("W11","Bulk register")}</div>`, arrow,
   node("A1","Admin approves or returns",true), arrow, node("W9","Track requests"), arrow,
   node("System","Record updated on the effective date",true), arrow, node("A4","Audit log",true), arrow, node("W8","Reports")
 ].join("");

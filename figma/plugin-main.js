@@ -1,6 +1,7 @@
 // Plugin entry: builds the whole Staff Segmentation file from DATA.
 // Pages (Starter plan allows 3): WFM Analyst journeys (with the cover) · Admin journeys · Screen library.
 const note = (m, o) => { try { figma.notify(m, o); } catch (e) { /* not available */ } };
+const FAILED = [];
 async function run() {
   const t0 = Date.now();
   SVG_TABLE = DATA.svgs;
@@ -40,10 +41,10 @@ async function run() {
   for (const [g, list] of Object.entries(groups)) {
     const sec = figma.createSection(); sec.name = g; library.appendChild(sec);
     let x = 120, y = 160, rowH = 0, maxW = 0;
-    list.forEach((s, i) => {
+    for (const [i, s] of list.entries()) {
       if (i && i % PER_ROW === 0) { x = 120; y += rowH + GAP; rowH = 0; }
-      const f = build(s.tree, IMG);
-      fitPass(f);
+      let f;
+      try { f = build(s.tree, IMG); fitPass(f); } catch (e) { FAILED.push(`${s.key}: ${e && e.message ? e.message : e}`); if (f) f.remove(); continue; }
       const c = figma.createComponentFromNode(f);
       c.name = `${g} / ${s.label}`;
       c.description = `${s.key}${s.note ? ' · ' + s.note : ''}. Generated from the HTML in irakusaReo/staff-segmentation.`;
@@ -51,10 +52,21 @@ async function run() {
       x += c.width + GAP; rowH = Math.max(rowH, c.height); maxW = Math.max(maxW, x);
       COMP[s.key] = c;
       done++;
-      if (done % 8 === 0) note(`Built ${done} of ${DATA.screens.length - 2} screens…`, { timeout: 3000 });
-    });
+      if (done % 8 === 0) { note(`Built ${done} of ${DATA.screens.length - 2} screens…`, { timeout: 3000 }); await new Promise(r => setTimeout(r, 0)); }
+    }
     sec.resizeWithoutConstraints(maxW + 120 - GAP, y + rowH + 160);
     sec.x = 0; sec.y = sy; sy += sec.height + 400;
+  }
+
+  // ---- Cover frames (journey map, design system) are built now, while the staging frame
+  // still exists: any DIRA PRO part they add (e.g. the persona Avatar) must land in it,
+  // never on the page root.
+  const COVER = [];
+  for (const key of ['journey-map', 'design-system']) {
+    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
+    let f;
+    try { f = build(s.tree, IMG); fitPass(f); f.name = s.label; COVER.push(f); }
+    catch (e) { FAILED.push(`${key}: ${e && e.message ? e.message : e}`); if (f && !f.removed) f.remove(); }
   }
 
   // ---- Components: variant sets per DIRA PRO part, then the icons
@@ -73,6 +85,7 @@ async function run() {
   board.appendChild(iconBox);
   for (const c of [...ICONS.values()].sort((a, b) => a.name.localeCompare(b.name))) iconBox.appendChild(c);
   staging.remove();
+  COMP_HOME = board; // anything built after this point still goes to the parts board
   compSec.resizeWithoutConstraints(board.width, board.height);
   compSec.x = -(board.width + 600); compSec.y = 0;
 
@@ -126,17 +139,14 @@ async function run() {
   const sub = text(`CX Intranet on DIRA PRO. ${n} screens generated from irakusaReo/staff-segmentation, including loading, empty, error and validation states. WFM Analyst journeys are on this page, Admin journeys on "Admin journeys", and every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.`, 24, 'Regular', '#535862', 1800);
   wfmPage.appendChild(title); wfmPage.appendChild(sub); title.x = 0; title.y = -260; sub.x = 0; sub.y = -170;
   let cx = 0, coverH = 0;
-  for (const key of ['journey-map', 'design-system']) {
-    const s = DATA.screens.find(z => z.key === key); if (!s) continue;
-    const f = build(s.tree, IMG); fitPass(f); f.name = s.label; wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height);
-  }
+  for (const f of COVER) { wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height); }
   journeySections(wfmPage, DATA.journeys.filter(j => j.role !== 'Admin'), coverH + 600);
 
   // Admin page
   await figma.setCurrentPageAsync(adminPage);
   for (const n of adminPage.children.slice()) n.remove();
   const at = text('Admin journeys', 64, 'Bold'); adminPage.appendChild(at); at.x = 0; at.y = -260;
-  const as = text('A1–A5 are Admin-only work. A6–A10 are the screens Admin shares with the WFM Analyst, shown with the Admin navigation. Admin changes apply directly and are audited.', 24, 'Regular', '#535862', 1800);
+  const as = text('A1–A5, A11 and A12 are Admin-only work. A6–A10 are the screens Admin shares with the WFM Analyst, shown with the Admin navigation. Admin changes apply directly and are audited.', 24, 'Regular', '#535862', 1800);
   adminPage.appendChild(as); as.x = 0; as.y = -170;
   journeySections(adminPage, DATA.journeys.filter(j => j.role === 'Admin'), 0);
 
@@ -144,6 +154,6 @@ async function run() {
   figma.viewport.scrollAndZoomIntoView(wfmPage.children.slice(0, 4));
   const secs = Math.round((Date.now() - t0) / 1000);
   let over = 0; for (const c of Object.values(COMP)) over += overflowCheck(c);
-  figma.closePlugin(`Done in ${secs}s: ${Object.keys(COMP).length} screens, all auto layout. ${STATS.components} DIRA PRO components and icons, used ${STATS.instances} times. Fit check: ${FIT.grown} boxes widened for Figma's text, ${over} layers overflowing.`);
+  figma.closePlugin(`Done in ${secs}s: ${Object.keys(COMP).length} of ${DATA.screens.length - 2} screens${FAILED.length ? ' (' + FAILED.length + ' failed: ' + FAILED.slice(0, 3).join('; ') + ')' : ''}, all auto layout. ${STATS.components} DIRA PRO components and icons, used ${STATS.instances} times. Fit check: ${FIT.grown} boxes widened for Figma's text, ${over} layers overflowing.`);
 }
 run().catch(e => figma.closePlugin('Import failed: ' + (e && e.message ? e.message : e)));
