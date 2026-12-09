@@ -44,7 +44,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 ### Role-based access
 
 - Navigation is defined per role in `tools/shell.py` (`ROLE_NAV`).
-- **Team, Chapter and Tribe Leads and the HR Business Partner** (`pages/lead`, `pages/chapter`, `pages/tribe`, `pages/hrbp`, built by `tools/screens_scoped.py`) reuse the data-driven views with `<body data-scope>`: views show only people in scope, links to pages the role doesn't have are dropped, and profiles offer **Propose update** instead of Edit. Proposals (`tools/proposals.py`) wait in Admin's Approvals queue; nothing changes until WFM Admin approves. Leads don't see PLWD details; the HRBP sees the PLWD flag but not accommodation details.
+- **Team, Chapter and Tribe Leads and the HR Business Partner** (`pages/lead`, `pages/chapter`, `pages/tribe`, `pages/hrbp`, built by `tools/screens_scoped.py`) reuse the data-driven views with `<body data-scope>`: views show only people in scope, links to pages the role doesn't have are dropped, and profiles offer **Propose update** instead of Edit. Proposals (`tools/proposals.py`) wait in Admin's Approvals queue; nothing changes until WFM Admin approves. Leads see nobody outside their scope: call centres, team leaders and movements outside it are dropped, and team leader names outside it read "Another team". Every lead and the HRBP see PLWD (flag, filter and accessibility card); views are logged.
 - Scope mapping (assumption): Team Lead = their direct reports, Chapter Lead = a unit (family) under its unit lead, Tribe Lead = everyone under a BP lead, HRBP = all of Customer Operations.
 - **Users & access → Roles and permissions** (`pages/admin/access--roles.html`) sets out all six roles: Admin, WFM Analyst, HRBP, Tribe Lead, Chapter Lead and Team Lead. The matrix lives in `tools/data.py` (`PERMISSIONS`).
 - **WFM Analyst** changes go to approval: buttons read *Submit for approval*, and the analyst follows them in *My change requests*.
@@ -78,7 +78,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 - Skill gaps compare agents available today with a staffing plan per core skill and call centre (`required` in the dataset, a test assumption).
 - The signed-in WFM Analyst is Fatma Omar Alwi. The Admin, Kevin Mutai, is a placeholder.
 - WFM Admin approves every change, including proposals from leads and HRBPs.
-- Bands are derived from the general role in the test data (Agent and Support G, Team Leader H, others I).
+- Bands follow the general role in the test data. I is the lowest (CEEs and support), then H (team leaders), then G (unit leads, BP leads and other management). Confirmed by Andre, 9 Dec 2026.
 - Balancing rules (15 agents per team leader on the dashboard, avoid a previous team leader within 24 months, keep core skills covered, respect PLWD needs) are examples to be agreed with WFM.
 
 ## Screen inventory

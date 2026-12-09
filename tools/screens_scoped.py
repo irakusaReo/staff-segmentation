@@ -46,7 +46,7 @@ def count(role):
 
 
 def scope(role):
-    sc = dict(SCOPES[role], pages=PAGES[role], pending=PENDING_BY[role], hidePlwd=role != "hrbp")
+    sc = dict(SCOPES[role], pages=PAGES[role], pending=PENDING_BY[role])
     return sc
 
 
