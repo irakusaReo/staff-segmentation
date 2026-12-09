@@ -169,7 +169,7 @@ Frames in this section are in `pages/wfm/` unless a path says otherwise.
 
 - **Goal:** one complete view of a person, including how they got here.
 - **Trigger:** a name selected in W3, W2 or a request.
-- **Rule:** PLWD details are sensitive: visible to WFM and Admin only, and every view is logged.
+- **Rule:** PLWD details are sensitive: visible to WFM, Admin, leads and HRBPs, and every view is logged.
 
 | Step | Analyst action | System response | Frame |
 |---|---|---|---|
@@ -489,7 +489,7 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 
 - **Goal:** locate a person and see their full record and history.
 - **Trigger:** a question, a request to approve, or an audit query.
-- **Rule:** Every profile view is logged. PLWD details are visible to WFM and Admin only.
+- **Rule:** Every profile view is logged. PLWD details are visible to WFM, Admin, leads and HRBPs.
 
 | Step | Admin action | System response | Frame |
 |---|---|---|---|
@@ -642,13 +642,13 @@ View only within their scope. They edit visible fields to propose updates; WFM A
 
 - **Goal:** Open the profile of someone in the team.
 - **Trigger:** A question about a team member
-- **Rule:** Leads only see people in their scope. Sensitive fields stay with WFM and Admin.
+- **Rule:** Leads see nothing outside their scope: no people, call centres or team leaders from other teams. PLWD is visible and views are logged.
 
 | Step | Action | System response | Frame |
 |---|---|---|---|
 | L2.1 | Opens My team | Read-only list of the team | `lead/inventory.html` |
 | L2.2 | Filters to unavailable staff | Results narrow, chips show the filter | `lead/inventory--filtered.html` |
-| L2.3 | Opens a profile | Overview; PLWD details hidden | `lead/profile.html` |
+| L2.3 | Opens a profile | Overview with PLWD details | `lead/profile.html` |
 | L2.4 | Opens Role & reporting | Assignment and reporting chain | `lead/profile--role.html` |
 | L2.5 | Opens Skills & notes | Core and secondary skill | `lead/profile--skills.html` |
 
@@ -908,6 +908,9 @@ These are assumptions from `README.md`. Mark them with a sticky note on the rele
 2. WFM Analyst changes go to approval; Admin changes apply directly (W5, W6, A5).
 3. The reshuffle balancing rules are examples (W7).
 4. Sample data is the MVP's 10 staff; the "Segmentation & Headcount DB" workbook hasn't been shared yet (all frames).
-5. Scope mapping: Tribe Lead = everyone under a BP lead, Chapter Lead = a unit (family), Team Lead = direct reports, HRBP = all of Customer Operations (L1–L6, H1–H5).
-6. Bands are derived from the general role in the test data: Agent G, Team Leader H, others I (H3).
-7. HRBPs see the PLWD flag for diversity reporting; accommodation details stay with WFM and Admin (H2).
+
+Confirmed by Andre on 9 Dec 2026, so no sticky note needed:
+
+- Scope: Tribe Lead = everyone under a BP lead, Chapter Lead = a unit (family), Team Lead = direct reports, HRBP = all of Customer Operations. Leads see nothing outside their scope (L1–L6).
+- Bands: I is the lowest (CEEs), then H, then G (H3).
+- PLWD is visible to every lead and the HRBP (L2, H2).

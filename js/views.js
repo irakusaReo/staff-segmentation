@@ -26,10 +26,28 @@
   var SCOPE = null; try { SCOPE = JSON.parse(document.body.getAttribute('data-scope') || 'null'); } catch (e) { SCOPE = null; }
   function inScope(s) { return !SCOPE || !SCOPE.key || s[SCOPE.key] === SCOPE.value; }
   var REQ_PAGE = SCOPE ? 'proposals.html' : /\/admin\//.test(location.pathname) ? 'approvals.html' : 'requests.html';
-  var BAND = { Agent: 'G', Support: 'G', 'Team Leader': 'H' };
+  // Bands: I is the lowest (CEEs and support), then H (team leaders), then G (management).
+  var BAND = { Agent: 'I', Support: 'I', 'Team Leader': 'H' };
+  // Leads see their own scope only: call centres, team leaders and movements outside it are dropped,
+  // and names of people outside it are replaced with "Another team".
+  var OTHER = 'Another team';
+  if (SCOPE && SCOPE.key) (function () {
+    var IN = D.staff.filter(inScope), cs = {}, ok = {}, i;
+    IN.forEach(function (s) { cs[s.centre] = 1; ok[s.name] = 1; ok[s.tl] = 1; ok[s.unitLead] = 1; ok[s.bpLead] = 1; });
+    ok[SCOPE.value] = 1;
+    var mask = function (v) { return v && !ok[v] ? OTHER : v; };
+    D.centres = D.centres.filter(function (c) { return cs[c]; });
+    D.tls = D.tls.filter(function (t) { return ok[t.name] && IN.some(function (s) { return s.tl === t.name; }); });
+    D.movements = D.movements.filter(function (m) { return BYID[m.id] && inScope(BYID[m.id]); }).map(function (m) {
+      if (m.field !== 'tl') return m; var o = {}, k; for (k in m) o[k] = m[k]; o.frm = mask(m.frm); o.to = mask(m.to); return o; });
+    IN.forEach(function (s) {
+      s.prevTl = mask(s.prevTl); s.tlRank = mask(s.tlRank);
+      for (i = 0; i < s.history.length; i++) if (s.history[i].field === 'tl') { s.history[i].frm = mask(s.history[i].frm); s.history[i].to = mask(s.history[i].to); }
+    });
+  })();
   var HIDE_PLWD = !!(SCOPE && SCOPE.hidePlwd);
   var noPlwd = function (keys) { return HIDE_PLWD ? keys.filter(function (k) { return k !== 'plwd'; }) : keys; };
-  function bandOf(s) { return s.band || BAND[s.generalRole] || 'I'; }
+  function bandOf(s) { return s.band || BAND[s.generalRole] || 'G'; }
   var TLS = {}; D.tls.forEach(function (t) { TLS[t.name] = t; });
   var GENDER = { F: 'Female', M: 'Male' };
   var UNAV = D.statuses.filter(function (s) { return s !== 'Available'; });
@@ -972,7 +990,7 @@
     var can = function (k) { return !edits || edits.indexOf(k) >= 0; };
     if (!inScope(s)) {
       el.innerHTML = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">' + esc(crumb) + '</a>' + ic('chevron-right') + '<span aria-current="page">Outside your scope</span></nav>' +
-        '<section class="card">' + empty('lock', esc(s.name) + ' is outside your scope', 'You can see ' + esc(SCOPE.label) + ' only. Ask WFM if this person should be in your team.',
+        '<section class="card">' + empty('lock', 'This person is outside your scope', 'You can see ' + esc(SCOPE.label) + ' only. Ask WFM if this person should be in your team.',
           '<a class="btn btn--primary" href="inventory.html">' + esc(crumb) + '</a>') + '</section>';
       document.querySelectorAll('.drawer-overlay, .toast-region, [data-view="propose"]').forEach(function (o) { o.remove(); });
       return;
@@ -998,7 +1016,7 @@
     if (tab === 'overview') {
       body = '<div class="grid-dash">' + card('Employment', dl([['Staff ID', s.id], ['Gender', GENDER[s.gender]], ['Contract', s.contract], ['Band', 'Band ' + bandOf(s)], ['General role', s.generalRole], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['PIP', s.pip], ['RSO / CCD', s.rso]]), { cls: 'span-6' }) +
         card('Location and equipment', dl([['Call centre', s.centre], ['Work mode', s.mode], ['Location', esc(s.location)], ['Town', esc(s.town) + ', ' + esc(s.region)], ['Device', s.device], ['Connection', s.conn]]), { cls: 'span-6' }) +
-        (s.plwd && !SCOPE ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'WFM and Admin only. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
+        (s.plwd ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'Use this to plan support. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
     } else if (tab === 'role') {
       var chain = [[D.head, 'Care Operations Lead'], [s.bpLead, 'BP lead'], [s.unitLead, 'Unit lead · ' + s.family]];
       if (s.tl && s.tl !== s.name) chain.push([s.tl, 'Team leader']);
@@ -1067,7 +1085,7 @@
     secondary: ['Secondary skill', function () { return [['', 'No secondary skill']].concat(sortStr(D.skills).map(function (x) { return [x, x]; })); }],
     segment: ['Queue', function () { return sortStr(D.segments); }],
     mode: ['Work mode', function () { return ['WFH', 'WFO']; }],
-    tl: ['Team leader', function (s, kind) { return sortStr(D.tls.filter(function (t) { return kind === 'hrbp' || t.station === s.centre; }).map(function (t) { return t.name; })); }],
+    tl: ['Team leader', function (s, kind) { var o = sortStr(D.tls.filter(function (t) { return kind === 'hrbp' || t.station === s.centre; }).map(function (t) { return t.name; })).map(function (n) { return [n, n]; }); return kind === 'hrbp' ? o : o.concat([[OTHER, 'Another team (WFM assigns)']]); }],
     contract: ['Contract type', function () { return [['FTE', 'FTE (full term)'], ['FTC', 'FTC (fixed term)']]; }],
     band: ['Band', function () { return [['G', 'Band G'], ['H', 'Band H'], ['I', 'Band I']]; }],
     status: ['Status', function () { return D.statuses.slice(); }]
@@ -1081,9 +1099,9 @@
     cfg.fields.forEach(function (k) { st.f[k] = cur[k]; });
     if (preset.fill === 'changes' || preset.failed) {
       if (kind === 'lead') { st.f.secondary = cur.secondary === 'Email' ? 'Partner Support' : 'Email'; st.f.mode = cur.mode === 'WFH' ? 'WFO' : 'WFH'; st.reason = 'Skill update'; st.note = first + ' passed the ' + st.f.secondary + ' assessment and covers the evening queue.'; }
-      else { st.f.contract = cur.contract === 'FTC' ? 'FTE' : 'FTC'; st.f.band = cur.band === 'G' ? 'H' : 'G'; st.reason = 'Contract change'; st.note = 'Signed contract letter on file.'; }
+      else { st.f.contract = cur.contract === 'FTC' ? 'FTE' : 'FTC'; st.f.band = cur.band === 'I' ? 'H' : cur.band === 'H' ? 'G' : 'H'; st.reason = 'Contract change'; st.note = 'Signed contract letter on file.'; }
     }
-    if (preset.fill === 'invalid') { st.show = true; st.date = '2026-11-20'; if (kind === 'lead') st.f.secondary = cur.secondary === 'Email' ? 'Partner Support' : 'Email'; else st.f.band = cur.band === 'G' ? 'H' : 'G'; }
+    if (preset.fill === 'invalid') { st.show = true; st.date = '2026-11-20'; if (kind === 'lead') st.f.secondary = cur.secondary === 'Email' ? 'Partner Support' : 'Email'; else st.f.band = cur.band === 'I' ? 'H' : cur.band === 'H' ? 'G' : 'H'; }
     function changes() { return cfg.fields.filter(function (k) { return (st.f[k] || '') !== (cur[k] || ''); }); }
     function errors() {
       var e = {};
