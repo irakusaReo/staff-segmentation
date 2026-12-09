@@ -166,19 +166,21 @@ footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
 
 <div class="band"><div class="wrap">
   <span class="band__mark">CX Intranet</span><span class="band__sep"></span>
-  <span class="band__sub">Staff Segmentation · WFM Analyst and Admin</span>
+  <span class="band__sub">Staff Segmentation · All roles</span>
 </div></div>
 
 <main>
 <div class="wrap intro">
   <div>
     <div class="eyebrow">Customer journey map · for the Figma file</div>
-    <h1>How a WFM Analyst keeps the workforce record right, and how Admin governs it</h1>
-    <p>Eleven WFM Analyst journeys run from sign-in to approval, including registering one new staff member or a whole intake. Twelve Admin journeys cover approvals, access, reference data, audit, direct changes and registration, plus the screens Admin shares with the WFM Analyst. Every step names its screen file in <span class="code">pages/</span>. All 146 screens, including error, empty and validation states, are placed in a journey.</p>
+    <h1>How a WFM Analyst keeps the workforce record right, how leads and HR propose corrections, and how Admin governs it</h1>
+    <p>Eleven WFM Analyst journeys run from sign-in to approval, including registering staff. Thirteen Admin journeys cover approvals, verifying proposals, access, reference data, audit, direct changes and registration. Six lead journeys (L1–L6) and five HR Business Partner journeys (H1–H5) show the scoped, view-only portal and how a proposal reaches WFM Admin. Every step names its screen file in <span class="code">pages/</span>. All 222 screens, including error, empty and validation states, are placed in a journey.</p>
   </div>
   <div class="personas" aria-label="Prototype personas">
     <div class="persona"><div class="persona__top"><div class="avatar">FA</div><div><div class="persona__name">Fatma Omar Alwi</div><div class="persona__meta">WFM Analyst · changes go to approval</div></div></div></div>
     <div class="persona"><div class="persona__top"><div class="avatar">KM</div><div><div class="persona__name">Kevin Mutai</div><div class="persona__meta">Admin · approves, applies directly</div></div></div></div>
+    <div class="persona"><div class="persona__top"><div class="avatar">PN</div><div><div class="persona__name">Peter Ndwiga Njeru</div><div class="persona__meta">Team Lead · Mary Wambui Kimani is the Chapter Lead, Patrick Mwenda Muriithi the Tribe Lead</div></div></div></div>
+    <div class="persona"><div class="persona__top"><div class="avatar">IB</div><div><div class="persona__name">Imani Chepkoech Baraka</div><div class="persona__meta">HR Business Partner · proposes contract, band, reporting and status changes</div></div></div></div>
     <div class="persona"><div class="persona__name">Sample record</div><div class="persona__meta">Jane Amina Mutua · EK10408 · Social Media Care · JCC</div></div>
     <div class="persona"><div class="persona__name">Today in the data</div><div class="persona__meta">Tue 01 Dec 2026 · dashboard is live</div></div>
   </div>
@@ -215,8 +217,9 @@ footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
       <dl class="pages">
         <dt>WFM</dt><dd>"WFM Analyst journeys": the cover, this map and the design system, then a Section for each journey W1–W11, happy path on top and branches and states below</dd>
         <dt>Admin</dt><dd>"Admin journeys": a Section for each journey A1–A12, including the screens Admin shares with the WFM Analyst (A6–A10)</dd>
+        <dt>Leads &amp; HRBP</dt><dd>"Leads &amp; HRBP journeys": Sections L1–L6 and H1–H5, plus A13 on the Admin page</dd>
         <dt>Library</dt><dd>"Screen library": every screen as a component. Journey frames are instances, so a fix in the library shows everywhere</dd>
-        <dt>Note</dt><dd>The Figma Starter plan allows three pages, so journeys are Sections rather than pages</dd>
+        <dt>Note</dt><dd>Journeys are Sections on four pages. If the plan allows only three, the plugin puts Leads &amp; HRBP on the Admin page</dd>
       </dl>
       <h3 style="margin-top:16px">Frame names</h3>
       <p style="margin:0;font-size:14px;color:var(--ink-2)"><span class="code">W&lt;journey&gt;.&lt;step&gt; &lt;Screen&gt; / &lt;State&gt;</span> or <span class="code">A&lt;journey&gt;.&lt;step&gt; …</span><br>For example <span class="code">W5.2 Profile / Sent for approval</span></p>
@@ -224,11 +227,12 @@ footer{padding-block:24px 48px;color:var(--ink-3);font-size:13px}
     <div class="panel">
       <h3>Open points: add a sticky note to the frame</h3>
       <ol>
-        <li>Admin is the approver for now; Unit Leads may approve later. <span class="code">A1</span></li>
+        <li>WFM Admin approves everything, including proposals from leads and HRBPs. <span class="code">A1</span> <span class="code">A13</span></li>
         <li>WFM Analyst changes go to approval; Admin changes apply directly. <span class="code">W5</span> <span class="code">W6</span> <span class="code">A5</span></li>
         <li>The reshuffle balancing rules are examples. <span class="code">W7</span></li>
         <li>Sample data is the MVP's 10 staff; the "Segmentation &amp; Headcount DB" workbook hasn't been shared yet.</li>
-        <li>HR, BP Lead, Unit Lead and Team Lead screens are planned; only their access is set. <span class="code">A2</span></li>
+        <li>Scope mapping is an assumption: Tribe Lead = BP lead's people, Chapter Lead = a unit (family), Team Lead = direct reports, HRBP = all of Customer Operations. <span class="code">L1</span> <span class="code">H1</span></li>
+        <li>Bands are derived from the general role in the test data (Agent G, Team Leader H, others I). <span class="code">H3</span></li>
       </ol>
     </div>
   </div>
@@ -324,10 +328,60 @@ const J = [
  {id:"A12",role:"Admin",name:"Register staff in bulk",short:"Bulk register",stage:"Stage 4",goal:"Add a whole intake from one spreadsheet.",trigger:"A new intake of agents",channels:["Bulk upload tab","Template","Review table"],pain:"Long intakes entered one by one",next:"A4",
   steps:[["Opens Bulk upload","Drop zone, template and sample file","admin/register--bulk.html"],["Uploads the spreadsheet","Rows checked; hierarchy filled from each team leader","admin/register--bulk-review.html"],["Shows errors only","Duplicates, missing fields, invalid values","admin/register--bulk-errors.html"],["Fixes a row","Edits the row; it is checked again","admin/register--bulk-fix.html"],["Saves the valid rows","Batch ONB-… added to the inventory","admin/register--bulk-done.html"]],
   branches:[["stop","A12.2","Wrong file or missing columns","File rejected, nothing uploaded","admin/register--bulk-file-error.html"]],
-  rule:"Rows with errors are left out unless fixed. Saved records are audited."}
+  rule:"Rows with errors are left out unless fixed. Saved records are audited."},
+ {id:"A13",role:"Admin",name:"Verify a lead's or HRBP's proposal",short:"Verify proposal",stage:"Stage 9",goal:"Check a proposal from the field before it reaches the record.",trigger:"A proposal from a Team, Chapter or Tribe Lead or an HRBP in Approvals",channels:["Queue","Drawer","Toast"],pain:"Ground-level corrections sent by email and chat",next:"L4, H5, A4",
+  steps:[["Opens Approvals","Proposals sit in the same queue, with who proposed them","admin/approvals.html"],["Opens PR-2041 from Peter","Proposed change, checks, note from the lead","admin/approvals--review-proposal.html"],["Approves","Record updates on the effective date; the lead is notified","admin/approvals--approved.html"]],
+  branches:[["stop","A13.2","Returns without a comment","Comment required error","admin/approvals--return-invalid.html"]],
+  rule:"Only WFM Admin commits a change. Leads and HRBPs never change the record directly."},
+ {id:"L1",role:"Leads",name:"Monitor my team",short:"Monitor team",stage:"Stage 2",goal:"See team capacity, skills and who's away, live.",trigger:"Start of a shift, or a question from the chapter lead",channels:["Team dashboard"],pain:"Team status pieced together from rotas and chats",next:"L2",
+  steps:[["Opens the team dashboard","Headcount, available, unavailable, needs your attention","lead/dashboard.html"],["Opens Skills & gaps","Required against available for the team's skills","lead/dashboard--skills.html"],["Opens Who's away","Leave and secondments, who returns soon","lead/dashboard--movements.html"]],
+  branches:[["state","L1.1","Dashboard loading","Skeletons","lead/dashboard--loading.html"],["stop","L1.1","Dashboard fails to load","Error with Try again","lead/dashboard--error.html"],["stop","L1.1","Opens a WFM-only page","Access denied, links to My proposals","lead/access-denied.html"]],
+  rule:"View only. A Team Lead sees their own team; a Chapter Lead their chapter; a Tribe Lead their tribe."},
+ {id:"L2",role:"Leads",name:"Find someone in my team",short:"Find in team",stage:"Stages 3, 5",goal:"Open the profile of someone in the team.",trigger:"A question about a team member",channels:["My team","Profile tabs"],pain:"No single view of a team member",next:"L3",
+  steps:[["Opens My team","Read-only list of the team","lead/inventory.html"],["Filters to unavailable staff","Results narrow, chips show the filter","lead/inventory--filtered.html"],["Opens a profile","Overview; PLWD details hidden","lead/profile.html"],["Opens Role & reporting","Assignment and reporting chain","lead/profile--role.html"],["Opens Skills & notes","Core and secondary skill","lead/profile--skills.html"]],
+  branches:[["alt","L2.2","Nobody matches","Clear search and filters","lead/inventory--no-results.html"],["stop","L2.1","List fails to load","Error with Try again","lead/inventory--error.html"],["stop","L2.3","Opens someone in another team","Outside your scope","lead/profile--out-of-scope.html"]],
+  rule:"Leads only see people in their scope. Sensitive fields stay with WFM and Admin."},
+ {id:"L3",role:"Leads",name:"Propose an update",short:"Propose",stage:"Stage 4",goal:"Fix a skill, queue, work mode or team leader that is wrong on the ground.",trigger:"A skill passed, a queue move or a reporting correction",channels:["Drawer","Toast","Banner"],pain:"Corrections lost in email; nobody knows if they were applied",next:"A13, L4",
+  steps:[["Selects Propose update","Drawer with the fields a lead can edit","lead/profile--edit.html"],["Changes two fields","Changed badges and a before and after list","lead/profile--edit-changes.html"],["Submits to WFM Admin","Toast; pending banner on the profile","lead/profile--submitted.html"]],
+  branches:[["stop","L3.2","No reason, backdated date","Inline errors; nothing sent","lead/profile--edit-invalid.html"],["stop","L3.3","Send fails","Edits kept, Try again","lead/profile--submit-failed.html"]],
+  handoff:"The proposal waits in WFM Admin's Approvals queue (A13) and in My proposals (L4).",
+  rule:"Leads can't commit changes. Nothing changes until WFM Admin approves."},
+ {id:"L4",role:"Leads",name:"Track my proposals",short:"Proposals",stage:"Stage 9",goal:"Know what's waiting, what went through and what came back.",trigger:"The header bell, or after proposing",channels:["Tabs","Bell"],pain:"No visibility of what happened to a correction",next:"L3",
+  steps:[["Opens My proposals","Waiting: PR-2041, PR-2038","lead/proposals.html"],["Opens Approved","PR-2033","lead/proposals--approved.html"],["Opens Returned","PR-2029 with WFM Admin's reason","lead/proposals--returned.html"],["Opens All","Every proposal","lead/proposals--all.html"]],
+  branches:[["state","L4.1","Nothing waiting","Empty state","lead/proposals--empty.html"],["stop","L4.1","Proposals fail to load","Error with Try again","lead/proposals--error.html"]],
+  rule:"A returned proposal always carries WFM Admin's reason."},
+ {id:"L5",role:"Leads",name:"Chapter Lead: monitor the chapter and propose",short:"Chapter",stage:"Stages 2–4",goal:"See every team in the chapter and correct what's wrong.",trigger:"A weekly chapter review",channels:["Chapter dashboard","Teams","Drawer"],pain:"Chapter structure kept in personal spreadsheets",next:"A13",
+  steps:[["Opens the chapter dashboard","Social Media Care headcount and status","chapter/dashboard.html"],["Opens Teams","Team leaders, agents per team, over 15","chapter/dashboard--team-leaders.html"],["Opens My chapter","Read-only list of the chapter","chapter/inventory.html"],["Opens a profile","Someone in another team of the chapter","chapter/profile.html"],["Proposes a queue move","Drawer with the change","chapter/profile--edit.html"],["Submits","Pending banner","chapter/profile--submitted.html"],["Checks My proposals","PR-2042 waiting","chapter/proposals.html"]],
+  branches:[], rule:"Same screens as the Team Lead, scoped to the chapter (unit)."},
+ {id:"L6",role:"Leads",name:"Tribe Lead: monitor the tribe and propose",short:"Tribe",stage:"Stages 2–4",goal:"See every chapter and team in the tribe.",trigger:"A monthly tribe review",channels:["Tribe dashboard","Chapters","Teams","Drawer"],pain:"No live view across chapters",next:"A13",
+  steps:[["Opens the tribe dashboard","Digital Touchpoints headcount and status","tribe/dashboard.html"],["Opens Chapters","Chapter leads, team leaders and agents","tribe/dashboard--unit-leads.html"],["Opens Teams","Team leaders in the tribe","tribe/dashboard--team-leaders.html"],["Opens My tribe","Read-only list of the tribe","tribe/inventory.html"],["Opens a profile","Someone in the tribe","tribe/profile.html"],["Proposes a skill update","Drawer with the change","tribe/profile--edit.html"],["Submits","Pending banner","tribe/profile--submitted.html"],["Checks My proposals","PR-2040 waiting","tribe/proposals.html"]],
+  branches:[], rule:"Same screens as the Team Lead, scoped to the tribe (BP lead)."},
+ {id:"H1",role:"HRBP",name:"Review headcount and diversity",short:"Headcount",stage:"Stage 2",goal:"See headcount, diversity and structure across Customer Operations.",trigger:"A people review or a leadership question",channels:["Dashboard"],pain:"Diversity figures compiled by hand",next:"H2, H4",
+  steps:[["Opens the dashboard","Headcount, availability, joiners, PIP","hrbp/dashboard.html"],["Opens Headcount & diversity","Family, area, gender, contract","hrbp/dashboard--segmentation.html"],["Opens Movements","Who's away and recent changes","hrbp/dashboard--movements.html"],["Opens Org & locations","Reporting structure and centres","hrbp/dashboard--org.html"]],
+  branches:[["state","H1.1","Dashboard loading","Skeletons","hrbp/dashboard--loading.html"],["stop","H1.1","Dashboard fails to load","Error with Try again","hrbp/dashboard--error.html"],["stop","H1.1","Opens a WFM-only page","Access denied","hrbp/access-denied.html"]],
+  rule:"View only across Customer Operations."},
+ {id:"H2",role:"HRBP",name:"Validate people data",short:"Validate",stage:"Stages 3, 5–6",goal:"Check contracts, reporting lines and status against HR records.",trigger:"A contract review, a dispute or an audit",channels:["Inventory","Profile tabs","History"],pain:"HR and WFM records drift apart",next:"H3",
+  steps:[["Opens Workforce inventory","Every record, read only","hrbp/inventory.html"],["Opens Filters","Contract FTC","hrbp/inventory--filters.html"],["Applies filters","FTC staff in Care Operations","hrbp/inventory--filtered.html"],["Opens a profile","Overview with band and contract","hrbp/profile.html"],["Opens Role & reporting","Reporting chain","hrbp/profile--role.html"],["Opens History","Monthly snapshots and the movement log","hrbp/profile--history.html"]],
+  branches:[["alt","H2.4","Opens Skills & notes","Skills, read only","hrbp/profile--skills.html"],["alt","H2.3","Nobody matches","Clear search and filters","hrbp/inventory--no-results.html"],["state","H2.1","Inventory loading","Skeleton rows","hrbp/inventory--loading.html"],["stop","H2.1","Inventory fails to load","Error with Try again","hrbp/inventory--error.html"],["stop","H2.4","Profile fails to load","Error with Try again","hrbp/profile--error.html"]],
+  rule:"HRBPs see diversity flags; accommodation details stay with WFM and Admin."},
+ {id:"H3",role:"HRBP",name:"Stage a change proposal",short:"Stage change",stage:"Stage 4",goal:"Correct contract type, band, reporting line or status through WFM Admin.",trigger:"A signed contract letter, a band review or a status change",channels:["Drawer","Toast","Banner"],pain:"HR changes reach WFM late or not at all",next:"A13, H5",
+  steps:[["Selects Propose update","Contract, band, team leader and status","hrbp/profile--edit.html"],["Changes contract and band","Changed badges and a before and after list","hrbp/profile--edit-changes.html"],["Submits to WFM Admin","Toast; pending banner","hrbp/profile--submitted.html"]],
+  branches:[["stop","H3.2","No reason, backdated date","Inline errors; nothing sent","hrbp/profile--edit-invalid.html"],["stop","H3.3","Send fails","Edits kept, Try again","hrbp/profile--submit-failed.html"]],
+  handoff:"WFM Admin reviews it in Approvals (A13), then the record updates on the effective date.",
+  rule:"HRBPs stage changes; only WFM Admin commits them to the record."},
+ {id:"H4",role:"HRBP",name:"Report on people and movements",short:"Report",stage:"Stage 8",goal:"Export headcount, diversity and movement reports.",trigger:"A monthly people report",channels:["Report library","Movements","Export"],pain:"Report compilation is manual",next:"Leadership",
+  steps:[["Opens Reports","Headcount by family, diversity, history","hrbp/reports.html"],["Opens Movements","Six months of changes","hrbp/movements.html"]],
+  branches:[["stop","H4.1","Reports fail to load","Error with Try again","hrbp/reports--error.html"],["stop","H4.1","Export fails","Toast; filters kept","hrbp/reports--export-failed.html"],["state","H4.2","No movements match","Empty state","hrbp/movements--empty.html"],["stop","H4.2","Movements fail to load","Error with Try again","hrbp/movements--error.html"]],
+  rule:"Reports use the same data and snapshot month as the dashboard."},
+ {id:"H5",role:"HRBP",name:"Track my proposals",short:"Proposals",stage:"Stage 9",goal:"Follow staged changes to approval.",trigger:"The header bell, or after proposing",channels:["Tabs","Bell"],pain:"No visibility of HR corrections",next:"H3",
+  steps:[["Opens My proposals","Waiting: PR-2046, PR-2045","hrbp/proposals.html"],["Opens Approved","PR-2037","hrbp/proposals--approved.html"],["Opens Returned","PR-2030 with WFM Admin's reason","hrbp/proposals--returned.html"],["Opens All","Every proposal","hrbp/proposals--all.html"]],
+  branches:[["state","H5.1","Nothing waiting","Empty state","hrbp/proposals--empty.html"],["stop","H5.1","Proposals fail to load","Error with Try again","hrbp/proposals--error.html"]],
+  rule:"A returned proposal always carries WFM Admin's reason."}
 ];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ROLE = {WFM:"WFM Analyst", Admin:"Admin", Leads:"Team, Chapter or Tribe Lead", HRBP:"HR Business Partner"};
+const JID = /^[WALH]\d/;
 
 /* Count each frame once: W1's Dashboard belongs to W2, W3's profile to W4, W7's requests to W9,
    and A1's return branch reuses the review drawer. */
@@ -347,12 +401,12 @@ const FR = {}; { const seen = new Set(); J.forEach(j => { const m = new Map(); o
 const frames = j => FR[j.id];
 
 // Lifecycle strip
-const node = (id, name, wf) => `<a class="life__node${wf?" life__node--wf":""}" href="#${/^[WA]\d/.test(id)?id.toLowerCase():"lifecycle"}"><span class="life__id">${id}</span><span class="life__name">${esc(name)}</span></a>`;
+const node = (id, name, wf) => `<a class="life__node${wf?" life__node--wf":""}" href="#${JID.test(id)?id.toLowerCase():"lifecycle"}"><span class="life__id">${id}</span><span class="life__name">${esc(name)}</span></a>`;
 const arrow = '<span class="life__arrow" aria-hidden="true">→</span>';
 document.getElementById("life").innerHTML = [
   node("W1","Access"), arrow, node("W2","Understand"), arrow, node("W3","Find staff"), arrow, node("W4","Review profile"), arrow,
   `<div class="life__fork">${node("W5","Update a record")}${node("W6","Bulk update")}${node("W7","Reshuffle")}${node("W10","Register staff")}${node("W11","Bulk register")}</div>`, arrow,
-  node("A1","Admin approves or returns",true), arrow, node("W9","Track requests"), arrow,
+  `<div class="life__fork">${node("A1","Admin approves or returns",true)}${node("A13","Admin verifies a proposal",true)}</div>`, arrow, node("W9","Track requests"), arrow,
   node("System","Record updated on the effective date",true), arrow, node("A4","Audit log",true), arrow, node("W8","Reports")
 ].join("");
 
@@ -360,14 +414,14 @@ document.getElementById("life").innerHTML = [
 const colors = {happy:"var(--brand)",alt:"var(--warn)",stop:"var(--stop)",state:"var(--state)"};
 let total = 0;
 const rows = [
-  ["Role", j => `<span class="chip ${j.role==="Admin"?"chip--wf":"chip--ch"}">${j.role==="Admin"?"Admin":"WFM Analyst"}</span>`],
+  ["Role", j => `<span class="chip ${j.role==="Admin"?"chip--wf":"chip--ch"}">${ROLE[j.role]}</span>`],
   ["Goal", j => esc(j.goal)],
   ["Trigger", j => esc(j.trigger)],
   ["Touchpoints", j => j.channels.map(c=>`<span class="chip chip--ch">${esc(c)}</span>`).join("")],
   ["Key steps", j => "<ul>"+j.steps.map(s=>`<li>${esc(s[0])}</li>`).join("")+"</ul>"],
   ["Where it can branch", j => { const k=j.branches.filter(b=>b[0]!=="state"); return k.length? "<ul>"+k.map(b=>`<li>${esc(b[2])}</li>`).join("")+"</ul>" : "<span style='color:var(--ink-3)'>None</span>"; }],
   ["Pain solved", j => esc(j.pain)],
-  ["Leads to", j => j.next.split(", ").map(n=>`<span class="chip ${/^[WA]\d/.test(n)?"chip--ch":"chip--wf"}">${esc(n)}</span>`).join("")],
+  ["Leads to", j => j.next.split(", ").map(n=>`<span class="chip ${JID.test(n)?"chip--ch":"chip--wf"}">${esc(n)}</span>`).join("")],
   ["Figma frames", j => { const f=frames(j); total+=f.size; const c={happy:0,alt:0,stop:0,state:0}; f.forEach(v=>c[v]++);
       return `<span class="count">${f.size}</span> ${f.size===1?"frame":"frames"}<div class="bar" aria-hidden="true">${Object.entries(c).map(([k,v])=>v?`<i style="flex:${v};background:${colors[k]}"></i>`:"").join("")}</div>`; }]
 ];
@@ -381,7 +435,7 @@ document.querySelector("#swimlane .sec-head p").insertAdjacentHTML("beforeend", 
 document.getElementById("flows").innerHTML = J.map(j => `
 <article class="journey" id="${j.id.toLowerCase()}">
   <header class="journey__head">
-    <div><div class="journey__id">${j.id} · ${j.role==="Admin"?"Admin":"WFM Analyst"} · ${esc(j.stage)}</div><h3>${esc(j.name)}</h3><p class="journey__goal">${esc(j.goal)}</p></div>
+    <div><div class="journey__id">${j.id} · ${ROLE[j.role]} · ${esc(j.stage)}</div><h3>${esc(j.name)}</h3><p class="journey__goal">${esc(j.goal)}</p></div>
     <div class="journey__facts">
       <div class="fact"><b>Trigger</b><span>${esc(j.trigger)}</span></div>
       <div class="fact"><b>Solves</b><span>${esc(j.pain)}</span></div>

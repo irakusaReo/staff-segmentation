@@ -43,8 +43,10 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 
 ### Role-based access
 
-- Navigation is defined per role in `tools/shell.py` (`ROLE_NAV`). The other four roles (HR, BP Lead, Unit Lead, Team Lead) slot in by adding an entry; they reuse the shared screens with a narrower data scope.
-- **Users & access → Roles and permissions** (`pages/admin/access--roles.html`) sets out all six roles now, with the four not yet designed marked *Planned*. The matrix lives in `tools/data.py` (`PERMISSIONS`).
+- Navigation is defined per role in `tools/shell.py` (`ROLE_NAV`).
+- **Team, Chapter and Tribe Leads and the HR Business Partner** (`pages/lead`, `pages/chapter`, `pages/tribe`, `pages/hrbp`, built by `tools/screens_scoped.py`) reuse the data-driven views with `<body data-scope>`: views show only people in scope, links to pages the role doesn't have are dropped, and profiles offer **Propose update** instead of Edit. Proposals (`tools/proposals.py`) wait in Admin's Approvals queue; nothing changes until WFM Admin approves. Leads don't see PLWD details; the HRBP sees the PLWD flag but not accommodation details.
+- Scope mapping (assumption): Team Lead = their direct reports, Chapter Lead = a unit (family) under its unit lead, Tribe Lead = everyone under a BP lead, HRBP = all of Customer Operations.
+- **Users & access → Roles and permissions** (`pages/admin/access--roles.html`) sets out all six roles: Admin, WFM Analyst, HRBP, Tribe Lead, Chapter Lead and Team Lead. The matrix lives in `tools/data.py` (`PERMISSIONS`).
 - **WFM Analyst** changes go to approval: buttons read *Submit for approval*, and the analyst follows them in *My change requests*.
 - **Admin** changes apply directly (draft: "Super User · Full administration") and are recorded in the audit log and the person's history. Admin approves analysts' changes in *Approvals*.
 
@@ -75,7 +77,8 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 - The dashboard is live (today only). Past months are in Reports.
 - Skill gaps compare agents available today with a staffing plan per core skill and call centre (`required` in the dataset, a test assumption).
 - The signed-in WFM Analyst is Fatma Omar Alwi. The Admin, Kevin Mutai, is a placeholder.
-- Admin is the approver for now. The matrix also lets Unit Leads approve, so approval can move to them later.
+- WFM Admin approves every change, including proposals from leads and HRBPs.
+- Bands are derived from the general role in the test data (Agent and Support G, Team Leader H, others I).
 - Balancing rules (15 agents per team leader on the dashboard, avoid a previous team leader within 24 months, keep core skills covered, respect PLWD needs) are examples to be agreed with WFM.
 
 ## Screen inventory
@@ -201,6 +204,7 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Admin | Approvals · 2 selected | `pages/admin/approvals--selected.html` | Approve in bulk |
 | Admin | Approvals · Review | `pages/admin/approvals--review.html` | Change, impact and decision |
 | Admin | Approvals · Approved | `pages/admin/approvals--approved.html` | Toast |
+| Admin | Approvals · Review a lead's proposal | `pages/admin/approvals--review-proposal.html` | From a Team Lead |
 | Admin | Users & access · Users | `pages/admin/access.html` |  |
 | Admin | Users & access · Roles | `pages/admin/access--roles.html` | Permission matrix for all 6 roles |
 | Admin | Users & access · Invite | `pages/admin/access--invite.html` | Side drawer |
@@ -228,3 +232,79 @@ The MVP had three nav items and seven dashboard tabs. This version groups the wo
 | Admin | Approvals · Return · Comment missing | `pages/admin/approvals--return-invalid.html` | Return needs a reason |
 | Admin | Users & access · Invite · Already a user | `pages/admin/access--invite-invalid.html` | Duplicate user |
 | Admin | Audit log · No results | `pages/admin/audit-log--no-results.html` | Search finds nothing |
+| Leads | Team Lead · Dashboard · Overview | `pages/lead/dashboard.html` | Scoped, live |
+| Leads | Team Lead · Dashboard · Skills & gaps | `pages/lead/dashboard--skills.html` | Scoped, live |
+| Leads | Team Lead · Dashboard · Who's away | `pages/lead/dashboard--movements.html` | Scoped, live |
+| Leads | Team Lead · Dashboard · Loading | `pages/lead/dashboard--loading.html` | Skeletons |
+| Leads | Team Lead · Dashboard · Couldn't load | `pages/lead/dashboard--error.html` | Error state |
+| Leads | Team Lead · My team | `pages/lead/inventory.html` | Read-only list |
+| Leads | Team Lead · My team · Filtered | `pages/lead/inventory--filtered.html` | Unavailable staff |
+| Leads | Team Lead · My team · No results | `pages/lead/inventory--no-results.html` | Search finds nobody |
+| Leads | Team Lead · My team · Couldn't load | `pages/lead/inventory--error.html` | Error state |
+| Leads | Team Lead · Profile · Overview | `pages/lead/profile.html` | Jane Amina Mutua |
+| Leads | Team Lead · Profile · Role & reporting | `pages/lead/profile--role.html` | Jane Amina Mutua |
+| Leads | Team Lead · Profile · Skills & notes | `pages/lead/profile--skills.html` | Jane Amina Mutua |
+| Leads | Team Lead · Profile · Outside your scope | `pages/lead/profile--out-of-scope.html` | Someone in another team |
+| Leads | Team Lead · Propose update | `pages/lead/profile--edit.html` | Skills, queue, work mode, team leader |
+| Leads | Team Lead · Propose update · Changes | `pages/lead/profile--edit-changes.html` | Two fields changed, with a diff |
+| Leads | Team Lead · Propose update · Fix errors | `pages/lead/profile--edit-invalid.html` | No reason, backdated |
+| Leads | Team Lead · Propose update · Send failed | `pages/lead/profile--submit-failed.html` | Edits kept |
+| Leads | Team Lead · Profile · Proposal sent | `pages/lead/profile--submitted.html` | Toast and pending banner |
+| Leads | Team Lead · My proposals · Waiting | `pages/lead/proposals.html` |  |
+| Leads | Team Lead · My proposals · Approved | `pages/lead/proposals--approved.html` |  |
+| Leads | Team Lead · My proposals · Returned | `pages/lead/proposals--returned.html` | With WFM Admin's reason |
+| Leads | Team Lead · My proposals · All | `pages/lead/proposals--all.html` |  |
+| Leads | Team Lead · My proposals · Empty | `pages/lead/proposals--empty.html` | Nothing waiting |
+| Leads | Team Lead · My proposals · Couldn't load | `pages/lead/proposals--error.html` | Error state |
+| Leads | Team Lead · Access denied | `pages/lead/access-denied.html` | Opened a WFM-only page |
+| HR Business Partner | HRBP · Dashboard · Overview | `pages/hrbp/dashboard.html` | Scoped, live |
+| HR Business Partner | HRBP · Dashboard · Headcount & diversity | `pages/hrbp/dashboard--segmentation.html` | Scoped, live |
+| HR Business Partner | HRBP · Dashboard · Org & locations | `pages/hrbp/dashboard--org.html` | Scoped, live |
+| HR Business Partner | HRBP · Dashboard · Movements | `pages/hrbp/dashboard--movements.html` | Scoped, live |
+| HR Business Partner | HRBP · Dashboard · Loading | `pages/hrbp/dashboard--loading.html` | Skeletons |
+| HR Business Partner | HRBP · Dashboard · Couldn't load | `pages/hrbp/dashboard--error.html` | Error state |
+| HR Business Partner | HRBP · Workforce inventory | `pages/hrbp/inventory.html` | Read-only list |
+| HR Business Partner | HRBP · Inventory · Filters | `pages/hrbp/inventory--filters.html` | Filter panel open |
+| HR Business Partner | HRBP · Inventory · Loading | `pages/hrbp/inventory--loading.html` | Skeleton rows |
+| HR Business Partner | HRBP · Workforce inventory · Filtered | `pages/hrbp/inventory--filtered.html` | Unavailable staff |
+| HR Business Partner | HRBP · Workforce inventory · No results | `pages/hrbp/inventory--no-results.html` | Search finds nobody |
+| HR Business Partner | HRBP · Workforce inventory · Couldn't load | `pages/hrbp/inventory--error.html` | Error state |
+| HR Business Partner | HRBP · Profile · Overview | `pages/hrbp/profile.html` | Jane Amina Mutua |
+| HR Business Partner | HRBP · Profile · Role & reporting | `pages/hrbp/profile--role.html` | Jane Amina Mutua |
+| HR Business Partner | HRBP · Profile · Skills & notes | `pages/hrbp/profile--skills.html` | Jane Amina Mutua |
+| HR Business Partner | HRBP · Profile · History | `pages/hrbp/profile--history.html` | Jane Amina Mutua |
+| HR Business Partner | HRBP · Profile · Couldn't load | `pages/hrbp/profile--error.html` | Error state |
+| HR Business Partner | HRBP · Propose update | `pages/hrbp/profile--edit.html` | Contract, band, reporting line, status |
+| HR Business Partner | HRBP · Propose update · Changes | `pages/hrbp/profile--edit-changes.html` | Two fields changed, with a diff |
+| HR Business Partner | HRBP · Propose update · Fix errors | `pages/hrbp/profile--edit-invalid.html` | No reason, backdated |
+| HR Business Partner | HRBP · Propose update · Send failed | `pages/hrbp/profile--submit-failed.html` | Edits kept |
+| HR Business Partner | HRBP · Profile · Proposal sent | `pages/hrbp/profile--submitted.html` | Toast and pending banner |
+| HR Business Partner | HRBP · Movements | `pages/hrbp/movements.html` | Six months of changes |
+| HR Business Partner | HRBP · Movements · No results | `pages/hrbp/movements--empty.html` | Search matches nothing |
+| HR Business Partner | HRBP · Movements · Couldn't load | `pages/hrbp/movements--error.html` | Error state |
+| HR Business Partner | HRBP · Reports | `pages/hrbp/reports.html` | Headcount and diversity |
+| HR Business Partner | HRBP · Reports · Couldn't load | `pages/hrbp/reports--error.html` | Error state |
+| HR Business Partner | HRBP · Reports · Export failed | `pages/hrbp/reports--export-failed.html` | Toast |
+| HR Business Partner | HRBP · My proposals · Waiting | `pages/hrbp/proposals.html` |  |
+| HR Business Partner | HRBP · My proposals · Approved | `pages/hrbp/proposals--approved.html` |  |
+| HR Business Partner | HRBP · My proposals · Returned | `pages/hrbp/proposals--returned.html` | With WFM Admin's reason |
+| HR Business Partner | HRBP · My proposals · All | `pages/hrbp/proposals--all.html` |  |
+| HR Business Partner | HRBP · My proposals · Empty | `pages/hrbp/proposals--empty.html` | Nothing waiting |
+| HR Business Partner | HRBP · My proposals · Couldn't load | `pages/hrbp/proposals--error.html` | Error state |
+| HR Business Partner | HRBP · Access denied | `pages/hrbp/access-denied.html` | Opened a WFM-only page |
+| Leads | Chapter Lead · Dashboard · Overview | `pages/chapter/dashboard.html` | Scoped, live |
+| Leads | Chapter Lead · Dashboard · Teams | `pages/chapter/dashboard--team-leaders.html` | Scoped, live |
+| Leads | Chapter Lead · My chapter | `pages/chapter/inventory.html` | Read-only list |
+| Leads | Chapter Lead · Profile | `pages/chapter/profile.html` | Someone in scope |
+| Leads | Chapter Lead · Propose update | `pages/chapter/profile--edit.html` | Skills, queue, work mode, team leader |
+| Leads | Chapter Lead · Profile · Proposal sent | `pages/chapter/profile--submitted.html` | Toast and pending banner |
+| Leads | Chapter Lead · My proposals | `pages/chapter/proposals.html` | Waiting |
+| Leads | Tribe Lead · Dashboard · Overview | `pages/tribe/dashboard.html` | Scoped, live |
+| Leads | Tribe Lead · Dashboard · Chapters | `pages/tribe/dashboard--unit-leads.html` | Scoped, live |
+| Leads | Tribe Lead · Dashboard · Teams | `pages/tribe/dashboard--team-leaders.html` | Scoped, live |
+| Leads | Tribe Lead · My tribe | `pages/tribe/inventory.html` | Read-only list |
+| Leads | Tribe Lead · Profile | `pages/tribe/profile.html` | Someone in scope |
+| Leads | Tribe Lead · Propose update | `pages/tribe/profile--edit.html` | Skills, queue, work mode, team leader |
+| Leads | Tribe Lead · Profile · Proposal sent | `pages/tribe/profile--submitted.html` | Toast and pending banner |
+| Leads | Tribe Lead · My proposals | `pages/tribe/proposals.html` | Waiting |
+

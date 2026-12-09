@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from icons import ICONS, icon, icon_file
 from ui import ROOT, REGISTRY, write
 from shell import head, FONT_LINK
-import screens_dashboard, screens_people, screens_ops, screens_states
+import screens_dashboard, screens_people, screens_ops, screens_states, screens_scoped
 from ui import alert
 import build_design_system
 import gen_data
@@ -57,7 +57,7 @@ def gallery():
         out += f'<section class="gallery__group"><h2 class="section-title">{g} <span class="text-muted text-sm">· {len(items)} pages</span></h2><ul class="gallery__list">{lis}</ul></section>'
     return (head("Gallery", ".").replace('href="./', 'href="') +
             f'<body><main class="gallery" id="main"><div class="stack stack--2"><img src="assets/safaricom-logo.png" alt="Safaricom" width="141" height="32">'
-            f'<h1 class="page-title">Staff Segmentation · WFM Analyst and Admin</h1>'
+            f'<h1 class="page-title">Staff Segmentation · All roles</h1>'
             f'<p class="page-subtitle">CX Intranet, built on DIRA PRO. {len(REGISTRY)} pages. Open any page; the sidebar links between them.</p>'
             f'<p class="page-subtitle"><a class="btn btn--link" href="design-system.html">Design system</a> · '
             f'<a class="btn btn--link" href="docs/journey-map.html">Journey map</a> · '
@@ -81,6 +81,7 @@ def main():
         screens_people.build(role, group)
         screens_ops.build(role, group)
         screens_states.build(role, group)
+    screens_scoped.build()   # Team, Chapter and Tribe Leads, HR Business Partner
     with open(os.path.join(ROOT, "index.html"), "w") as f:
         f.write(gallery())
     os.makedirs(os.path.join(ROOT, "assets", "icons"), exist_ok=True)

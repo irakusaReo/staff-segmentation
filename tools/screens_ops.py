@@ -7,6 +7,7 @@ from shell import app_page
 from data import (STAFF, BY_ID, MOVEMENTS, REQUESTS, AUDIT, ROLES, USERS, PERMISSIONS, SKILLS, count)
 from screens_dashboard import movement_rows
 from screens_people import governance_note, submit_label, is_admin
+import proposals as PR
 
 
 # ---------------------------------------------------------------- movements
@@ -151,11 +152,12 @@ def approvals_page(state=None):
     role = "admin"
     pend = [r for r in REQUESTS if r["status"] == "Pending"]
     selected = ("CR-1186", "CR-1185") if state == "selected" else ()
-    t = tabs([("pending", "Waiting", "approvals.html", 3), ("done", "Decided", "approvals.html", 2)], "pending")
+    waiting = len(pend) + len(PR.pending())
+    t = tabs([("pending", "Waiting", "approvals.html", waiting), ("done", "Decided", "approvals.html", 4)], "pending")
     head = ['<input class="cb" type="checkbox" aria-label="Select all">', "Request", "Staff", "Change", "Effective", "Submitted by", "Status", '<span class="u-sr-only">Actions</span>']
-    tbl = table(head, req_rows(pend, True, selected), head_classes={0: "table__th--check", 7: "table__th--action"})
-    body = (page_header("Approvals", "Changes from WFM Analysts. Nothing applies until you approve.")
-            + '<div class="kpi-grid kpi-grid--4">' + kpi("Waiting", 3, "Oldest: yesterday 16:30") + kpi("Approved this month", 6, "Average 4 h to decide")
+    tbl = table(head, req_rows(pend, True, selected) + PR.rows(PR.pending(), admin=True), head_classes={0: "table__th--check", 7: "table__th--action"})
+    body = (page_header("Approvals", "Changes from WFM Analysts and proposals from leads and HR business partners. Nothing applies until you approve.")
+            + '<div class="kpi-grid kpi-grid--4">' + kpi("Waiting", waiting, "Oldest: yesterday 11:05") + kpi("Approved this month", 6, "Average 4 h to decide")
             + kpi("Returned this month", 1, "With a reason") + kpi("Auto-approved", 0, "No auto-approval rules set") + '</div>'
             + f'<section class="card"><div class="card__bar">{t}</div><div class="card--table">{tbl}</div></section>')
     if state in (None, "selected"):
@@ -184,6 +186,23 @@ def approvals_page(state=None):
         f = (f'<a class="btn btn--destructive-outline" href="approvals.html">Return to analyst</a>'
              f'<a class="btn btn--primary" href="approvals--approved.html">{icon("check")}Approve</a>')
         overlay = drawer("Review change request", "Check the change and its impact before you decide.", b, f)
+    if state == "review-proposal":
+        p = PR.pending("lead")[0]; ref, role_, sid, kind, fld, before, after, eff, sub_, _, _ = p
+        st_ = PR.STAFF[sid]; n, r = PR.BY[role_]
+        b = (PR.person(sid, False)
+             + summary([("Proposal", f"{ref} · {kind}"), ("Proposed by", f"{n} ({r}), {sub_}"), ("Effective", eff),
+                        ("Team leader", st_["tl"]), ("Chapter", st_["family"])])
+             + f'<div class="form-section"><h3 class="form-section__title">Proposed change</h3>'
+               f'<div class="summary"><div class="summary__row"><span class="summary__key">{fld}</span>{diff(before, after)}</div></div></div>'
+             + f'<div class="form-section"><h3 class="form-section__title">Check before you approve</h3>'
+             + summary([("Partner Support headcount", "12 → 13"), ("Email cover after the change", "6 staff, still above the required 5"),
+                        ("Pending proposals for Jane", "None other")])
+             + alert("info", "info", "Proposed from the field", f"{n.split()[0]} leads Jane's team and can't change the record. Approving updates it on the effective date.") + '</div>'
+             + f'<div class="form-section"><h3 class="form-section__title">Note from {n.split()[0]}</h3><p class="section-desc">“Jane passed the Partner Support assessment and covers the evening queue.”</p></div>'
+             + field("Comment to " + n.split()[0], '<div class="input textarea"><span class="input__placeholder">Required if you return the proposal</span></div>'))
+        f = (f'<a class="btn btn--destructive-outline" href="approvals.html">Return to {n.split()[0]}</a>'
+             f'<a class="btn btn--primary" href="approvals--approved.html">{icon("check")}Approve</a>')
+        overlay = drawer("Review proposal", "A proposal from a lead. Verify it before it reaches the record.", b, f)
     if state == "approved":
         overlay = toast("success", "check-circle", "Approved", "Vivian's move applies on 01 Dec 2026. Fatma has been notified.")
     return app_page(role, "Approvals", "approvals", body, overlay)
@@ -203,25 +222,25 @@ def access_page(tab="users", invite=False):
                    f'<input class="input__control" type="search" placeholder="Search users"></label><div style="width:200px">{select("All roles")}</div></div>{t}</div>'
                    f'<div class="card--table">{content}</div>')
     else:
-        names = ["Admin", "WFM Analyst", "HR", "BP Lead", "Unit Lead", "Team Lead"]
+        names = ["Admin", "WFM Analyst", "HRBP", "Tribe Lead", "Chapter Lead", "Team Lead"]
         sym = {"full": ("perm--full", "check", "Full"), "approve": ("perm--full", "check-circle", "Approve"),
-               "submit": ("", "inbox", "Needs approval"), "read": ("", "eye", "View"), "scoped": ("", "eye", "Own scope"), "": ("perm--none", "slash", "No access")}
+               "submit": ("", "inbox", "Needs approval"), "propose": ("", "inbox", "Propose"), "read": ("", "eye", "View"), "scoped": ("", "eye", "Own scope"), "": ("perm--none", "slash", "No access")}
         rows = ""
         for p in PERMISSIONS:
             cells = [(p[0], "table__td--strong")]
             for i, v in enumerate(p[1:]):
                 c, ic, lab = sym[v]
-                cells.append((f'<span class="perm {c}">{icon(ic)}{lab}</span>', "table__td--planned" if i > 1 else ""))
+                cells.append((f'<span class="perm {c}">{icon(ic)}{lab}</span>', ""))
             rows += tr(cells)
-        head = ["Capability", "Admin", "WFM Analyst"] + [f'{n}<span class="table__sub" style="font-weight:400">Planned</span>' for n in names[2:]]
-        content = (f'<div class="card__bar">{t}{alert("info", "info", "HR, BP Lead, Unit Lead and Team Lead are planned", "Their screens come next. Scoped roles see only their own people.")}</div>'
-                   f'<div class="card--table matrix">{table(head, rows, head_classes={i: "table__th--planned" for i in range(3, 7)})}</div>')
+        head = ["Capability"] + names
+        content = (f'<div class="card__bar">{t}{alert("info", "info", "Leads and HRBPs propose, WFM Admin approves", "Scoped roles see only their own people. Their edits wait in Approvals until WFM Admin approves them.")}</div>'
+                   f'<div class="card--table matrix">{table(head, rows)}</div>')
     body = page_header("Users & access", "Who can use the portal and what they can see.", actions) + f'<section class="card">{content}</section>'
     overlay = ""
     if invite:
         b = (field("Safaricom email", text_input("name@safaricom.co.ke", True), req=True)
-             + field("Role", select("WFM Analyst"), req=True, hint="Planned roles see the shared screens, scoped to their people.")
-             + field("Data scope", select("All staff"), req=True, hint="Scoped roles are limited to a functional area, unit or direct reports.")
+             + field("Role", select("WFM Analyst"), req=True, hint="Leads and HRBPs see a scoped, view-only portal and propose changes.")
+             + field("Data scope", select("All staff"), req=True, hint="Scoped roles see a tribe, a chapter, a team or Customer Operations.")
              + alert("info", "shield", "Sign-in uses Safaricom single sign-on", "They get an email and sign in with Safaricom SSO."))
         f = '<a class="btn btn--secondary" href="access.html">Cancel</a><a class="btn btn--primary" href="access.html">Send invite</a>'
         overlay = drawer("Invite user", "Give a colleague access to Staff Segmentation.", b, f)
@@ -272,6 +291,7 @@ def build(role, group):
         write(group, "admin/approvals--selected.html", "Approvals · 2 selected", "Approve in bulk", approvals_page("selected"))
         write(group, "admin/approvals--review.html", "Approvals · Review", "Change, impact and decision", approvals_page("review"))
         write(group, "admin/approvals--approved.html", "Approvals · Approved", "Toast", approvals_page("approved"))
+        write(group, "admin/approvals--review-proposal.html", "Approvals · Review a lead's proposal", "From a Team Lead", approvals_page("review-proposal"))
         write(group, "admin/access.html", "Users & access · Users", "", access_page())
         write(group, "admin/access--roles.html", "Users & access · Roles", "Permission matrix for all 6 roles", access_page("roles"))
         write(group, "admin/access--invite.html", "Users & access · Invite", "Side drawer", access_page("users", True))

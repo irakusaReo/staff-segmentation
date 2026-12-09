@@ -1,8 +1,8 @@
-# WFM Analyst and Admin journeys: breakdown for the Figma file
+# Staff Segmentation journeys: breakdown for the Figma file
 
-This breaks the **WFM Analyst** and **Admin** experience of Staff Segmentation into journeys you can lay out in Figma as flows. Each journey lists its goal, trigger, rule, happy path and branches. Every step names the frame to import from `pages/` with html.to.design.
+This breaks the **WFM Analyst**, **Admin**, **Team, Chapter and Tribe Lead** and **HR Business Partner** experience of Staff Segmentation into journeys you can lay out in Figma as flows. Each journey lists its goal, trigger, rule, happy path and branches. Every step names the frame to import from `pages/` with html.to.design.
 
-The sources are `reference/wf-persona.txt` (the WFM Analyst journey, Stages 1 to 9), `reference/staff-segmentation-draft-1.txt` (the portal overview), the MVP screenshots in `reference/mvp-screenshots/`, and the decisions in `README.md`. Unit Leads, BP Leads, Team Leads and HR are planned roles. They appear here only where they touch these journeys, for example in the permission matrix.
+The sources are `reference/wf-persona.txt` (the WFM Analyst journey, Stages 1 to 9), `reference/staff-segmentation-draft-1.txt` (the portal overview), the MVP screenshots in `reference/mvp-screenshots/`, and the decisions in `README.md`. Leads and HRBPs have a scoped, view-only portal: they edit visible profile fields to propose updates, and WFM Admin approves every proposal before the record changes.
 
 A visual version of this document is in [`docs/journey-map.html`](journey-map.html).
 
@@ -14,18 +14,21 @@ A visual version of this document is in [`docs/journey-map.html`](journey-map.ht
 |---|---|
 | `WFM Analyst journeys` | Cover, journey map and design system, then one section per journey W1 to W11: happy path left to right, branches and states below |
 | `Admin journeys` | One section per journey A1 to A12: approvals, access, reference data, audit, direct changes, registration, and the screens Admin shares with the WFM Analyst |
-| `Screen library` | Every screen as a component, grouped WFM Analyst, Admin and Shared. The journey frames are instances of these |
+| `Leads & HRBP journeys` | One section per journey L1 to L6 (Team, Chapter and Tribe Lead) and H1 to H5 (HR Business Partner) |
+| `Screen library` | Every screen as a component, grouped WFM Analyst, Admin, Leads, HR Business Partner and Shared. The journey frames are instances of these |
 
-The Figma Starter plan allows three pages, so the journeys are sections on two pages rather than one page each. Every loading, empty, error and validation frame sits in the journey where it happens.
+Journeys are sections on three pages rather than one page each. If the plan allows only three pages in all, the plugin puts the Leads & HRBP sections on the Admin page. Every loading, empty, error and validation frame sits in the journey where it happens.
 
-**Frame naming:** `W<journey>.<step> <Screen> / <State>` for the WFM Analyst and `A<journey>.<step> <Screen> / <State>` for Admin, for example `W5.3 Profile / Sent for approval`. Lay the happy path left to right on one row, and put branches on rows below the step they leave from. Use Figma **Sections**: one for the happy path and one for each branch group.
+**Frame naming:** `W<journey>.<step> <Screen> / <State>` for the WFM Analyst and `A<journey>.<step> <Screen> / <State>` for Admin, `L…` for leads and `H…` for the HRBP, for example `W5.3 Profile / Sent for approval`. Lay the happy path left to right on one row, and put branches on rows below the step they leave from. Use Figma **Sections**: one for the happy path and one for each branch group.
 
 **Personas for all frames:**
 
 - **WFM Analyst:** Fatma Omar Alwi, Workforce Planning Analyst. Her changes go to approval.
 - **Admin:** Kevin Mutai (placeholder name). Approves changes, manages access and reference data. His own changes apply directly and are audited.
+- **Team Lead:** Peter Ndwiga Njeru, Social Media Care, JCC. Sees his team of 18. **Chapter Lead:** Mary Wambui Kimani (Social Media Care). **Tribe Lead:** Patrick Mwenda Muriithi (Digital Touchpoints). They propose skill, queue, work mode and team leader corrections.
+- **HR Business Partner:** Imani Chepkoech Baraka. Sees all of Customer Operations and proposes contract, band, reporting line and status changes.
 - **Sample record:** Jane Amina Mutua, EK10408, Customer Experience Executive, Social Media Care, JCC, reports to Peter Ndwiga Njeru.
-- **"Now"** in the test data is Tue 01 Dec 2026; the dashboard is live. Test data is 549 generated staff (`tools/gen_data.py`) until the "Segmentation & Headcount DB" workbook is shared.
+- **"Now"** in the test data is Tue 01 Dec 2026; the dashboard is live. Test data is 549 generated staff (533 current) (`tools/gen_data.py`) until the "Segmentation & Headcount DB" workbook is shared.
 
 ---
 
@@ -43,6 +46,8 @@ W1 Access ─▶ W2 Understand ─▶ W3 Find ─▶ W4 Review profile ─▶ W5
                                       Record updated ─▶ A4 Audit log ─▶ W8 Reports / W4 History
 A2 Access and A3 Reference data control who can do what, and which values the forms offer.
 A5: Admin can make W5 and W6 changes directly. They skip A1 but still land in A4.
+L1–L6 and H1–H5: leads and HRBPs see their scope and propose updates (L3, H3).
+  Each proposal waits in Approvals; WFM Admin verifies it (A13), then L4 / H5 show the outcome.
 ```
 
 | # | Journey | Role | Persona stage | Pain point it solves |
@@ -65,6 +70,18 @@ A5: Admin can make W5 and W6 changes directly. They skip A1 but still land in A4
 | A5 | Change records directly | Admin | Stages 4 and 9 | Urgent fixes waiting on a queue |
 | A11 | Register one new staff member | Admin | Stage 4 | Applies directly |
 | A12 | Register staff in bulk | Admin | Stage 4 | Applies directly |
+| A13 | Verify a lead's or HRBP's proposal | Admin | Stage 9 | Ground-level corrections sent by email and chat |
+| L1 | Monitor my team | Team Lead | Stage 2 | Team status pieced together from rotas and chats |
+| L2 | Find someone in my team | Team Lead | Stages 3 and 5 | No single view of a team member |
+| L3 | Propose an update | Team Lead | Stage 4 | Corrections lost in email |
+| L4 | Track my proposals | Team Lead | Stage 9 | No visibility of what happened to a correction |
+| L5 | Monitor the chapter and propose | Chapter Lead | Stages 2 to 4 | Chapter structure kept in personal spreadsheets |
+| L6 | Monitor the tribe and propose | Tribe Lead | Stages 2 to 4 | No live view across chapters |
+| H1 | Review headcount and diversity | HRBP | Stage 2 | Diversity figures compiled by hand |
+| H2 | Validate people data | HRBP | Stages 3, 5 and 6 | HR and WFM records drift apart |
+| H3 | Stage a change proposal | HRBP | Stage 4 | HR changes reach WFM late |
+| H4 | Report on people and movements | HRBP | Stage 8 | Report compilation is manual |
+| H5 | Track my proposals | HRBP | Stage 9 | No visibility of HR corrections |
 
 ---
 
@@ -577,9 +594,272 @@ Frames in this section are in `pages/admin/`. A6 to A10 cover the screens Admin 
 
 ---
 
-## 5. Coverage check
+### A13 · Verify a lead's or HRBP's proposal
 
-All 146 pages belong to a journey. A screen used by two journeys is counted once, in the first: the sign-in states sit in W1 and are reused in A6.
+- **Goal:** Check a proposal from the field before it reaches the record.
+- **Trigger:** A proposal from a Team, Chapter or Tribe Lead or an HRBP in Approvals
+- **Rule:** Only WFM Admin commits a change. Leads and HRBPs never change the record directly.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| A13.1 | Opens Approvals | Proposals sit in the same queue, with who proposed them | `approvals.html` |
+| A13.2 | Opens PR-2041 from Peter | Proposed change, checks, note from the lead | `approvals--review-proposal.html` |
+| A13.3 | Approves | Record updates on the effective date; the lead is notified | `approvals--approved.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Returns without a comment | A13.2 | Comment required error | `approvals--return-invalid.html` |
+
+---
+
+## 5. Lead journeys (Team, Chapter and Tribe Lead)
+
+View only within their scope. They edit visible fields to propose updates; WFM Admin approves every proposal.
+
+### L1 · Monitor my team
+
+- **Goal:** See team capacity, skills and who's away, live.
+- **Trigger:** Start of a shift, or a question from the chapter lead
+- **Rule:** View only. A Team Lead sees their own team; a Chapter Lead their chapter; a Tribe Lead their tribe.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L1.1 | Opens the team dashboard | Headcount, available, unavailable, needs your attention | `lead/dashboard.html` |
+| L1.2 | Opens Skills & gaps | Required against available for the team's skills | `lead/dashboard--skills.html` |
+| L1.3 | Opens Who's away | Leave and secondments, who returns soon | `lead/dashboard--movements.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Dashboard loading | L1.1 | Skeletons | `lead/dashboard--loading.html` |
+| Error: Dashboard fails to load | L1.1 | Error with Try again | `lead/dashboard--error.html` |
+| Error: Opens a WFM-only page | L1.1 | Access denied, links to My proposals | `lead/access-denied.html` |
+
+### L2 · Find someone in my team
+
+- **Goal:** Open the profile of someone in the team.
+- **Trigger:** A question about a team member
+- **Rule:** Leads only see people in their scope. Sensitive fields stay with WFM and Admin.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L2.1 | Opens My team | Read-only list of the team | `lead/inventory.html` |
+| L2.2 | Filters to unavailable staff | Results narrow, chips show the filter | `lead/inventory--filtered.html` |
+| L2.3 | Opens a profile | Overview; PLWD details hidden | `lead/profile.html` |
+| L2.4 | Opens Role & reporting | Assignment and reporting chain | `lead/profile--role.html` |
+| L2.5 | Opens Skills & notes | Core and secondary skill | `lead/profile--skills.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Alternate: Nobody matches | L2.2 | Clear search and filters | `lead/inventory--no-results.html` |
+| Error: List fails to load | L2.1 | Error with Try again | `lead/inventory--error.html` |
+| Error: Opens someone in another team | L2.3 | Outside your scope | `lead/profile--out-of-scope.html` |
+
+### L3 · Propose an update
+
+- **Goal:** Fix a skill, queue, work mode or team leader that is wrong on the ground.
+- **Trigger:** A skill passed, a queue move or a reporting correction
+- **Rule:** Leads can't commit changes. Nothing changes until WFM Admin approves.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L3.1 | Selects Propose update | Drawer with the fields a lead can edit | `lead/profile--edit.html` |
+| L3.2 | Changes two fields | Changed badges and a before and after list | `lead/profile--edit-changes.html` |
+| L3.3 | Submits to WFM Admin | Toast; pending banner on the profile | `lead/profile--submitted.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: No reason, backdated date | L3.2 | Inline errors; nothing sent | `lead/profile--edit-invalid.html` |
+| Error: Send fails | L3.3 | Edits kept, Try again | `lead/profile--submit-failed.html` |
+
+### L4 · Track my proposals
+
+- **Goal:** Know what's waiting, what went through and what came back.
+- **Trigger:** The header bell, or after proposing
+- **Rule:** A returned proposal always carries WFM Admin's reason.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L4.1 | Opens My proposals | Waiting: PR-2041, PR-2038 | `lead/proposals.html` |
+| L4.2 | Opens Approved | PR-2033 | `lead/proposals--approved.html` |
+| L4.3 | Opens Returned | PR-2029 with WFM Admin's reason | `lead/proposals--returned.html` |
+| L4.4 | Opens All | Every proposal | `lead/proposals--all.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Nothing waiting | L4.1 | Empty state | `lead/proposals--empty.html` |
+| Error: Proposals fail to load | L4.1 | Error with Try again | `lead/proposals--error.html` |
+
+### L5 · Chapter Lead: monitor the chapter and propose
+
+- **Goal:** See every team in the chapter and correct what's wrong.
+- **Trigger:** A weekly chapter review
+- **Rule:** Same screens as the Team Lead, scoped to the chapter (unit).
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L5.1 | Opens the chapter dashboard | Social Media Care headcount and status | `chapter/dashboard.html` |
+| L5.2 | Opens Teams | Team leaders, agents per team, over 15 | `chapter/dashboard--team-leaders.html` |
+| L5.3 | Opens My chapter | Read-only list of the chapter | `chapter/inventory.html` |
+| L5.4 | Opens a profile | Someone in another team of the chapter | `chapter/profile.html` |
+| L5.5 | Proposes a queue move | Drawer with the change | `chapter/profile--edit.html` |
+| L5.6 | Submits | Pending banner | `chapter/profile--submitted.html` |
+| L5.7 | Checks My proposals | PR-2042 waiting | `chapter/proposals.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+
+
+### L6 · Tribe Lead: monitor the tribe and propose
+
+- **Goal:** See every chapter and team in the tribe.
+- **Trigger:** A monthly tribe review
+- **Rule:** Same screens as the Team Lead, scoped to the tribe (BP lead).
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| L6.1 | Opens the tribe dashboard | Digital Touchpoints headcount and status | `tribe/dashboard.html` |
+| L6.2 | Opens Chapters | Chapter leads, team leaders and agents | `tribe/dashboard--unit-leads.html` |
+| L6.3 | Opens Teams | Team leaders in the tribe | `tribe/dashboard--team-leaders.html` |
+| L6.4 | Opens My tribe | Read-only list of the tribe | `tribe/inventory.html` |
+| L6.5 | Opens a profile | Someone in the tribe | `tribe/profile.html` |
+| L6.6 | Proposes a skill update | Drawer with the change | `tribe/profile--edit.html` |
+| L6.7 | Submits | Pending banner | `tribe/profile--submitted.html` |
+| L6.8 | Checks My proposals | PR-2040 waiting | `tribe/proposals.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+
+
+---
+
+## 6. HR Business Partner journeys
+
+View only across Customer Operations. Contract, band, reporting line and status edits are staged as proposals for WFM Admin.
+
+### H1 · Review headcount and diversity
+
+- **Goal:** See headcount, diversity and structure across Customer Operations.
+- **Trigger:** A people review or a leadership question
+- **Rule:** View only across Customer Operations.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| H1.1 | Opens the dashboard | Headcount, availability, joiners, PIP | `hrbp/dashboard.html` |
+| H1.2 | Opens Headcount & diversity | Family, area, gender, contract | `hrbp/dashboard--segmentation.html` |
+| H1.3 | Opens Movements | Who's away and recent changes | `hrbp/dashboard--movements.html` |
+| H1.4 | Opens Org & locations | Reporting structure and centres | `hrbp/dashboard--org.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Dashboard loading | H1.1 | Skeletons | `hrbp/dashboard--loading.html` |
+| Error: Dashboard fails to load | H1.1 | Error with Try again | `hrbp/dashboard--error.html` |
+| Error: Opens a WFM-only page | H1.1 | Access denied | `hrbp/access-denied.html` |
+
+### H2 · Validate people data
+
+- **Goal:** Check contracts, reporting lines and status against HR records.
+- **Trigger:** A contract review, a dispute or an audit
+- **Rule:** HRBPs see diversity flags; accommodation details stay with WFM and Admin.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| H2.1 | Opens Workforce inventory | Every record, read only | `hrbp/inventory.html` |
+| H2.2 | Opens Filters | Contract FTC | `hrbp/inventory--filters.html` |
+| H2.3 | Applies filters | FTC staff in Care Operations | `hrbp/inventory--filtered.html` |
+| H2.4 | Opens a profile | Overview with band and contract | `hrbp/profile.html` |
+| H2.5 | Opens Role & reporting | Reporting chain | `hrbp/profile--role.html` |
+| H2.6 | Opens History | Monthly snapshots and the movement log | `hrbp/profile--history.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Alternate: Opens Skills & notes | H2.4 | Skills, read only | `hrbp/profile--skills.html` |
+| Alternate: Nobody matches | H2.3 | Clear search and filters | `hrbp/inventory--no-results.html` |
+| State: Inventory loading | H2.1 | Skeleton rows | `hrbp/inventory--loading.html` |
+| Error: Inventory fails to load | H2.1 | Error with Try again | `hrbp/inventory--error.html` |
+| Error: Profile fails to load | H2.4 | Error with Try again | `hrbp/profile--error.html` |
+
+### H3 · Stage a change proposal
+
+- **Goal:** Correct contract type, band, reporting line or status through WFM Admin.
+- **Trigger:** A signed contract letter, a band review or a status change
+- **Rule:** HRBPs stage changes; only WFM Admin commits them to the record.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| H3.1 | Selects Propose update | Contract, band, team leader and status | `hrbp/profile--edit.html` |
+| H3.2 | Changes contract and band | Changed badges and a before and after list | `hrbp/profile--edit-changes.html` |
+| H3.3 | Submits to WFM Admin | Toast; pending banner | `hrbp/profile--submitted.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: No reason, backdated date | H3.2 | Inline errors; nothing sent | `hrbp/profile--edit-invalid.html` |
+| Error: Send fails | H3.3 | Edits kept, Try again | `hrbp/profile--submit-failed.html` |
+
+### H4 · Report on people and movements
+
+- **Goal:** Export headcount, diversity and movement reports.
+- **Trigger:** A monthly people report
+- **Rule:** Reports use the same data and snapshot month as the dashboard.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| H4.1 | Opens Reports | Headcount by family, diversity, history | `hrbp/reports.html` |
+| H4.2 | Opens Movements | Six months of changes | `hrbp/movements.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| Error: Reports fail to load | H4.1 | Error with Try again | `hrbp/reports--error.html` |
+| Error: Export fails | H4.1 | Toast; filters kept | `hrbp/reports--export-failed.html` |
+| State: No movements match | H4.2 | Empty state | `hrbp/movements--empty.html` |
+| Error: Movements fail to load | H4.2 | Error with Try again | `hrbp/movements--error.html` |
+
+### H5 · Track my proposals
+
+- **Goal:** Follow staged changes to approval.
+- **Trigger:** The header bell, or after proposing
+- **Rule:** A returned proposal always carries WFM Admin's reason.
+
+| Step | Action | System response | Frame |
+|---|---|---|---|
+| H5.1 | Opens My proposals | Waiting: PR-2046, PR-2045 | `hrbp/proposals.html` |
+| H5.2 | Opens Approved | PR-2037 | `hrbp/proposals--approved.html` |
+| H5.3 | Opens Returned | PR-2030 with WFM Admin's reason | `hrbp/proposals--returned.html` |
+| H5.4 | Opens All | Every proposal | `hrbp/proposals--all.html` |
+
+**Branches and states**
+
+| Branch | From | What happens | Frame |
+|---|---|---|---|
+| State: Nothing waiting | H5.1 | Empty state | `hrbp/proposals--empty.html` |
+| Error: Proposals fail to load | H5.1 | Error with Try again | `hrbp/proposals--error.html` |
+
+---
+
+## 7. Coverage check
+
+All 222 pages belong to a journey. A screen used by two journeys is counted once, in the first: the sign-in states sit in W1 and are reused in A6.
 
 | Journey | Frames | Happy path | Alternate | Error | State |
 |---|---|---|---|---|---|
@@ -606,14 +886,28 @@ All 146 pages belong to a journey. A screen used by two journeys is counted once
 | A10 Report | 3 | 1 | 0 | 2 | 0 |
 | A11 Register one new staff member | 6 | 5 | 0 | 1 | 0 |
 | A12 Register staff in bulk | 6 | 5 | 0 | 1 | 0 |
-| **Total** | **146** | | | | |
+| A13 Verify a lead's or HRBP's proposal | 1 | 1 | 0 | 0 | 0 |
+| L1 Monitor my team | 6 | 3 | 0 | 2 | 1 |
+| L2 Find someone in my team | 8 | 5 | 1 | 2 | 0 |
+| L3 Propose an update | 5 | 3 | 0 | 2 | 0 |
+| L4 Track my proposals | 6 | 4 | 0 | 1 | 1 |
+| L5 Chapter Lead: monitor the chapter and propose | 7 | 7 | 0 | 0 | 0 |
+| L6 Tribe Lead: monitor the tribe and propose | 8 | 8 | 0 | 0 | 0 |
+| H1 Review headcount and diversity | 7 | 4 | 0 | 2 | 1 |
+| H2 Validate people data | 11 | 6 | 2 | 2 | 1 |
+| H3 Stage a change proposal | 5 | 3 | 0 | 2 | 0 |
+| H4 Report on people and movements | 6 | 2 | 0 | 3 | 1 |
+| H5 Track my proposals | 6 | 4 | 0 | 1 | 1 |
+| **Total** | **222** | | | | |
 
-## 6. Open points to flag in Figma
+## 8. Open points to flag in Figma
 
 These are assumptions from `README.md`. Mark them with a sticky note on the relevant frame until they're confirmed:
 
-1. Admin is the approver for now; Unit Leads may approve later (A1).
+1. WFM Admin approves everything, including proposals from leads and HRBPs (A1, A13).
 2. WFM Analyst changes go to approval; Admin changes apply directly (W5, W6, A5).
 3. The reshuffle balancing rules are examples (W7).
 4. Sample data is the MVP's 10 staff; the "Segmentation & Headcount DB" workbook hasn't been shared yet (all frames).
-5. HR, BP Lead, Unit Lead and Team Lead screens are planned; only their access is set (A2).
+5. Scope mapping: Tribe Lead = everyone under a BP lead, Chapter Lead = a unit (family), Team Lead = direct reports, HRBP = all of Customer Operations (L1–L6, H1–H5).
+6. Bands are derived from the general role in the test data: Agent G, Team Leader H, others I (H3).
+7. HRBPs see the PLWD flag for diversity reporting; accommodation details stay with WFM and Admin (H2).

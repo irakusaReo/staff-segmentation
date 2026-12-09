@@ -21,7 +21,15 @@
   var countBy = function (rows, f) { var o = {}; rows.forEach(function (r) { var k = typeof f === 'function' ? f(r) : r[f]; o[k] = (o[k] || 0) + 1; }); return o; };
   var initials = function (n) { var p = n.split(' '); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); };
   var BYID = {}; D.staff.forEach(function (s) { BYID[s.id] = s; });
-  var REQ_PAGE = /\/admin\//.test(location.pathname) ? 'approvals.html' : 'requests.html';
+  // Scoped roles (team, chapter and tribe leads, HRBP): <body data-scope='{"key":"tl","value":"…","pages":[…],"pending":2}'>.
+  // Every view then sees only the people in scope, and links to pages the role doesn't have are dropped.
+  var SCOPE = null; try { SCOPE = JSON.parse(document.body.getAttribute('data-scope') || 'null'); } catch (e) { SCOPE = null; }
+  function inScope(s) { return !SCOPE || !SCOPE.key || s[SCOPE.key] === SCOPE.value; }
+  var REQ_PAGE = SCOPE ? 'proposals.html' : /\/admin\//.test(location.pathname) ? 'approvals.html' : 'requests.html';
+  var BAND = { Agent: 'G', Support: 'G', 'Team Leader': 'H' };
+  var HIDE_PLWD = !!(SCOPE && SCOPE.hidePlwd);
+  var noPlwd = function (keys) { return HIDE_PLWD ? keys.filter(function (k) { return k !== 'plwd'; }) : keys; };
+  function bandOf(s) { return s.band || BAND[s.generalRole] || 'I'; }
   var TLS = {}; D.tls.forEach(function (t) { TLS[t.name] = t; });
   var GENDER = { F: 'Female', M: 'Male' };
   var UNAV = D.statuses.filter(function (s) { return s !== 'Available'; });
@@ -50,7 +58,7 @@
   }
   var CACHE = {};
   function population(ym) {
-    if (!CACHE[ym]) { var day = monthEnd(ym); CACHE[ym] = D.staff.map(function (s) { return asOf(s, day); }).filter(Boolean); }
+    if (!CACHE[ym]) { var day = monthEnd(ym); CACHE[ym] = D.staff.filter(inScope).map(function (s) { return asOf(s, day); }).filter(Boolean); }
     return CACHE[ym];
   }
 
@@ -239,9 +247,9 @@
   function exportRow(s) { return EXPORT_COLS.map(function (c) { return c[1] === 'gender' ? GENDER[s.gender] : c[1] === 'start' ? fmtDate(s.start) : s[c[1]]; }); }
 
   // ================================================================== Workforce inventory
-  var INV_KEYS = ['centre', 'family', 'area', 'role', 'core', 'secondary', 'tl', 'unitLead', 'bpLead', 'status', 'contract', 'mode', 'device', 'conn', 'gender', 'plwd', 'pip', 'rso', 'region'];
+  var INV_KEYS = noPlwd(['centre', 'family', 'area', 'role', 'core', 'secondary', 'tl', 'unitLead', 'bpLead', 'status', 'contract', 'mode', 'device', 'conn', 'gender', 'plwd', 'pip', 'rso', 'region']);
   function inventory(el, preset) {
-    var q = readQuery(), st = { page: 1, open: !!preset.open, sel: {} };
+    var q = readQuery(), st = { page: 1, open: !!preset.open, sel: {} }, RO = !!preset.readonly;
     INV_KEYS.concat(['q']).forEach(function (k) { st[k] = q[k] != null ? q[k] : (preset[k] || ''); });
     (preset.selected || []).forEach(function (id) { st.sel[id] = 1; });
     var PER = 10, rowsAll = population(MONTHS[0]);
@@ -263,13 +271,13 @@
       if (!rows.length) {
         html += empty('search', st.q ? 'No staff match “' + st.q + '”' : 'No staff match these filters',
           st.q ? 'Check the spelling or search by staff ID.' : 'Remove a filter to see more.',
-          '<button class="btn btn--secondary" type="button" data-clear="*">Clear search and filters</button><a class="btn btn--primary" href="register.html">Register staff</a>');
+          '<button class="btn btn--secondary" type="button" data-clear="*">Clear search and filters</button>' + (RO ? '' : '<a class="btn btn--primary" href="register.html">Register staff</a>'));
       } else {
         var allOn = shown.every(function (s) { return st.sel[s.id]; });
         var head = ['<input class="cb" type="checkbox" data-all aria-label="Select all on this page"' + (allOn ? ' checked' : '') + '>', 'Staff', 'Role and team', 'Core skill', 'Location', 'Status', '<span class="u-sr-only">Open</span>'];
         var body = shown.map(function (s) {
           var on = !!st.sel[s.id];
-          var tags = (s.plwd ? ' <span class="badge badge--neutral" title="Person living with disability">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') +
+          var tags = (s.plwd && !HIDE_PLWD ? ' <span class="badge badge--neutral" title="Person living with disability">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') +
             (s.pip === 'Yes' ? ' <span class="badge badge--warning badge--no-icon" title="On a performance improvement plan">PIP</span>' : '');
           var person = '<div class="who"><span class="avatar avatar--sm">' + initials(s.name) + '</span><div class="who__text"><span class="row row--2"><a class="who__name" href="profile.html?id=' + s.id + '">' + esc(s.name) + '</a>' + tags + '</span><span class="who__meta mono">' + s.id + '</span></div></div>';
           return { cls: on ? 'table__row--selected' : '', cells: [
@@ -279,6 +287,10 @@
             '<span class="who__name">' + s.centre + '</span><span class="table__sub">' + s.mode + ' · ' + esc(s.town) + '</span>', status(s.status),
             '<a class="btn btn--ghost btn--icon-only btn--sm" href="profile.html?id=' + s.id + '" aria-label="Open ' + esc(s.name) + '">' + ic('chevron-right') + '</a>'] };
         });
+        if (RO) {
+          head = head.slice(1); body = body.map(function (r) { return { cls: '', cells: r.cells.slice(1) }; });
+          html += '<div class="card--table">' + table(head, body, { fit: true, thCls: { 5: 'table__th--action' }, tdCls: { 1: 'table__td--wrap table__td--role', 2: 'table__td--wrap', 5: 'table__td--action' } }) + '</div>' + pager(st.page, PER, rows.length, 'data-page');
+        } else
         html += '<div class="card--table">' + table(head, body, { fit: true, thCls: { 0: 'table__th--check', 6: 'table__th--action' }, tdCls: { 0: 'table__td--check', 2: 'table__td--wrap table__td--role', 3: 'table__td--wrap', 6: 'table__td--action' } }) + '</div>' + pager(st.page, PER, rows.length, 'data-page');
       }
       el.innerHTML = html;
@@ -326,7 +338,7 @@
 
   // ================================================================== Dashboard
   var DASH_QUICK = ['family', 'centre'];
-  var DASH_MORE = ['area', 'role', 'generalRole', 'core', 'status', 'contract', 'mode', 'device', 'tl', 'unitLead', 'gender', 'plwd', 'pip', 'region'];
+  var DASH_MORE = noPlwd(['area', 'role', 'generalRole', 'core', 'status', 'contract', 'mode', 'device', 'tl', 'unitLead', 'gender', 'plwd', 'pip', 'region']);
   var DASH_KEYS = DASH_QUICK.concat(DASH_MORE);
   var DASH_TABS = [['overview', 'Overview', 'dashboard.html'], ['segmentation', 'Segmentation', 'dashboard--segmentation.html'],
     ['skills', 'Skills & gaps', 'dashboard--skills.html'], ['movements', 'Movements', 'dashboard--movements.html'],
@@ -340,6 +352,7 @@
 
   function dashboard(el, preset, tab) {
     var q = readQuery(), st = { open: !!preset.open, month: MONTHS[0], tlPage: 1 };
+    var TABS = preset.tabs ? DASH_TABS.filter(function (t) { return preset.tabs.indexOf(t[0]) >= 0; }).map(function (t) { return [t[0], (preset.labels || {})[t[0]] || t[1], t[2]]; }) : DASH_TABS;
     DASH_KEYS.forEach(function (k) { st[k] = q[k] != null ? q[k] : (preset[k] || ''); });
 
     function render() {
@@ -354,7 +367,7 @@
         '<span class="grow"></span><span class="toolbar__count"><strong>' + P.length + '</strong> of ' + all.length + ' staff</span></div>' + chips(st, DASH_KEYS) + '</div>';
       if (st.open) bar += '<div class="filter-panel">' + DASH_MORE.map(function (k) { return field(FILTERS[k].label, selectHtml(k, st[k], optionsFor(k, all))); }).join('') +
         '<div class="filter-panel__foot"><button class="btn btn--ghost" type="button" data-clear="*">Reset</button><button class="btn btn--primary" type="button" data-toggle>Done</button></div></div>';
-      var tabs = '<nav class="tabs" aria-label="Sections">' + DASH_TABS.map(function (t) {
+      var tabs = '<nav class="tabs" aria-label="Sections">' + TABS.map(function (t) {
         return '<a class="tabs__tab' + (t[0] === tab ? ' tabs__tab--active' : '') + '" href="' + t[2] + keep + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
       }).join('') + '</nav>';
       el.innerHTML = '<section class="card" aria-label="Filters">' + bar + '</section>' + kpis(P, st, keep) + tabs + (P.length ? TAB[tab](P, st, all) : card('No staff in this selection', empty('filter-lines', 'No staff match these filters', 'Remove a filter to see more.', '<button class="btn btn--secondary" type="button" data-clear="*">Clear filters</button>'), { flush: true }));
@@ -409,7 +422,8 @@
     var newNoSec = P.filter(function (s) { return s.start >= D.historyStart && !s.secondary; }).length;
     var gaps = gapRows(P, st).filter(function (g) { return g.gap > 0; });
     var att = [
-      ['inbox', '3 changes waiting for approval', 'Oldest from yesterday, 16:30', REQ_PAGE, 'View'],
+      SCOPE ? ['inbox', SCOPE.pending + ' proposals waiting for WFM Admin', 'Nothing changes until WFM Admin approves', REQ_PAGE, 'View']
+        : ['inbox', '3 changes waiting for approval', 'Oldest from yesterday, 16:30', REQ_PAGE, 'View'],
       ['award', gaps.length + ' skills short of staff', gaps.slice(0, 3).map(function (g) { return g.skill + ' (' + g.gap + ')'; }).join(', ') || 'Every skill is covered', 'dashboard--skills.html', 'Review'],
       ['clock', returning.length + ' staff back within 14 days', returning.slice(0, 2).map(function (m) { return ids[m.id].name + ' (' + fmtDate(m.end) + ')'; }).join(', ') || 'Nobody due back', 'movements.html?tab=leave', 'View'],
       ['users', over.length + ' team leaders over 15 agents', over.slice(0, 2).join(', ') || 'Every team is within 15', 'dashboard--team-leaders.html', 'Review'],
@@ -543,7 +557,7 @@
       kpi('Away now', away.length, 'On leave or secondment', 'movements.html?tab=leave') +
       kpi('Ending in 30 days', ending.length, ending.length ? esc(BYID[ending[0].id].name.split(' ')[0]) + ' returns ' + fmtDate(ending[0].end).slice(0, 6) : 'Nobody due back', 'movements.html?tab=leave') +
       kpi('Movements this year', year.length, 'Leave, team and skill changes', 'movements.html') +
-      kpi('Waiting for approval', 3, 'Submitted by WFM', REQ_PAGE) + '</div>' +
+      (SCOPE ? kpi('Your proposals waiting', SCOPE.pending, 'With WFM Admin', REQ_PAGE) : kpi('Waiting for approval', 3, 'Submitted by WFM', REQ_PAGE)) + '</div>' +
       card('Recent movements', rows.length ? '<div class="card--table">' + table(['Staff', 'Type', 'Change', 'Effective', 'Ends', 'Status'], rows, { fit: true, tdCls: { 2: 'table__td--wrap' } }) + '</div>' : empty('swap', 'No movements', 'Change the filters.'),
         { sub: 'Newest first', flush: true, actions: '<a class="btn btn--secondary btn--sm" href="movements.html">View all</a>' });
   };
@@ -599,6 +613,7 @@
     var load = countBy(agents, 'tl');
     var inPop = {}; P.forEach(function (s) { inPop[s.name] = 1; });
     return D.tls.filter(function (t) {
+      if (SCOPE && !load[t.name]) return false;
       if (st.centre && t.station !== st.centre) return false;
       if (st.family && BYID[t.id] && BYID[t.id].family !== st.family) return false;
       if (st.tl && t.name !== st.tl) return false;
@@ -627,6 +642,12 @@
   };
 
   TAB.uls = function (P, st) {
+    var html = ulsTab(P, st);
+    // Leads call units chapters and unit leads chapter leads
+    return SCOPE ? html.replace(/Unit leads/g, 'Chapter leads').replace(/Unit lead/g, 'Chapter lead').replace(/unit leads/g, 'chapter leads').replace(/unit lead/g, 'chapter lead')
+      .replace(/Units covered/g, 'Chapters covered').replace(/Every unit has a lead/g, 'Every chapter has a lead').replace(/Some units have no lead/g, 'Chapters in this tribe').replace(/>Unit</g, '>Chapter<').replace(/Staff by unit/g, 'Staff by chapter') : html;
+  };
+  function ulsTab(P, st) {
     var rows = D.unitLeads.map(function (u) {
       var r = P.filter(function (s) { return s.unitLead === u.name && s.name !== u.name; });
       return { u: u, staff: r.length, tls: r.filter(function (s) { return s.generalRole === 'Team Leader'; }).length,
@@ -635,6 +656,7 @@
       if (st.family && x.u.unit !== st.family) return false;
       if (st.unitLead && x.u.name !== st.unitLead) return false;
       if (st.gender && x.u.gender !== st.gender) return false;
+      if (SCOPE) return x.staff > 0;
       return x.staff > 0 || (!st.centre || x.u.centre === st.centre);
     });
     var units = uniq(rows.map(function (x) { return x.u.unit; }));
@@ -655,7 +677,7 @@
       card('Unit leads per BP lead', bars(Object.keys(byBp).sort(function (a, b) { return byBp[b] - byBp[a]; }).map(function (k) { return [k, byBp[k]]; })), { cls: 'span-6' }) +
       card('Unit leads by call centre', cols(D.centres.map(function (c) { return [c, rows.filter(function (x) { return x.u.centre === c; }).length]; })), { cls: 'span-6' }) +
       card('Unit lead gender', donut(f, rows.length - f, 'unit leads', 'Female', 'Male'), { cls: 'span-6' }) + '</div>';
-  };
+  }
 
   // ================================================================== Reports
   var REPORTS = [
@@ -946,26 +968,37 @@
       el.innerHTML = '<section class="card">' + empty('search', 'No staff record for ' + id, 'Search the inventory by name or staff ID.', '<a class="btn btn--primary" href="inventory.html">Workforce inventory</a>') + '</section>';
       return;
     }
+    var crumb = preset.crumb || 'Workforce inventory', edits = preset.edits || null;
+    var can = function (k) { return !edits || edits.indexOf(k) >= 0; };
+    if (!inScope(s)) {
+      el.innerHTML = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">' + esc(crumb) + '</a>' + ic('chevron-right') + '<span aria-current="page">Outside your scope</span></nav>' +
+        '<section class="card">' + empty('lock', esc(s.name) + ' is outside your scope', 'You can see ' + esc(SCOPE.label) + ' only. Ask WFM if this person should be in your team.',
+          '<a class="btn btn--primary" href="inventory.html">' + esc(crumb) + '</a>') + '</section>';
+      document.querySelectorAll('.drawer-overlay, .toast-region, [data-view="propose"]').forEach(function (o) { o.remove(); });
+      return;
+    }
     var qs = '?id=' + s.id, first = s.name.split(' ')[0], t = TLS[s.tl] || {};
     var st = s.exit ? badge('neutral', 'Exited ' + fmtDate(s.exit), 'x') : status(s.status);
     var meta = [['id-card', s.id], ['briefcase', esc(s.role)], ['layers', esc(s.family)], ['map-pin', s.centre + ' · ' + s.mode], ['mail', esc(s.username) + '@safaricom.co.ke']]
       .map(function (m) { return '<span>' + ic(m[0]) + m[1] + '</span>'; }).join('');
     var facts = [['Contract', s.contract], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['Team leader', esc(s.tl)], ['PIP', s.pip]]
       .map(function (f) { return '<div class="profile-facts__item"><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
-    var head = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">Workforce inventory</a>' + ic('chevron-right') + '<span aria-current="page">' + esc(s.name) + '</span></nav>' +
+    var head = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="inventory.html">' + esc(crumb) + '</a>' + ic('chevron-right') + '<span aria-current="page">' + esc(s.name) + '</span></nav>' +
       '<section class="card"><div class="profile-head"><span class="avatar avatar--xl">' + initials(s.name) + '</span><div class="profile-head__main"><h1 class="profile-head__name">' + esc(s.name) + st +
-      (s.plwd ? '<span class="badge badge--neutral">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') + (s.pip === 'Yes' ? badge('warning', 'PIP') : '') + '</h1><div class="profile-head__meta">' + meta + '</div></div>' +
-      '<div class="profile-head__actions"><a class="btn btn--secondary" href="movements--log.html">' + ic('swap') + 'Log movement</a><a class="btn btn--primary" href="profile--edit.html' + qs + '">' + ic('edit') + 'Edit</a></div></div>' +
+      (s.plwd && !HIDE_PLWD ? '<span class="badge badge--neutral">' + ic('accessibility', 'icon icon--xs') + 'PLWD</span>' : '') + (s.pip === 'Yes' ? badge('warning', 'PIP') : '') + '</h1><div class="profile-head__meta">' + meta + '</div></div>' +
+      '<div class="profile-head__actions">' + (edits ? (edits.length ? '<a class="btn btn--primary" href="profile--edit.html' + qs + '">' + ic('edit') + 'Propose update</a>' : '') :
+        '<a class="btn btn--secondary" href="movements--log.html">' + ic('swap') + 'Log movement</a><a class="btn btn--primary" href="profile--edit.html' + qs + '">' + ic('edit') + 'Edit</a>') + '</div></div>' +
       '<dl class="profile-facts" style="margin:0">' + facts + '</dl></section>';
-    var tabs = '<nav class="tabs tabs--underline" aria-label="Profile">' + PROFILE_TABS.map(function (x) {
+    if (preset.pending) head += alertBox('warning', 'clock', 'Proposed update waiting for WFM Admin', preset.pending + ' The record changes once WFM Admin approves.');
+    var tabs = '<nav class="tabs tabs--underline" aria-label="Profile">' + PROFILE_TABS.filter(function (x) { return !preset.tabs || preset.tabs.indexOf(x[0]) >= 0; }).map(function (x) {
       var n = x[0] === 'history' ? '<span class="tabs__count">' + s.history.length + '</span>' : '';
       return '<a class="tabs__tab' + (x[0] === tab ? ' tabs__tab--active' : '') + '" href="' + x[2] + qs + '"' + (x[0] === tab ? ' aria-current="page"' : '') + '>' + x[1] + n + '</a>';
     }).join('') + '</nav>';
     var body;
     if (tab === 'overview') {
-      body = '<div class="grid-dash">' + card('Employment', dl([['Staff ID', s.id], ['Gender', GENDER[s.gender]], ['Contract', s.contract], ['General role', s.generalRole], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['PIP', s.pip], ['RSO / CCD', s.rso]]), { cls: 'span-6' }) +
+      body = '<div class="grid-dash">' + card('Employment', dl([['Staff ID', s.id], ['Gender', GENDER[s.gender]], ['Contract', s.contract], ['Band', 'Band ' + bandOf(s)], ['General role', s.generalRole], ['Start date', fmtDate(s.start)], ['Tenure', tenure(s.start)], ['PIP', s.pip], ['RSO / CCD', s.rso]]), { cls: 'span-6' }) +
         card('Location and equipment', dl([['Call centre', s.centre], ['Work mode', s.mode], ['Location', esc(s.location)], ['Town', esc(s.town) + ', ' + esc(s.region)], ['Device', s.device], ['Connection', s.conn]]), { cls: 'span-6' }) +
-        (s.plwd ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'WFM and Admin only. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
+        (s.plwd && !SCOPE ? card('Accessibility (PLWD)', alertBox('info', 'lock', 'Sensitive', 'WFM and Admin only. Views are logged.') + '<div style="height:16px"></div>' + dl([['Special / PLWD', 'Yes'], ['Accommodation', esc(s.comments || 'None recorded')]]), { cls: 'span-12' }) : '') + '</div>';
     } else if (tab === 'role') {
       var chain = [[D.head, 'Care Operations Lead'], [s.bpLead, 'BP lead'], [s.unitLead, 'Unit lead · ' + s.family]];
       if (s.tl && s.tl !== s.name) chain.push([s.tl, 'Team leader']);
@@ -975,15 +1008,15 @@
         return '<li class="chain__item' + (i === chain.length - 1 ? ' chain__item--self' : '') + '"><span class="avatar">' + initials(c[0]) + '</span><div class="who__text"><span class="who__name">' + esc(c[0]) + '</span><span class="chain__role">' + esc(c[1]) + '</span></div></li>';
       }).join('') + '</ol>';
       body = '<div class="grid-dash">' + card('Current assignment', dl([['Family', esc(s.family)], ['Functional area', esc(s.area)], ['Segment', esc(s.segment)], ['Role', esc(s.role)], ['Core skill', esc(s.core)], ['Team leader', esc(s.tl)], ['Team lead for ranking', esc(s.tlRank)], ['Previous lead', esc(s.prevTl)]]),
-        { cls: 'span-7', actions: '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">Change team leader</a>' }) + card('Reporting line', ch, { cls: 'span-5' }) + '</div>';
+        { cls: 'span-7', actions: can('tl') ? '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">' + (edits ? 'Propose a correction' : 'Change team leader') + '</a>' : '' }) + card('Reporting line', ch, { cls: 'span-5' }) + '</div>';
     } else if (tab === 'skills') {
       var secEv = s.history.filter(function (e) { return e.field === 'secondary'; }).pop();
       var rows = [['<span class="who__name">' + esc(s.core) + '</span>', badge('brand', 'Core'), fmtDate(s.start)]];
       if (s.secondary) rows.push(['<span class="who__name">' + esc(s.secondary) + '</span>', badge('neutral', 'Secondary'), secEv ? fmtDate(secEv.date) : 'Before Jun 2026']);
       var notes = (s.comments || '').split(/;\s*/).filter(Boolean);
-      body = '<div class="grid-dash">' + card('Skills', '<div class="card--table">' + table(['Skill', 'Type', 'Since'], rows, { fit: true }) + '</div>', { flush: true, cls: 'span-12', actions: '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">' + ic('plus') + 'Add skill</a>' }) +
+      body = '<div class="grid-dash">' + card('Skills', '<div class="card--table">' + table(['Skill', 'Type', 'Since'], rows, { fit: true }) + '</div>', { flush: true, cls: 'span-12', actions: can('secondary') ? '<a class="btn btn--secondary btn--sm" href="profile--edit.html' + qs + '">' + ic(edits ? 'edit' : 'plus') + (edits ? 'Propose a skill update' : 'Add skill') + '</a>' : '' }) +
         card('Notes', notes.length ? '<ul class="list">' + notes.map(function (n) { return '<li class="list-item"><div class="list-item__main"><span class="list-item__title">' + esc(n) + '</span></div><span></span></li>'; }).join('') + '</ul>' : empty('file-text', 'No notes', ''),
-          { flush: true, cls: 'span-12', actions: '<button class="btn btn--secondary btn--sm" type="button">' + ic('plus') + 'Add note</button>' }) + '</div>';
+          { flush: true, cls: 'span-12', actions: edits ? '' : '<button class="btn btn--secondary btn--sm" type="button">' + ic('plus') + 'Add note</button>' }) + '</div>';
     } else {
       var months = MONTHS.slice().reverse().map(function (m) { return [m, asOf(s, monthEnd(m))]; }).filter(function (x) { return x[1]; });
       var lanesRows = [['Team leader', 'tl'], ['Core skill', 'core'], ['Secondary skill', 'secondary'], ['Status', 'status'], ['Work mode', 'mode'], ['Call centre', 'centre'], ['Contract', 'contract'], ['PIP', 'pip']];
@@ -1019,6 +1052,92 @@
     document.title = s.name + ' · Staff Segmentation · CX Intranet';
   }
 
+
+  // ------------------------------------------------------------------ Propose an update (leads and HRBP)
+  // Scoped roles edit the visible fields of a profile; the edit becomes a proposal in the WFM Admin queue.
+  // preset: { kind: 'lead'|'hrbp', fill: 'changes'|'invalid', failed: true }
+  var PROPOSE = {
+    lead: { title: 'Propose an update', fields: ['core', 'secondary', 'segment', 'mode', 'tl'],
+      reasons: ['Skill update', 'Queue alignment', 'Reporting correction', 'Work mode change', 'Other'] },
+    hrbp: { title: 'Stage a change proposal', fields: ['contract', 'band', 'tl', 'status'],
+      reasons: ['Contract change', 'Band review', 'Reporting line correction', 'Status update', 'Data correction'] }
+  };
+  var PF = {
+    core: ['Core skill', function () { return sortStr(D.skills); }],
+    secondary: ['Secondary skill', function () { return [['', 'No secondary skill']].concat(sortStr(D.skills).map(function (x) { return [x, x]; })); }],
+    segment: ['Queue', function () { return sortStr(D.segments); }],
+    mode: ['Work mode', function () { return ['WFH', 'WFO']; }],
+    tl: ['Team leader', function (s, kind) { return sortStr(D.tls.filter(function (t) { return kind === 'hrbp' || t.station === s.centre; }).map(function (t) { return t.name; })); }],
+    contract: ['Contract type', function () { return [['FTE', 'FTE (full term)'], ['FTC', 'FTC (fixed term)']]; }],
+    band: ['Band', function () { return [['G', 'Band G'], ['H', 'Band H'], ['I', 'Band I']]; }],
+    status: ['Status', function () { return D.statuses.slice(); }]
+  };
+  function propose(el, preset) {
+    var q = readQuery(), s = BYID[q.id || preset.id || 'EK10408'];
+    if (!s || !inScope(s)) { el.innerHTML = ''; return; }
+    var kind = preset.kind || 'lead', cfg = PROPOSE[kind], qs = '?id=' + s.id, first = s.name.split(' ')[0];
+    var cur = { core: s.core, secondary: s.secondary || '', segment: s.segment, mode: s.mode, tl: s.tl, contract: s.contract, band: bandOf(s), status: s.status };
+    var st = { f: {}, reason: '', date: D.today, note: '', show: false, failed: !!preset.failed };
+    cfg.fields.forEach(function (k) { st.f[k] = cur[k]; });
+    if (preset.fill === 'changes' || preset.failed) {
+      if (kind === 'lead') { st.f.secondary = cur.secondary === 'Email' ? 'Partner Support' : 'Email'; st.f.mode = cur.mode === 'WFH' ? 'WFO' : 'WFH'; st.reason = 'Skill update'; st.note = first + ' passed the ' + st.f.secondary + ' assessment and covers the evening queue.'; }
+      else { st.f.contract = cur.contract === 'FTC' ? 'FTE' : 'FTC'; st.f.band = cur.band === 'G' ? 'H' : 'G'; st.reason = 'Contract change'; st.note = 'Signed contract letter on file.'; }
+    }
+    if (preset.fill === 'invalid') { st.show = true; st.date = '2026-11-20'; if (kind === 'lead') st.f.secondary = cur.secondary === 'Email' ? 'Partner Support' : 'Email'; else st.f.band = cur.band === 'G' ? 'H' : 'G'; }
+    function changes() { return cfg.fields.filter(function (k) { return (st.f[k] || '') !== (cur[k] || ''); }); }
+    function errors() {
+      var e = {};
+      if (!changes().length) e.none = 'Change at least one field.';
+      if (!st.reason) e.reason = 'Choose a reason.';
+      if (!st.date) e.date = 'Choose the effective date.'; else if (st.date < D.today) e.date = 'Use today or a later date.';
+      return e;
+    }
+    function sel(k, label, opts, val, err, hint) {
+      var o = opts.map(function (p) { p = typeof p === 'string' ? [p, p] : p; return '<option value="' + esc(p[0]) + '"' + (p[0] === val ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('');
+      if (val && !opts.some(function (p) { return (typeof p === 'string' ? p : p[0]) === val; })) o = '<option value="' + esc(val) + '" selected>' + esc(val) + '</option>' + o;
+      return '<div class="field"><label class="field__label" for="pp-' + k + '">' + label + '</label><label class="input select select--native' + (err ? ' input--error' : '') + '"><select class="select__control" id="pp-' + k + '" data-p="' + k + '">' + o + '</select>' +
+        ic('chevron-down', 'icon select__chevron') + '</label>' + (err ? '<span class="field__hint field__hint--error">' + ic('alert-circle', 'icon icon--xs') + esc(err) + '</span>' : hint ? '<span class="field__hint">' + hint + '</span>' : '') + '</div>';
+    }
+    function render() {
+      var e = st.show ? errors() : {}, ch = changes(), n = Object.keys(e).length;
+      var fields = cfg.fields.map(function (k) {
+        var changed = (st.f[k] || '') !== (cur[k] || '');
+        var was = changed ? 'Now: ' + esc(cur[k] || 'None') : '';
+        return sel(k, PF[k][0] + (changed ? ' ' + badge('brand', 'Changed') : ''), PF[k][1](s, kind), st.f[k] || '', '', was);
+      }).join('');
+      var diffRows = ch.map(function (k) {
+        return '<div class="summary__row"><span class="summary__key">' + PF[k][0] + '</span><span class="diff"><span class="diff__before">' + esc(cur[k] || 'None') + '</span>' + ic('arrow-right') + '<span class="diff__after">' + esc(st.f[k] || 'None') + '</span></span></div>';
+      }).join('');
+      var body = (st.failed ? alertBox('error', 'alert-circle', 'Couldn’t send the proposal', 'Your edits are kept. Try again in a minute.') : '') +
+        (n ? alertBox('error', 'alert-circle', 'Fix ' + n + (n === 1 ? ' thing' : ' things') + ' to continue', e.none || 'Nothing has been sent yet.') : '') +
+        '<div class="form-section"><h3 class="form-section__title">Fields you can update</h3><div class="form-grid form-grid--2">' + fields + '</div></div>' +
+        '<div class="form-section"><h3 class="form-section__title">Changes to review' + (ch.length ? ' (' + ch.length + ')' : '') + '</h3>' +
+        (ch.length ? '<div class="summary">' + diffRows + '</div>' : '<p class="section-desc">No changes yet. Edit a field above.</p>') + '</div>' +
+        '<div class="form-grid form-grid--2">' + sel('reason', 'Reason <span class="field__required">*</span>', [['', 'Choose a reason']].concat(cfg.reasons.map(function (r) { return [r, r]; })), st.reason, e.reason) +
+        '<div class="field"><label class="field__label" for="pp-date">Effective date <span class="field__required">*</span></label><label class="input' + (e.date ? ' input--error' : '') + '"><input class="input__control" type="date" id="pp-date" data-p="date" min="' + D.today + '" value="' + esc(st.date) + '"></label>' +
+        (e.date ? '<span class="field__hint field__hint--error">' + ic('alert-circle', 'icon icon--xs') + esc(e.date) + '</span>' : '') + '</div></div>' +
+        '<div class="field"><label class="field__label" for="pp-note">Note for WFM Admin (optional)</label><label class="input textarea"><textarea class="input__control" id="pp-note" data-p="note" rows="3" placeholder="Context that helps WFM Admin verify the change">' + esc(st.note) + '</textarea></label></div>' +
+        alertBox('info', 'shield', 'WFM Admin approves this first', 'Nothing changes on ' + first + '’s record until it is approved. Follow it in My proposals.');
+      el.innerHTML = '<div class="drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">' +
+        '<div class="drawer__head"><div class="drawer__titles"><h2 class="drawer__title" id="drawer-title">' + cfg.title + '</h2><p class="drawer__text">' + esc(s.name) + ' · ' + s.id + '</p></div>' +
+        '<a class="btn btn--ghost btn--icon-only btn--sm" href="profile.html' + qs + '" aria-label="Close">' + ic('x') + '</a></div>' +
+        '<div class="drawer__body">' + body + '</div><div class="drawer__foot"><a class="btn btn--secondary" href="profile.html' + qs + '">Cancel</a>' +
+        '<button class="btn btn--primary" type="button" data-send>' + ic('inbox') + (st.failed ? 'Try again' : 'Submit to WFM Admin') + '</button></div></aside></div>';
+    }
+    el.addEventListener('change', function (ev) {
+      var k = ev.target.dataset.p; if (!k) return;
+      if (k === 'reason') st.reason = ev.target.value; else if (k === 'date') st.date = ev.target.value; else if (k === 'note') st.note = ev.target.value; else st.f[k] = ev.target.value;
+      render();
+    });
+    el.addEventListener('input', function (ev) { if (ev.target.dataset.p === 'note') st.note = ev.target.value; });
+    el.addEventListener('click', function (ev) {
+      if (!ev.target.closest('[data-send]')) return;
+      st.show = true; st.failed = false;
+      if (Object.keys(errors()).length) { render(); return; }
+      location.href = 'profile--submitted.html' + qs;
+    });
+    render();
+  }
 
   // ------------------------------------------------------------------ Register staff (individual in 3 steps, or bulk upload)
   var BULK = D.bulkSample.cols, BULK_OPT = ['Initial Status'], BULK_COND = ['Region', 'Town', 'Location'];
@@ -1428,7 +1547,22 @@
       else if (v === 'findstaff') findStaff(el, preset);
       else if (v === 'profile') profile(el, preset, el.getAttribute('data-tab') || 'overview');
       else if (v === 'register') register(el, preset);
+      else if (v === 'propose') propose(el, preset);
     });
+  }
+  // Scoped roles have fewer pages: drop links to pages they don't have (buttons go, other links become text).
+  function fixLinks(root) {
+    if (!SCOPE || !SCOPE.pages) return;
+    root.querySelectorAll('main a[href], .drawer a[href]').forEach(function (a) {
+      var h = a.getAttribute('href'); if (!h || /^(#|https?:|mailto:)/.test(h) || h.indexOf('/') >= 0) return;
+      var file = h.split(/[?#]/)[0]; if (!file || SCOPE.pages.indexOf(file) >= 0) return;
+      if (a.classList.contains('btn')) { a.remove(); return; }
+      var t = document.createElement(a.classList.contains('kpi') ? 'div' : 'span'); t.className = a.className; t.innerHTML = a.innerHTML; a.replaceWith(t);
+    });
+  }
+  if (SCOPE && SCOPE.pages) {
+    new MutationObserver(function () { fixLinks(document); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () { fixLinks(document); });
   }
   window.SEG_VIEWS = { population: population, asOf: asOf, reportData: reportData, REPORTS: REPORTS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

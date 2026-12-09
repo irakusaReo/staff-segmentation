@@ -1,16 +1,23 @@
 """Shared page partials: <head>, DIRA header, role-based sidebar, app shell.
 
-Navigation is defined per role (ROLE_NAV). WFM Analyst and Admin are designed
-now; HR, BP Lead, Unit Lead and Team Lead get their own entries later, and the
-same pages render for them with a narrower data scope (see data.PERMISSIONS)."""
+Navigation is defined per role (ROLE_NAV). WFM Analyst and Admin manage the
+workforce. Team, Chapter and Tribe Leads and the HR Business Partner see a scoped
+view and propose changes, which WFM Admin approves (see data.PERMISSIONS)."""
 from icons import icon
 
 USERS = {
     "wfm":   {"name": "Fatma Omar Alwi", "role": "WFM Analyst", "initials": "FA"},
     "admin": {"name": "Kevin Mutai", "role": "Admin", "initials": "KM"},
+    "lead":    {"name": "Peter Ndwiga Njeru", "role": "Team Lead", "initials": "PN"},
+    "chapter": {"name": "Mary Wambui Kimani", "role": "Chapter Lead", "initials": "MK"},
+    "tribe":   {"name": "Patrick Mwenda Muriithi", "role": "Tribe Lead", "initials": "PM"},
+    "hrbp":    {"name": "Imani Chepkoech Baraka", "role": "HR Business Partner", "initials": "IB"},
 }
 
-PENDING = 3   # pending change requests (data.REQUESTS)
+# Pending items behind the bell: change requests (WFM), the approvals queue (Admin) or own proposals (scoped roles)
+PENDING_BY = {"wfm": 3, "admin": 9, "lead": 2, "chapter": 1, "tribe": 1, "hrbp": 2}
+PENDING = PENDING_BY["wfm"]
+SCOPED = ("lead", "chapter", "tribe", "hrbp")
 
 # (key, label, icon, href, count) ; a tuple of one string is a section heading
 ROLE_NAV = {
@@ -26,11 +33,33 @@ ROLE_NAV = {
         ("inventory",  "Workforce inventory", "users",     "inventory.html", 0),
         ("movements",  "Movements",           "swap",      "movements.html", 0),
         ("reports",    "Reports",             "reports",   "reports.html", 0),
-        ("approvals",  "Approvals",           "inbox",     "approvals.html", PENDING),
+        ("approvals",  "Approvals",           "inbox",     "approvals.html", PENDING_BY["admin"]),
         ("Administration",),
         ("access",     "Users & access",      "lock",      "access.html", 0),
         ("reference",  "Reference data",      "database",  "reference-data.html", 0),
         ("audit",      "Audit log",           "file-text", "audit-log.html", 0),
+    ],
+    "lead": [
+        ("dashboard",  "Team dashboard",      "grid",      "dashboard.html", 0),
+        ("inventory",  "My team",             "users",     "inventory.html", 0),
+        ("proposals",  "My proposals",        "inbox",     "proposals.html", PENDING_BY["lead"]),
+    ],
+    "chapter": [
+        ("dashboard",  "Chapter dashboard",   "grid",      "dashboard.html", 0),
+        ("inventory",  "My chapter",          "users",     "inventory.html", 0),
+        ("proposals",  "My proposals",        "inbox",     "proposals.html", PENDING_BY["chapter"]),
+    ],
+    "tribe": [
+        ("dashboard",  "Tribe dashboard",     "grid",      "dashboard.html", 0),
+        ("inventory",  "My tribe",            "users",     "inventory.html", 0),
+        ("proposals",  "My proposals",        "inbox",     "proposals.html", PENDING_BY["tribe"]),
+    ],
+    "hrbp": [
+        ("dashboard",  "Dashboard",           "grid",      "dashboard.html", 0),
+        ("inventory",  "Workforce inventory", "users",     "inventory.html", 0),
+        ("movements",  "Movements",           "swap",      "movements.html", 0),
+        ("reports",    "Reports",             "reports",   "reports.html", 0),
+        ("proposals",  "My proposals",        "inbox",     "proposals.html", PENDING_BY["hrbp"]),
     ],
 }
 
@@ -59,8 +88,9 @@ def head(title, root="../.."):
 
 def header(role, root="../.."):
     u = USERS[role]
-    inbox = "approvals.html" if role == "admin" else "requests.html"
-    inbox_label = "Approvals" if role == "admin" else "My change requests"
+    inbox = "approvals.html" if role == "admin" else "proposals.html" if role in SCOPED else "requests.html"
+    inbox_label = "Approvals" if role == "admin" else "My proposals" if role in SCOPED else "My change requests"
+    n = PENDING_BY[role]
     return f"""<header class="app-header">
   <label class="app-header__menu"><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Main menu">{icon("menu")}</label>
   <a class="app-header__brand" href="dashboard.html" aria-label="Staff Segmentation home">
@@ -74,7 +104,7 @@ def header(role, root="../.."):
     <input class="input__control" type="search" name="q" placeholder="Search staff by name or staff ID"></label>
   </form>
   <div class="app-header__user">
-    <a class="app-header__bell" href="{inbox}" aria-label="{inbox_label}, {PENDING} pending">{icon("bell")}<span class="app-header__bell-count">{PENDING}</span></a>
+    <a class="app-header__bell" href="{inbox}" aria-label="{inbox_label}, {n} pending">{icon("bell")}<span class="app-header__bell-count">{n}</span></a>
     <span class="avatar">{u["initials"]}</span>
     <div class="app-header__user-text">
       <span class="app-header__user-name">{u["name"]}</span>
@@ -112,8 +142,10 @@ def sidebar(role, active, root="../.."):
             f'<span class="sidenav__label">Log out</span>{icon("logout")}</a></div>\n</div></nav>\n')
 
 
-def app_page(role, title, active, main_html, overlay_html="", root="../.."):
-    return (head(title, root) + '<body>\n<a class="skip-link" href="#main">Skip to content</a>\n<div class="app">\n'
+def app_page(role, title, active, main_html, overlay_html="", root="../..", scope=None):
+    import json
+    attr = (" data-scope='" + json.dumps(scope).replace("'", "&#39;") + "'") if scope else ""
+    return (head(title, root) + f'<body{attr}>\n<a class="skip-link" href="#main">Skip to content</a>\n<div class="app">\n'
             + header(role, root) +
             '<div class="app__body">\n<label class="nav-scrim" for="nav-toggle" aria-hidden="true"></label>\n'
             + sidebar(role, active, root) +

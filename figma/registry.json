@@ -715,6 +715,12 @@
 },
 {
 "group": "Admin",
+"file": "admin/approvals--review-proposal.html",
+"label": "Approvals \u00b7 Review a lead's proposal",
+"note": "From a Team Lead"
+},
+{
+"group": "Admin",
 "file": "admin/access.html",
 "label": "Users & access \u00b7 Users",
 "note": ""
@@ -874,5 +880,455 @@
 "file": "admin/audit-log--no-results.html",
 "label": "Audit log \u00b7 No results",
 "note": "Search finds nothing"
+},
+{
+"group": "Leads",
+"file": "lead/dashboard.html",
+"label": "Team Lead \u00b7 Dashboard \u00b7 Overview",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "lead/dashboard--skills.html",
+"label": "Team Lead \u00b7 Dashboard \u00b7 Skills & gaps",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "lead/dashboard--movements.html",
+"label": "Team Lead \u00b7 Dashboard \u00b7 Who's away",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "lead/dashboard--loading.html",
+"label": "Team Lead \u00b7 Dashboard \u00b7 Loading",
+"note": "Skeletons"
+},
+{
+"group": "Leads",
+"file": "lead/dashboard--error.html",
+"label": "Team Lead \u00b7 Dashboard \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Leads",
+"file": "lead/inventory.html",
+"label": "Team Lead \u00b7 My team",
+"note": "Read-only list"
+},
+{
+"group": "Leads",
+"file": "lead/inventory--filtered.html",
+"label": "Team Lead \u00b7 My team \u00b7 Filtered",
+"note": "Unavailable staff"
+},
+{
+"group": "Leads",
+"file": "lead/inventory--no-results.html",
+"label": "Team Lead \u00b7 My team \u00b7 No results",
+"note": "Search finds nobody"
+},
+{
+"group": "Leads",
+"file": "lead/inventory--error.html",
+"label": "Team Lead \u00b7 My team \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Leads",
+"file": "lead/profile.html",
+"label": "Team Lead \u00b7 Profile \u00b7 Overview",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Leads",
+"file": "lead/profile--role.html",
+"label": "Team Lead \u00b7 Profile \u00b7 Role & reporting",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Leads",
+"file": "lead/profile--skills.html",
+"label": "Team Lead \u00b7 Profile \u00b7 Skills & notes",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "Leads",
+"file": "lead/profile--out-of-scope.html",
+"label": "Team Lead \u00b7 Profile \u00b7 Outside your scope",
+"note": "Someone in another team"
+},
+{
+"group": "Leads",
+"file": "lead/profile--edit.html",
+"label": "Team Lead \u00b7 Propose update",
+"note": "Skills, queue, work mode, team leader"
+},
+{
+"group": "Leads",
+"file": "lead/profile--edit-changes.html",
+"label": "Team Lead \u00b7 Propose update \u00b7 Changes",
+"note": "Two fields changed, with a diff"
+},
+{
+"group": "Leads",
+"file": "lead/profile--edit-invalid.html",
+"label": "Team Lead \u00b7 Propose update \u00b7 Fix errors",
+"note": "No reason, backdated"
+},
+{
+"group": "Leads",
+"file": "lead/profile--submit-failed.html",
+"label": "Team Lead \u00b7 Propose update \u00b7 Send failed",
+"note": "Edits kept"
+},
+{
+"group": "Leads",
+"file": "lead/profile--submitted.html",
+"label": "Team Lead \u00b7 Profile \u00b7 Proposal sent",
+"note": "Toast and pending banner"
+},
+{
+"group": "Leads",
+"file": "lead/proposals.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 Waiting",
+"note": ""
+},
+{
+"group": "Leads",
+"file": "lead/proposals--approved.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 Approved",
+"note": ""
+},
+{
+"group": "Leads",
+"file": "lead/proposals--returned.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 Returned",
+"note": "With WFM Admin's reason"
+},
+{
+"group": "Leads",
+"file": "lead/proposals--all.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 All",
+"note": ""
+},
+{
+"group": "Leads",
+"file": "lead/proposals--empty.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 Empty",
+"note": "Nothing waiting"
+},
+{
+"group": "Leads",
+"file": "lead/proposals--error.html",
+"label": "Team Lead \u00b7 My proposals \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "Leads",
+"file": "lead/access-denied.html",
+"label": "Team Lead \u00b7 Access denied",
+"note": "Opened a WFM-only page"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Overview",
+"note": "Scoped, live"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard--segmentation.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Headcount & diversity",
+"note": "Scoped, live"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard--org.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Org & locations",
+"note": "Scoped, live"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard--movements.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Movements",
+"note": "Scoped, live"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard--loading.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Loading",
+"note": "Skeletons"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/dashboard--error.html",
+"label": "HRBP \u00b7 Dashboard \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory.html",
+"label": "HRBP \u00b7 Workforce inventory",
+"note": "Read-only list"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory--filters.html",
+"label": "HRBP \u00b7 Inventory \u00b7 Filters",
+"note": "Filter panel open"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory--loading.html",
+"label": "HRBP \u00b7 Inventory \u00b7 Loading",
+"note": "Skeleton rows"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory--filtered.html",
+"label": "HRBP \u00b7 Workforce inventory \u00b7 Filtered",
+"note": "Unavailable staff"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory--no-results.html",
+"label": "HRBP \u00b7 Workforce inventory \u00b7 No results",
+"note": "Search finds nobody"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/inventory--error.html",
+"label": "HRBP \u00b7 Workforce inventory \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile.html",
+"label": "HRBP \u00b7 Profile \u00b7 Overview",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--role.html",
+"label": "HRBP \u00b7 Profile \u00b7 Role & reporting",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--skills.html",
+"label": "HRBP \u00b7 Profile \u00b7 Skills & notes",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--history.html",
+"label": "HRBP \u00b7 Profile \u00b7 History",
+"note": "Jane Amina Mutua"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--error.html",
+"label": "HRBP \u00b7 Profile \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--edit.html",
+"label": "HRBP \u00b7 Propose update",
+"note": "Contract, band, reporting line, status"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--edit-changes.html",
+"label": "HRBP \u00b7 Propose update \u00b7 Changes",
+"note": "Two fields changed, with a diff"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--edit-invalid.html",
+"label": "HRBP \u00b7 Propose update \u00b7 Fix errors",
+"note": "No reason, backdated"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--submit-failed.html",
+"label": "HRBP \u00b7 Propose update \u00b7 Send failed",
+"note": "Edits kept"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/profile--submitted.html",
+"label": "HRBP \u00b7 Profile \u00b7 Proposal sent",
+"note": "Toast and pending banner"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/movements.html",
+"label": "HRBP \u00b7 Movements",
+"note": "Six months of changes"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/movements--empty.html",
+"label": "HRBP \u00b7 Movements \u00b7 No results",
+"note": "Search matches nothing"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/movements--error.html",
+"label": "HRBP \u00b7 Movements \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/reports.html",
+"label": "HRBP \u00b7 Reports",
+"note": "Headcount and diversity"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/reports--error.html",
+"label": "HRBP \u00b7 Reports \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/reports--export-failed.html",
+"label": "HRBP \u00b7 Reports \u00b7 Export failed",
+"note": "Toast"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals.html",
+"label": "HRBP \u00b7 My proposals \u00b7 Waiting",
+"note": ""
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals--approved.html",
+"label": "HRBP \u00b7 My proposals \u00b7 Approved",
+"note": ""
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals--returned.html",
+"label": "HRBP \u00b7 My proposals \u00b7 Returned",
+"note": "With WFM Admin's reason"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals--all.html",
+"label": "HRBP \u00b7 My proposals \u00b7 All",
+"note": ""
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals--empty.html",
+"label": "HRBP \u00b7 My proposals \u00b7 Empty",
+"note": "Nothing waiting"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/proposals--error.html",
+"label": "HRBP \u00b7 My proposals \u00b7 Couldn't load",
+"note": "Error state"
+},
+{
+"group": "HR Business Partner",
+"file": "hrbp/access-denied.html",
+"label": "HRBP \u00b7 Access denied",
+"note": "Opened a WFM-only page"
+},
+{
+"group": "Leads",
+"file": "chapter/dashboard.html",
+"label": "Chapter Lead \u00b7 Dashboard \u00b7 Overview",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "chapter/dashboard--team-leaders.html",
+"label": "Chapter Lead \u00b7 Dashboard \u00b7 Teams",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "chapter/inventory.html",
+"label": "Chapter Lead \u00b7 My chapter",
+"note": "Read-only list"
+},
+{
+"group": "Leads",
+"file": "chapter/profile.html",
+"label": "Chapter Lead \u00b7 Profile",
+"note": "Someone in scope"
+},
+{
+"group": "Leads",
+"file": "chapter/profile--edit.html",
+"label": "Chapter Lead \u00b7 Propose update",
+"note": "Skills, queue, work mode, team leader"
+},
+{
+"group": "Leads",
+"file": "chapter/profile--submitted.html",
+"label": "Chapter Lead \u00b7 Profile \u00b7 Proposal sent",
+"note": "Toast and pending banner"
+},
+{
+"group": "Leads",
+"file": "chapter/proposals.html",
+"label": "Chapter Lead \u00b7 My proposals",
+"note": "Waiting"
+},
+{
+"group": "Leads",
+"file": "tribe/dashboard.html",
+"label": "Tribe Lead \u00b7 Dashboard \u00b7 Overview",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "tribe/dashboard--unit-leads.html",
+"label": "Tribe Lead \u00b7 Dashboard \u00b7 Chapters",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "tribe/dashboard--team-leaders.html",
+"label": "Tribe Lead \u00b7 Dashboard \u00b7 Teams",
+"note": "Scoped, live"
+},
+{
+"group": "Leads",
+"file": "tribe/inventory.html",
+"label": "Tribe Lead \u00b7 My tribe",
+"note": "Read-only list"
+},
+{
+"group": "Leads",
+"file": "tribe/profile.html",
+"label": "Tribe Lead \u00b7 Profile",
+"note": "Someone in scope"
+},
+{
+"group": "Leads",
+"file": "tribe/profile--edit.html",
+"label": "Tribe Lead \u00b7 Propose update",
+"note": "Skills, queue, work mode, team leader"
+},
+{
+"group": "Leads",
+"file": "tribe/profile--submitted.html",
+"label": "Tribe Lead \u00b7 Profile \u00b7 Proposal sent",
+"note": "Toast and pending banner"
+},
+{
+"group": "Leads",
+"file": "tribe/proposals.html",
+"label": "Tribe Lead \u00b7 My proposals",
+"note": "Waiting"
 }
 ]
