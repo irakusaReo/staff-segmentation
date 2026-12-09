@@ -1,5 +1,6 @@
 // Plugin entry: builds the whole Staff Segmentation file from DATA.
-// Pages (Starter plan allows 3): WFM Analyst journeys (with the cover) · Admin journeys · Screen library.
+// Pages: WFM Analyst journeys (with the cover) · Admin journeys · Leads & HRBP journeys · Screen library.
+// If the plan refuses a fourth page, the Leads & HRBP journeys go on the Admin page.
 const note = (m, o) => { try { figma.notify(m, o); } catch (e) { /* not available */ } };
 const FAILED = [];
 async function run() {
@@ -10,12 +11,17 @@ async function run() {
   note('Loading fonts…', { timeout: 4000 });
   await loadFonts(DATA.screens.map(s => s.tree).concat([{ t: 'T', s: [{ fw: 700 }, { fw: 600 }, { fw: 400 }] }]));
 
-  const want = ['WFM Analyst journeys', 'Admin journeys', 'Screen library'];
-  let pages = figma.root.children.slice();
-  while (pages.length < 3) { figma.createPage(); pages = figma.root.children.slice(); }
+  const want = ['WFM Analyst journeys', 'Admin journeys', 'Screen library', 'Leads & HRBP journeys'];
   const byName = n => figma.root.children.find(p => p.name === n);
-  want.forEach((n, i) => { if (!byName(n)) pages[i].name = n; });
-  const [wfmPage, adminPage, library] = want.map(byName);
+  for (const n of want) {
+    if (byName(n)) continue;
+    // reuse a page none of ours is using (e.g. "Page 4"), else make one; the 4th page is optional
+    const spare = figma.root.children.find(p => !want.includes(p.name));
+    if (spare) { spare.name = n; continue; }
+    try { figma.createPage().name = n; } catch (e) { if (n !== want[3]) throw e; }
+  }
+  const [wfmPage, adminPage, library] = want.slice(0, 3).map(byName);
+  const leadsPage = byName(want[3]) || null;
 
   const text = (chars, size, weight, color, width) => {
     const t = figma.createText();
@@ -136,19 +142,35 @@ async function run() {
   for (const n of wfmPage.children.slice()) n.remove();
   const n = Object.keys(COMP).length;
   const title = text('Staff Segmentation · WFM Analyst & Admin', 64, 'Bold');
-  const sub = text(`CX Intranet on DIRA PRO. ${n} screens generated from irakusaReo/staff-segmentation, including loading, empty, error and validation states. WFM Analyst journeys are on this page, Admin journeys on "Admin journeys", and every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.`, 24, 'Regular', '#535862', 1800);
+  const sub = text(`CX Intranet on DIRA PRO. ${n} screens generated from irakusaReo/staff-segmentation, including loading, empty, error and validation states. WFM Analyst journeys are on this page, Admin journeys on "Admin journeys", Leads and HRBP journeys on "Leads & HRBP journeys", and every screen is a component on "Screen library". Font is Inter until Proxima Nova is available.`, 24, 'Regular', '#535862', 1800);
   wfmPage.appendChild(title); wfmPage.appendChild(sub); title.x = 0; title.y = -260; sub.x = 0; sub.y = -170;
   let cx = 0, coverH = 0;
   for (const f of COVER) { wfmPage.appendChild(f); f.x = cx; f.y = 0; cx += f.width + 240; coverH = Math.max(coverH, f.height); }
-  journeySections(wfmPage, DATA.journeys.filter(j => j.role !== 'Admin'), coverH + 600);
+  journeySections(wfmPage, DATA.journeys.filter(j => j.role === 'WFM'), coverH + 600);
 
   // Admin page
   await figma.setCurrentPageAsync(adminPage);
   for (const n of adminPage.children.slice()) n.remove();
   const at = text('Admin journeys', 64, 'Bold'); adminPage.appendChild(at); at.x = 0; at.y = -260;
-  const as = text('A1–A5, A11 and A12 are Admin-only work. A6–A10 are the screens Admin shares with the WFM Analyst, shown with the Admin navigation. Admin changes apply directly and are audited.', 24, 'Regular', '#535862', 1800);
+  const as = text('A1–A5 and A11–A13 are Admin-only work. A6–A10 are the screens Admin shares with the WFM Analyst, shown with the Admin navigation. Admin changes apply directly and are audited.', 24, 'Regular', '#535862', 1800);
   adminPage.appendChild(as); as.x = 0; as.y = -170;
   journeySections(adminPage, DATA.journeys.filter(j => j.role === 'Admin'), 0);
+
+  // Leads & HRBP page (or below the Admin journeys if there is no fourth page)
+  const scoped = DATA.journeys.filter(j => j.role === 'Leads' || j.role === 'HRBP');
+  const lt = 'Team, Chapter and Tribe Lead journeys (L1–L6) and HR Business Partner journeys (H1–H5). They see their scope, view only, and propose updates; WFM Admin verifies each proposal (A13).';
+  if (leadsPage) {
+    await figma.setCurrentPageAsync(leadsPage);
+    for (const n of leadsPage.children.slice()) n.remove();
+    const h = text('Leads & HRBP journeys', 64, 'Bold'); leadsPage.appendChild(h); h.x = 0; h.y = -260;
+    const d = text(lt, 24, 'Regular', '#535862', 1800); leadsPage.appendChild(d); d.x = 0; d.y = -170;
+    journeySections(leadsPage, scoped, 0);
+  } else {
+    const bottom = Math.max(...adminPage.children.filter(n => n.type === 'SECTION').map(n => n.y + n.height)) + 800;
+    const h = text('Leads & HRBP journeys', 64, 'Bold'); adminPage.appendChild(h); h.x = 0; h.y = bottom;
+    const d = text(lt, 24, 'Regular', '#535862', 1800); adminPage.appendChild(d); d.x = 0; d.y = bottom + 90;
+    journeySections(adminPage, scoped, bottom + 400);
+  }
 
   await figma.setCurrentPageAsync(wfmPage);
   figma.viewport.scrollAndZoomIntoView(wfmPage.children.slice(0, 4));

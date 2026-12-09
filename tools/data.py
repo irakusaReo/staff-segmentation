@@ -154,41 +154,43 @@ AUDIT = [
     ("28 Aug 2026, 17:40", "Kevin Mutai", "Admin", "Rejected CR-1172", "EK11873 · Work mode: WFO → WFH"),
 ]
 
-# Portal users and roles (RBAC). Only WFM Analyst and Admin are designed in this pass.
+# Portal users and roles (RBAC).
 ROLES = [
-    ("Admin", "Full administration: users, access, reference data, approvals, audit", "All staff", True),
+    ("Admin", "WFM Admin: users, access, reference data, approvals, audit", "All staff", True),
     ("WFM Analyst", "Full workforce management; changes go to approval", "All staff", True),
-    ("HR", "Workforce visibility, history and reports", "All staff (read only)", False),
-    ("BP Lead", "Their business partnership's staff", "Own functional area", False),
-    ("Unit Lead", "Their unit's teams and team leaders", "Own unit", False),
-    ("Team Lead", "Their direct reports only", "Direct reports", False),
+    ("HRBP", "People data, history and reports; proposes contract, band, reporting and status changes", "Customer Operations", True),
+    ("Tribe Lead", "Their tribe's chapters and teams; proposes updates", "Own tribe", True),
+    ("Chapter Lead", "Their chapter's teams; proposes updates", "Own chapter", True),
+    ("Team Lead", "Their team; proposes skill, queue, work mode and team corrections", "Own team", True),
 ]
 
 USERS = [
     ("Kevin Mutai", "kmutai@safaricom.co.ke", "Admin", "All staff", "Active", "Today, 08:02"),
     ("Fatma Omar Alwi", "falwi@safaricom.co.ke", "WFM Analyst", "All staff", "Active", "Today, 10:42"),
     ("Brian Otieno", "botieno@safaricom.co.ke", "WFM Analyst", "All staff", "Active", "Yesterday"),
-    ("Hellen Omwamba", "homwamba@safaricom.co.ke", "HR", "All staff", "Invited", "Not yet"),
-    ("David Kiprop Limo", "dlimo@safaricom.co.ke", "BP Lead", "Financial Services", "Active", "26 Nov 2026"),
-    ("Mary Wambui Kimani", "mkimani@safaricom.co.ke", "Unit Lead", "Digital Care", "Active", "25 Nov 2026"),
-    ("Peter Ndwiga Njeru", "pnjeru@safaricom.co.ke", "Team Lead", "Direct reports (3)", "Active", "Today"),
+    ("Imani Chepkoech Baraka", "ibaraka@safaricom.co.ke", "HRBP", "Customer Operations", "Active", "Today, 09:20"),
+    ("Patrick Mwenda Muriithi", "pmuriithi@safaricom.co.ke", "Tribe Lead", "Digital Touchpoints", "Active", "Yesterday"),
+    ("Mary Wambui Kimani", "mkimani@safaricom.co.ke", "Chapter Lead", "Social Media Care", "Active", "Today, 07:55"),
+    ("Peter Ndwiga Njeru", "pnjeru@safaricom.co.ke", "Team Lead", "Own team (18)", "Active", "Today, 08:10"),
 ]
 
-# Permission matrix: (capability, Admin, WFM Analyst, HR, BP Lead, Unit Lead, Team Lead)
-# values: "full", "approve", "submit", "read", "scoped", ""
+# Permission matrix: (capability, Admin, WFM Analyst, HRBP, Tribe Lead, Chapter Lead, Team Lead)
+# values: "full", "approve", "submit", "propose", "read", "scoped", ""
 PERMISSIONS = [
     ("View dashboard", "full", "full", "read", "scoped", "scoped", "scoped"),
     ("Search workforce inventory", "full", "full", "read", "scoped", "scoped", "scoped"),
-    ("View profile and history", "full", "full", "read", "scoped", "scoped", "scoped"),
+    ("View profile", "full", "full", "read", "scoped", "scoped", "scoped"),
+    ("View history and movements", "full", "full", "read", "", "", ""),
     ("Register staff", "full", "submit", "", "", "", ""),
-    ("Edit role, team and reporting line", "full", "submit", "", "", "", ""),
-    ("Edit skills and notes", "full", "submit", "", "", "", "submit"),
+    ("Edit skills, queue and work mode", "full", "submit", "", "propose", "propose", "propose"),
+    ("Edit team leader and reporting line", "full", "submit", "propose", "propose", "propose", "propose"),
+    ("Edit contract, band and status", "full", "submit", "propose", "", "", ""),
     ("Bulk updates and reshuffles", "full", "submit", "", "", "", ""),
-    ("Approve changes", "approve", "", "", "", "approve", ""),
-    ("Export reports", "full", "full", "full", "scoped", "scoped", ""),
+    ("Approve changes", "approve", "", "", "", "", ""),
+    ("Export reports", "full", "full", "full", "", "", ""),
     ("Manage users and access", "full", "", "", "", "", ""),
     ("Manage reference data", "full", "", "", "", "", ""),
-    ("View audit log", "full", "read", "read", "", "", ""),
+    ("View audit log", "full", "read", "", "", "", ""),
 ]
 
 # Monthly snapshots for Jane's history (Draft: Journey 6, "Susan Kabura" requirement)

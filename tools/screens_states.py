@@ -165,10 +165,10 @@ def admin(group):
         write(group, f"admin/{key}--error.html", label, "Error state", after_header(read(f"admin/{key}.html"), err_card(what)))
 
     ap = read("admin/approvals.html")
-    ap = sub(ap, '<span class="kpi__label">Waiting</span><span class="kpi__value">3</span><span class="kpi__meta">Oldest: yesterday 16:30</span>',
+    ap = sub(ap, '<span class="kpi__label">Waiting</span><span class="kpi__value">9</span><span class="kpi__meta">Oldest: yesterday 11:05</span>',
              '<span class="kpi__label">Waiting</span><span class="kpi__value">0</span><span class="kpi__meta">Nothing to decide</span>')
-    ap = sub(ap, 'Waiting<span class="tabs__count">3</span>', 'Waiting<span class="tabs__count">0</span>')
-    ap = sub(ap, '<span class="sidenav__count" aria-label="3 pending">3</span>', '')
+    ap = sub(ap, 'Waiting<span class="tabs__count">9</span>', 'Waiting<span class="tabs__count">0</span>')
+    ap = sub(ap, '<span class="sidenav__count" aria-label="9 pending">9</span>', '')
     write(group, "admin/approvals--empty.html", "Approvals · All caught up", "Empty queue",
           replace_table(ap, empty_state("check-circle", "You're all caught up",
                                         "Nothing is waiting for approval.",
